@@ -1,0 +1,216 @@
+import { Metadata } from 'next';
+import { getToolsByCategory, getFeaturedTools, loadCategories } from '@/lib/tool-registry';
+import Link from 'next/link';
+import { ArrowRight, CheckCircle, ExternalLink } from 'lucide-react';
+import { SiteHeader } from '@/components/site/SiteHeader';
+import { SiteFooter } from '@/components/site/SiteFooter';
+import { GlobalSearch } from '@/components/site/GlobalSearch';
+import { YourTools } from '@/components/site/YourTools';
+import { buildSearchItems } from '@/lib/search-index';
+
+// Re-render from the database at most once a minute
+export const revalidate = 60;
+
+export const metadata: Metadata = {
+  title: 'AllTools - Free Online Utilities & Developer Tools',
+  description: '100+ free online tools for developers, designers, and everyday users. Text encoding, image processing, network diagnostics, code formatters, converters, and more. No registration required.',
+  keywords: ['online tools', 'developer tools', 'text encoder', 'image compressor', 'JSON formatter', 'base64', 'URL encoder', 'network tools', 'unit converter'],
+  openGraph: {
+    title: 'AllTools - Free Online Utilities & Developer Tools',
+    description: '100+ free online tools for developers, designers, and everyday users.',
+    type: 'website',
+  },
+};
+
+const CATEGORY_ICONS: Record<string, string> = {
+  'network-dns-ip': 'Globe',
+  'encoding-text-unicode': 'Type',
+  'image-tools': 'Image',
+  'code-data-converters': 'Code',
+  'seo-web-generators': 'Search',
+  'developer-security': 'Terminal',
+  'security-hashing': 'Shield',
+  'unit-converters': 'Scale',
+  'url-domains': 'Link',
+  'fun-utilities': 'Gamepad2',
+  calculators: 'Calculator',
+  'pdf-tools': 'FileText',
+};
+
+export default async function HomePage() {
+  const [toolsByCategory, featuredTools, categories, searchItems] = await Promise.all([
+    getToolsByCategory(),
+    getFeaturedTools(6),
+    loadCategories(),
+    buildSearchItems(),
+  ]);
+
+  const allTools = Object.values(toolsByCategory).flat();
+  const popular = featuredTools.slice(0, 5).map((t) => ({ title: t.name, href: `/tools/${t.slug}` }));
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <SiteHeader />
+
+      {/* Hero Section */}
+      <section className="py-20 lg:py-32 bg-linear-to-b from-primary/5 via-background to-background">
+        <div className="container mx-auto px-4 text-center">
+          <h1 className="text-4xl lg:text-6xl font-bold tracking-tight mb-6">
+            Free Online Tools & Utilities
+            <br />
+            <span className="text-primary">To Make Life Easier</span>
+          </h1>
+          <p className="text-xl lg:text-2xl text-muted-foreground max-w-3xl mx-auto mb-8">
+            {allTools.length} free tools for developers, designers, SEO specialists, and everyday users.
+            No registration, no ads, no tracking. Just useful tools that work.
+          </p>
+          <div className="mb-10">
+            <GlobalSearch items={searchItems} popular={popular} autoFocus="desktop" shortcuts />
+          </div>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link
+              href="/tools"
+              className="px-8 py-4 bg-primary text-primary-foreground rounded-lg font-medium text-lg hover:bg-primary/90 transition-colors flex items-center gap-2"
+            >
+              Browse All Tools
+              <ArrowRight className="h-5 w-5" />
+            </Link>
+            <Link
+              href="/categories"
+              className="px-8 py-4 border border-input bg-background text-foreground rounded-lg font-medium text-lg hover:bg-accent transition-colors"
+            >
+              View Categories
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <YourTools tools={allTools.map((t) => ({ slug: t.slug, name: t.name, shortDesc: t.shortDesc, category: t.category }))} />
+
+      {/* Featured Tools */}
+      {featuredTools.length > 0 && (
+        <section className="py-16">
+          <div className="container mx-auto px-4">
+            <div className="flex items-center justify-between mb-8">
+              <h2 className="text-3xl font-bold">Featured Tools</h2>
+              <Link href="/tools" className="text-sm text-primary hover:underline flex items-center gap-1">
+                View All <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {featuredTools.map((tool) => (
+                <Link
+                  key={tool.id}
+                  href={`/tools/${tool.slug}`}
+                  className="border border-input rounded-xl p-6 hover:border-primary/50 hover:bg-accent/50 transition-all group"
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="p-3 bg-primary/10 rounded-lg text-primary">
+                      <CheckCircle className="h-6 w-6" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-semibold text-lg group-hover:text-primary transition-colors">
+                        {tool.name}
+                      </h3>
+                      <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
+                        {tool.shortDesc}
+                      </p>
+                      <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+                        <span className="px-2 py-0.5 bg-muted rounded">{tool.category}</span>
+                        <span className="px-2 py-0.5 bg-muted rounded">{tool.type}</span>
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Categories Grid */}
+      <section className="py-16 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <h2 className="text-3xl font-bold text-center mb-12">Browse by Category</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+            {categories.map((category) => (
+              <Link
+                key={category.id}
+                href={`/categories/${category.slug}`}
+                className="border border-input rounded-xl p-6 text-center hover:border-primary/50 hover:bg-background hover:shadow-lg transition-all group"
+              >
+                <div className="p-3 bg-primary/10 rounded-lg text-primary mx-auto mb-4 w-fit group-hover:scale-110 transition-transform">
+                  <CheckCircle className="h-8 w-8" />
+                </div>
+                <h3 className="font-semibold text-lg mb-1">{category.name}</h3>
+                <p className="text-sm text-muted-foreground mb-3 line-clamp-1">{category.description}</p>
+                <span className="text-xs text-muted-foreground">
+                  {category.toolCount} tools
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* All Categories List */}
+      <section className="py-16">
+        <div className="container mx-auto px-4">
+          <h2 className="text-3xl font-bold mb-8">All Tool Categories</h2>
+          <div className="space-y-12">
+            {Object.entries(toolsByCategory).map(([categorySlug, tools]) => {
+              const category = categories.find(c => c.slug === categorySlug);
+              if (!category) return null;
+
+              return (
+                <section key={categorySlug} id={categorySlug}>
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-primary/10 rounded-lg text-primary">
+                        <CheckCircle className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <h3 className="text-2xl font-bold">{category.name}</h3>
+                        <p className="text-muted-foreground text-sm">{category.description}</p>
+                      </div>
+                    </div>
+                    <Link
+                      href={`/categories/${categorySlug}`}
+                      className="text-sm text-primary hover:underline flex items-center gap-1"
+                    >
+                      View All <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {tools.slice(0, 9).map((tool) => (
+                      <Link
+                        key={tool.id}
+                        href={`/tools/${tool.slug}`}
+                        className="border border-input rounded-lg p-4 hover:border-primary/50 hover:bg-accent/50 transition-all"
+                      >
+                        <h4 className="font-medium group-hover:text-primary transition-colors">{tool.name}</h4>
+                        <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{tool.shortDesc}</p>
+                      </Link>
+                    ))}
+                    {tools.length > 9 && (
+                      <Link
+                        href={`/categories/${categorySlug}`}
+                        className="border border-dashed border-input rounded-lg p-4 text-center text-primary hover:bg-primary/5 transition-colors"
+                      >
+                        + {tools.length - 9} more tools
+                      </Link>
+                    )}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <SiteFooter />
+    </div>
+  );
+}

@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-Tool Platform — Detailed Project Plan</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#667085;--line:#e4e7ec;--accent:#635bff;--accent2:#12b76a;--warn:#f79009;--dark:#101828}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55}
+a{color:inherit}.wrap{max-width:1280px;margin:auto;padding:28px}.hero{background:linear-gradient(135deg,#111827,#312e81);color:white;border-radius:22px;padding:42px;box-shadow:0 18px 50px #10182820}.hero h1{font-size:40px;margin:0 0 10px}.hero p{max-width:850px;color:#d9dcff;font-size:17px}.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.badge{padding:7px 12px;border-radius:999px;background:#ffffff18;border:1px solid #ffffff25;font-size:13px}
+nav{position:sticky;top:0;z-index:5;background:#ffffffeb;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin:22px 0;padding:10px 0;overflow:auto;white-space:nowrap}nav a{display:inline-block;text-decoration:none;padding:8px 12px;color:#475467;font-size:13px}nav a:hover{color:var(--accent)}
+h2{font-size:28px;margin:42px 0 14px}h3{margin-top:26px}.lead{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 5px 20px #10182808}.card h3{margin:0 0 7px}.num{font-size:28px;font-weight:800}.small{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}th,td{text-align:left;padding:12px 13px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}th{background:#f9fafb;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#475467}tr:last-child td{border-bottom:0}
+.phase{border-left:5px solid var(--accent);margin:18px 0;padding:20px;background:#fff;border-radius:0 14px 14px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.phase .meta{color:var(--accent);font-weight:700;font-size:13px}.phase h3{margin:4px 0 8px}.phase ul{margin-bottom:0}
+.toolcat{margin:24px 0}.toolcat h3{background:#eef2ff;padding:12px 15px;border-radius:10px}.tool-list{columns:3;column-gap:28px}.tool{break-inside:avoid;padding:6px 0;border-bottom:1px dashed #eaecf0;font-size:13px}.tool b{font-weight:650}.impl{color:#667085}
+.code{background:#0b1220;color:#d1e4ff;border-radius:14px;padding:18px;overflow:auto;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace}.callout{padding:16px 18px;border-radius:12px;background:#ecfdf3;border:1px solid #abefc6}.warning{background:#fffaeb;border-color:#fedf89}
+.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.check{background:white;border:1px solid var(--line);padding:12px 14px;border-radius:10px}.check:before{content:"□";margin-right:9px;color:var(--accent)}
+.footer{margin:50px 0 10px;color:var(--muted);font-size:13px;text-align:center}
+@media(max-width:900px){.grid,.grid3{grid-template-columns:repeat(2,1fr)}.tool-list{columns:2}.hero h1{font-size:32px}}@media(max-width:600px){.wrap{padding:15px}.grid,.grid3,.checks{grid-template-columns:1fr}.tool-list{columns:1}.hero{padding:28px}.hero h1{font-size:28px}}
+@media print{nav{display:none}.hero{box-shadow:none}.phase{break-inside:avoid}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="hero">
+<h1>Multi-Tool Online Platform</h1>
+<p><b>Detailed Project Plan & Technical Blueprint</b><br>
+A database-driven, Linkstry-style online utilities platform with a public tool directory, reusable tool engine, SEO-ready pages, analytics, and an administrator dashboard that controls tools, categories, content, SEO, monetization and site settings.</p>
+<div class="badges"><span class="badge">Local-first development</span><span class="badge">OpenCode + OmniRoute</span><span class="badge">Node.js</span><span class="badge">Next.js</span><span class="badge">TypeScript</span><span class="badge">PostgreSQL</span><span class="badge">Prisma</span><span class="badge">Tailwind + shadcn/ui</span></div>
+</section>
+
+<nav>
+<a href="#summary">Summary</a><a href="#stack">Tech Stack</a><a href="#architecture">Architecture</a><a href="#admin">Admin</a><a href="#tools">Tools</a><a href="#implementation">Implementation</a><a href="#phases">Phases</a><a href="#db">Database</a><a href="#quality">QA</a><a href="#rules">AI Build Rules</a>
+</nav>
+
+<section id="summary">
+<h2>1. Executive Summary</h2>
+<p class="lead">The project should be treated as a <b>multi-tool platform</b>, not a collection of disconnected pages. The central design principle is: <b>build one reusable platform and plug individual tool processors into it.</b></p>
+<div class="grid">
+<div class="card"><div class="num">100+</div><div>Planned tools / utilities</div></div>
+<div class="card"><div class="num">1</div><div>Reusable tool engine</div></div>
+<div class="card"><div class="num">1</div><div>Central admin CMS</div></div>
+<div class="card"><div class="num">V1</div><div>Local-first MVP target</div></div>
+</div>
+<div class="callout" style="margin-top:16px"><b>V1 principle:</b> launch the platform architecture with a smaller set of representative tools, then add the remaining tools category-by-category. Do not ask the AI agent to implement every tool in one uncontrolled pass.</div>
+</section>
+
+<section id="stack">
+<h2>2. Recommended Technology Stack</h2>
+<table><thead><tr><th>Layer</th><th>Technology</th><th>Role</th><th>Priority</th></tr></thead><tbody>
+<tr><td>AI coding</td><td>OpenCode + OmniRoute</td><td>Agentic local development and model routing</td><td>Core</td></tr>
+<tr><td>Runtime</td><td>Node.js</td><td>Application runtime and package ecosystem</td><td>Installed</td></tr>
+<tr><td>Framework</td><td>Next.js + TypeScript</td><td>Public site, admin UI, server/API layer, SEO</td><td>Core</td></tr>
+<tr><td>Styling</td><td>Tailwind CSS</td><td>Responsive design system</td><td>Core</td></tr>
+<tr><td>Components</td><td>shadcn/ui + Radix</td><td>Accessible reusable UI components</td><td>Core</td></tr>
+<tr><td>Icons</td><td>Lucide</td><td>Consistent iconography</td><td>Core</td></tr>
+<tr><td>Database</td><td>PostgreSQL</td><td>Tools, categories, content, users, settings, usage</td><td>Installed</td></tr>
+<tr><td>ORM</td><td>Prisma</td><td>Schema, migrations and typed database access</td><td>Core</td></tr>
+<tr><td>Validation</td><td>Zod</td><td>API/form/input validation</td><td>Core</td></tr>
+<tr><td>Auth</td><td>Better Auth or Auth.js</td><td>Admin authentication and sessions</td><td>Core</td></tr>
+<tr><td>Charts</td><td>Recharts</td><td>Admin analytics</td><td>Phase 6+</td></tr>
+<tr><td>Image processing</td><td>Sharp / browser Canvas APIs</td><td>Resize, compress, grayscale, format conversion</td><td>Core</td></tr>
+<tr><td>QR</td><td>QR generation/reading libraries</td><td>QR Code Generator / Reader</td><td>Core</td></tr>
+<tr><td>Testing</td><td>Vitest + Playwright</td><td>Unit/integration/E2E tests</td><td>Core</td></tr>
+<tr><td>Version control</td><td>Git + GitHub</td><td>Branches, checkpoints and backup</td><td>Core</td></tr>
+<tr><td>Production later</td><td>Vercel or self-hosted Node + reverse proxy</td><td>Deployment</td><td>Post-MVP</td></tr>
+</tbody></table>
+<h3>Recommended local environment</h3>
+<div class="code">Node.js
+PostgreSQL
+Git
+OpenCode
+OmniRoute
+VS Code (recommended)
+Browser DevTools
+
+Development:
+http://localhost:3000
+
+Database:
+PostgreSQL → Prisma → Next.js</div>
+</section>
+
+<section id="architecture">
+<h2>3. System Architecture</h2>
+<div class="code">                         PUBLIC WEBSITE
+                               │
+              ┌────────────────┴────────────────┐
+              │                                 │
+        Tool Directory                     SEO Pages
+              │                                 │
+              └────────────────┬────────────────┘
+                               │
+                         Next.js App
+                               │
+             ┌─────────────────┼─────────────────┐
+             │                 │                 │
+          Tool UI          Admin UI          API Layer
+             │                 │                 │
+             └─────────────────┼─────────────────┘
+                               │
+                         TOOL ENGINE
+                               │
+       ┌───────────────┬───────┼────────┬───────────────┐
+       │               │       │        │               │
+   Text Tools     Image Tools  Web/Net  Code/Data    Fun/Utility
+       │               │       │        │               │
+       └───────────────┴───────┼────────┴───────────────┘
+                               │
+                           Prisma ORM
+                               │
+                         PostgreSQL DB</div>
+
+<h3>Tool engine contract</h3>
+<p>Every tool should expose standardized metadata and processing behavior. UI should be separated from business logic so the same processor can be tested and reused.</p>
+<div class="code">ToolDefinition
+├── id / slug / category
+├── name / description / icon
+├── inputSchema
+├── processor
+├── outputSchema
+├── clientOrServer mode
+├── requiresNetwork flag
+├── seo metadata
+└── analytics event names
+
+Execution:
+input → validate → process → normalize result → render → analytics</div>
+</section>
+
+<section id="admin">
+<h2>4. Admin Dashboard — Website Control Center</h2>
+<div class="grid3">
+<div class="card"><h3>Dashboard</h3><p class="small">Total tools, active tools, usage, users, errors, popular tools, recent activity.</p></div>
+<div class="card"><h3>Tools</h3><p class="small">Create, edit, publish, disable, feature, reorder and configure tools.</p></div>
+<div class="card"><h3>Categories</h3><p class="small">Manage category name, slug, description, icon, ordering and visibility.</p></div>
+<div class="card"><h3>Content</h3><p class="small">Static pages, FAQs, tool descriptions and future blog/CMS content.</p></div>
+<div class="card"><h3>SEO</h3><p class="small">Title, description, canonical, robots, OG data, sitemap and redirects.</p></div>
+<div class="card"><h3>Analytics</h3><p class="small">Tool runs, downloads, errors, device/browser trends and date ranges.</p></div>
+<div class="card"><h3>Ads</h3><p class="small">Ad units, placements, active/inactive state and page placement rules.</p></div>
+<div class="card"><h3>Users</h3><p class="small">Users, admin roles, status and audit activity.</p></div>
+<div class="card"><h3>Settings</h3><p class="small">Branding, navigation, contact details, feature switches and system defaults.</p></div>
+</div>
+<h3>Tool management workflow</h3>
+<div class="code">Admin Login
+  ↓
+Tools → Add/Edit Tool
+  ↓
+Choose category + tool type
+  ↓
+Configure metadata + UI + SEO + FAQ
+  ↓
+Save as Draft
+  ↓
+Preview
+  ↓
+Publish
+  ↓
+Public page reads configuration from PostgreSQL</div>
+</section>
+
+<section id="tools">
+<h2>5. Complete Tool Inventory</h2>
+<p class="lead">Implementation labels below describe the recommended first implementation approach. “Client” means the browser can perform the operation without a backend request. “Server” means it needs controlled server-side/network access. “Hybrid” means a client UI with a server/API processor or fallback.</p>
+
+<div class="toolcat"><h3>Network, DNS & IP</h3><div class="tool-list">
+<div class="tool"><b>Website Status Checker</b> — <span class="impl">Server: HTTP request + status/latency result; timeout and SSRF protection required.</span></div>
+<div class="tool"><b>Ping</b> — <span class="impl">Server: ICMP or safe TCP/HTTP fallback; sandbox/network restrictions required.</span></div>
+<div class="tool"><b>IP To Hostname</b> — <span class="impl">Server: reverse DNS lookup.</span></div>
+<div class="tool"><b>Hostname To IP</b> — <span class="impl">Server: DNS A/AAAA resolution.</span></div>
+<div class="tool"><b>IP Information</b> — <span class="impl">Server/API: geolocation/ASN provider; cache results.</span></div>
+<div class="tool"><b>MX Lookup</b> — <span class="impl">Server: DNS MX lookup.</span></div>
+<div class="tool"><b>User Agent Finder</b> — <span class="impl">Client: parse current browser UA.</span></div>
+<div class="tool"><b>Whats My IP</b> — <span class="impl">Server: return request IP; privacy messaging and proxy awareness.</span></div>
+<div class="tool"><b>DNS Lookup</b> — <span class="impl">Server: DNS record query with type selector.</span></div>
+<div class="tool"><b>Open Port Checker</b> — <span class="impl">Server: controlled TCP connect; strict target/rate limits.</span></div>
+<div class="tool"><b>IP Subnet Calculator</b> — <span class="impl">Client: CIDR math and IPv4/IPv6 support.</span></div>
+</div></div>
+
+<div class="toolcat"><h3>Encoding, Text & Unicode</h3><div class="tool-list">
+<div class="tool"><b>HTML Entity Encode</b> — <span class="impl">Client: character/entity transformation.</span></div>
+<div class="tool"><b>HTML Entity Decode</b> — <span class="impl">Client: entity parsing.</span></div>
+<div class="tool"><b>URL Encoder</b> — <span class="impl">Client: encodeURIComponent / URL APIs.</span></div>
+<div class="tool"><b>URL Decoder</b> — <span class="impl">Client: URL decoding with error handling.</span></div>
+<div class="tool"><b>Text To Binary</b> — <span class="impl">Client: UTF-8 byte conversion.</span></div>
+<div class="tool"><b>Binary to Text</b> — <span class="impl">Client: binary bytes to UTF-8 text.</span></div>
+<div class="tool"><b>Text to Base64</b> — <span class="impl">Client: UTF-8 safe Base64.</span></div>
+<div class="tool"><b>Base64 To Text</b> — <span class="impl">Client: decode with validation.</span></div>
+<div class="tool"><b>ROT13 Encoder</b> — <span class="impl">Client: character substitution.</span></div>
+<div class="tool"><b>ROT13 Decoder</b> — <span class="impl">Client: same reversible processor.</span></div>
+<div class="tool"><b>Unicode to Punycode</b> — <span class="impl">Client: IDNA/punycode library.</span></div>
+<div class="tool"><b>Punycode to Unicode</b> — <span class="impl">Client: IDNA/punycode library.</span></div>
+<div class="tool"><b>Encode Quoted Printable</b> — <span class="impl">Client: MIME quoted-printable encoder.</span></div>
+<div class="tool"><b>Decode Quoted Printable</b> — <span class="impl">Client: MIME quoted-printable decoder.</span></div>
+</div></div>
+
+<div class="toolcat"><h3>Image Tools</h3><div class="tool-list">
+<div class="tool"><b>Image Rotate</b> — <span class="impl">Client Canvas or Sharp.</span></div>
+<div class="tool"><b>Image to Grayscale</b> — <span class="impl">Client Canvas or Sharp.</span></div>
+<div class="tool"><b>Image Compressor</b> — <span class="impl">Client-first; server fallback for large files.</span></div>
+<div class="tool"><b>Image Resizer</b> — <span class="impl">Client-first; preserve aspect ratio.</span></div>
+<div class="tool"><b>Image to Base64</b> — <span class="impl">Client FileReader / ArrayBuffer.</span></div>
+<div class="tool"><b>JPG To PNG</b> — <span class="impl">Client Canvas.</span></div>
+<div class="tool"><b>JPG To WEBP</b> — <span class="impl">Client Canvas / WebCodecs fallback.</span></div>
+<div class="tool"><b>PNG to JPG</b> — <span class="impl">Client Canvas with background handling.</span></div>
+<div class="tool"><b>PNG to WEBP</b> — <span class="impl">Client Canvas.</span></div>
+<div class="tool"><b>WEBP to JPG</b> — <span class="impl">Client Canvas.</span></div>
+<div class="tool"><b>WEBP to PNG</b> — <span class="impl">Client Canvas.</span></div>
+<div class="tool"><b>Image OCR</b> — <span class="impl">Hybrid: browser OCR for smaller files or server OCR service.</span></div>
+<div class="tool"><b>Format Converters</b> — <span class="impl">Extensible image/document conversion hub.</span></div>
+</div></div>
+
+<div class="toolcat"><h3>Code & Data Converters / Formatters</h3><div class="tool-list">
+<div class="tool"><b>Markdown To HTML</b> — <span class="impl">Client parser with sanitized output.</span></div>
+<div class="tool"><b>HTML To Markdown</b> — <span class="impl">Client conversion library.</span></div>
+<div class="tool"><b>CSV To JSON</b> — <span class="impl">Client parser with delimiter/header controls.</span></div>
+<div class="tool"><b>JSON To CSV</b> — <span class="impl">Client serializer.</span></div>
+<div class="tool"><b>JSON To XML</b> — <span class="impl">Client serializer with arrays/attributes rules.</span></div>
+<div class="tool"><b>XML To JSON</b> — <span class="impl">Client parser with validation.</span></div>
+<div class="tool"><b>HTML Minifier</b> — <span class="impl">Client parser/minifier; preserve safe content.</span></div>
+<div class="tool"><b>CSS Minifier</b> — <span class="impl">Client parser/minifier.</span></div>
+<div class="tool"><b>JS Minifier</b> — <span class="impl">Client/server parser; warn about syntax/runtime assumptions.</span></div>
+<div class="tool"><b>HTML Formatter</b> — <span class="impl">Client formatter.</span></div>
+<div class="tool"><b>CSS Formatter</b> — <span class="impl">Client formatter.</span></div>
+<div class="tool"><b>JS Formatter</b> — <span class="impl">Client formatter using parser/formatter library.</span></div>
+<div class="tool"><b>RGB To Hex</b> — <span class="impl">Client conversion.</span></div>
+<div class="tool"><b>Hex To RGB</b> — <span class="impl">Client conversion with alpha support.</span></div>
+<div class="tool"><b>JSON Beautifier</b> — <span class="impl">Client JSON.parse + pretty print.</span></div>
+<div class="tool"><b>JSON Validator</b> — <span class="impl">Client JSON.parse + error location.</span></div>
+<div class="tool"><b>Timestamp Converter</b> — <span class="impl">Client date/time conversion; timezone support.</span></div>
+<div class="tool"><b>HTML Code Editor</b> — <span class="impl">Client editor with preview in sandboxed iframe.</span></div>
+</div></div>
+
+<div class="toolcat"><h3>SEO & Website Generators</h3><div class="tool-list">
+<div class="tool"><b>SEO Tags Generator</b> — <span class="impl">Client form → generated tags with preview.</span></div>
+<div class="tool"><b>Twitter Card Generator</b> — <span class="impl">Client form → social metadata.</span></div>
+<div class="tool"><b>Privacy Policy Generator</b> — <span class="impl">Client template builder; legal disclaimer.</span></div>
+<div class="tool"><b>Terms of Service Generator</b> — <span class="impl">Client template builder; legal disclaimer.</span></div>
+<div class="tool"><b>Robots.txt Generator</b> — <span class="impl">Client rules builder + syntax preview.</span></div>
+<div class="tool"><b>HTACCESS Redirect Generator</b> — <span class="impl">Client rules builder; Apache syntax output.</span></div>
+<div class="tool"><b>HTML Tags Stripper</b> — <span class="impl">Client DOM parser; avoid unsafe HTML injection.</span></div>
+</div></div>
+
+<div class="toolcat"><h3>Developer / Security Utilities</h3><div class="tool-list">
+<div class="tool"><b>JS Obfuscator</b> — <span class="impl">Client/server transformation with configurable presets.</span></div>
+<div class="tool"><b>SQL Beautifier</b> — <span class="impl">Client parser/formatter; no database execution.</span></div>
+<div class="tool"><b>Wheel Color Picker</b> — <span class="impl">Client color picker + HEX/RGB/HSL values.</span></div>
+<div class="tool"><b>Online SMTP Test</b> — <span class="impl">Server-side SMTP connection test; credential secrecy and SSRF controls.</span></div>
+<div class="tool"><b>GZIP Compression Test</b> — <span class="impl">Server HTTP test; compare transfer/compression headers.</span></div>
+<div class="tool"><b>Source Code Downloader</b> — <span class="impl">Server fetch with strict SSRF protection; HTML/source only.</span></div>
+<div class="tool"><b>Text Cleaner</b> — <span class="impl">Client normalization options.</span></div>
+<div class="tool"><b>Email Extractor</b> — <span class="impl">Client regex/parser.</span></div>
+<div class="tool"><b>URL Extractor</b> — <span class="impl">Client URL pattern extraction.</span></div>
+<div class="tool"><b>Word Count</b> — <span class="impl">Client text metrics.</span></div>
+<div class="tool"><b>Text Separator</b> — <span class="impl">Client split/join utility.</span></div>
+<div class="tool"><b>Text to Slug</b> — <span class="impl">Client Unicode-aware slug generation.</span></div>
+<div class="tool"><b>Duplicate Lines Remover</b> — <span class="impl">Client set-based line deduplication.</span></div>
+<div class="tool"><b>Line Break Remover</b> — <span class="impl">Client whitespace transformation.</span></div>
+<div class="tool"><b>Text Replacer</b> — <span class="impl">Client find/replace with regex option.</span></div>
+<div class="tool"><b>Text Reverser</b> — <span class="impl">Client Unicode-safe reversal.</span></div>
+<div class="tool"><b>Word Density Counter</b> — <span class="impl">Client tokenization and frequency analysis.</span></div>
+<div class="tool"><b>Palindrome Checker</b> — <span class="impl">Client normalization + comparison.</span></div>
+<div class="tool"><b>Case Converter</b> — <span class="impl">Client casing transformations.</span></div>
+<div class="tool"><b>Randomize / Shuffle Text Lines</b> — <span class="impl">Client Fisher-Yates shuffle.</span></div>
+<div class="tool"><b>Text Repeater</b> — <span class="impl">Client bounded repetition.</span></div>
+<div class="tool"><b>Paste & Share Text</b> — <span class="impl">Server: persisted share token + expiry/rate limits.</span></div>
+<div class="tool"><b>E-mail Validator</b> — <span class="impl">Client syntax validation; optional server DNS check.</span></div>
+<div class="tool"><b>Random Number Generator</b> — <span class="impl">Client crypto.getRandomValues where appropriate.</span></div>
+</div></div>
+
+<div class="toolcat"><h3>Security & Hashing</h3><div class="tool-list">
+<div class="tool"><b>Security</b> — <span class="impl">Category/landing hub for security utilities.</span></div>
+<div class="tool"><b>Password Generator</b> — <span class="impl">Client crypto-secure generation; never store generated passwords.</span></div>
+<div class="tool"><b>Password Strength Test</b> — <span class="impl">Client entropy/rules feedback; no password transmission.</span></div>
+<div class="tool"><b>MD5 Generator</b> — <span class="impl">Client Web Crypto/library; explicitly label MD5 as non-secure.</span></div>
+<div class="tool"><b>SHA Generator</b> — <span class="impl">Client Web Crypto SHA-256/384/512.</span></div>
+<div class="tool"><b>Bcrypt Generator</b> — <span class="impl">Client/server bcrypt; avoid logging secrets.</span></div>
+<div class="tool"><b>Hash Generator</b> — <span class="impl">Unified hash UI with algorithm selector.</span></div>
+<div class="tool"><b>UUIDv4 Generator</b> — <span class="impl">Client crypto.randomUUID or secure fallback.</span></div>
+</div></div>
+
+<div class="toolcat"><h3>Unit Converters</h3><div class="tool-list">
+<div class="tool"><b>Unit Converters</b> — <span class="impl">Category hub / converter framework.</span></div>
+<div class="tool"><b>Memory / Storage Converter</b> — <span class="impl">Client binary/decimal units.</span></div>
+<div class="tool"><b>Length Converter</b> — <span class="impl">Client unit conversion engine.</span></div>
+<div class="tool"><b>Speed Converter</b> — <span class="impl">Client unit conversion engine.</span></div>
+<div class="tool"><b>Temperature Converter</b> — <span class="impl">Client formula-based conversion.</span></div>
+<div class="tool"><b>Weight Converter</b> — <span class="impl">Client unit conversion engine.</span></div>
+</div></div>
+
+<div class="toolcat"><h3>URL & Domains</h3><div class="tool-list">
+<div class="tool"><b>URL & Domains</b> — <span class="impl">Category hub.</span></div>
+<div class="tool"><b>Domain Generator</b> — <span class="impl">Client name generation; optional domain availability API later.</span></div>
+<div class="tool"><b>Domain WHOIS</b> — <span class="impl">Server/API; provider-dependent and rate-limited.</span></div>
+<div class="tool"><b>URL Parser</b> — <span class="impl">Client URL API parsing.</span></div>
+<div class="tool"><b>SSL Checker</b> — <span class="impl">Server TLS inspection with safe hostname validation.</span></div>
+<div class="tool"><b>HTTP Headers Parser</b> — <span class="impl">Server fetch; SSRF controls; parse response headers.</span></div>
+<div class="tool"><b>URL Unshortener</b> — <span class="impl">Server redirect-following with hop limit and SSRF controls.</span></div>
+<div class="tool"><b>Redirect Checker</b> — <span class="impl">Server request chain inspection with hop/time limits.</span></div>
+<div class="tool"><b>HTTP Status Code Checker</b> — <span class="impl">Server HTTP request with status/headers.</span></div>
+</div></div>
+
+<div class="toolcat"><h3>Fun & Utilities</h3><div class="tool-list">
+<div class="tool"><b>Fun & Utilities</b> — <span class="impl">Category hub.</span></div>
+<div class="tool"><b>Glitch Text Generator</b> — <span class="impl">Client Unicode combining-character generator with limits.</span></div>
+<div class="tool"><b>Bubble Text Generator</b> — <span class="impl">Client Unicode mapping.</span></div>
+<div class="tool"><b>Upside Down Text Generator</b> — <span class="impl">Client character mapping.</span></div>
+<div class="tool"><b>Currency Converter</b> — <span class="impl">API-backed; cache rates and show timestamp/source.</span></div>
+<div class="tool"><b>Dice Roller</b> — <span class="impl">Client secure random rolls.</span></div>
+<div class="tool"><b>Virtual Coin Flip</b> — <span class="impl">Client secure random outcome.</span></div>
+<div class="tool"><b>Aim Trainer</b> — <span class="impl">Client browser game; keyboard/mouse/touch.</span></div>
+<div class="tool"><b>Age Calculator</b> — <span class="impl">Client date arithmetic.</span></div>
+<div class="tool"><b>Between Dates Calculator</b> — <span class="impl">Client date duration calculation.</span></div>
+<div class="tool"><b>BMI Calculator</b> — <span class="impl">Client calculation; educational disclaimer.</span></div>
+<div class="tool"><b>Profit Calculator</b> — <span class="impl">Client formula calculator.</span></div>
+<div class="tool"><b>Interest Calculator</b> — <span class="impl">Client simple/compound interest formulas.</span></div>
+<div class="tool"><b>GPA Calculator</b> — <span class="impl">Client configurable grading scale.</span></div>
+<div class="tool"><b>Count Down Timer</b> — <span class="impl">Client timer with pause/reset.</span></div>
+<div class="tool"><b>Stop Watch</b> — <span class="impl">Client high-resolution timer.</span></div>
+<div class="tool"><b>Scientific Calculator</b> — <span class="impl">Client expression parser; no eval().</span></div>
+<div class="tool"><b>World Clock</b> — <span class="impl">Client Intl.DateTimeFormat/time zones.</span></div>
+<div class="tool"><b>What is My Browser</b> — <span class="impl">Client UA/capability detection.</span></div>
+<div class="tool"><b>Credit Card Validator</b> — <span class="impl">Client Luhn check; never submit/store card numbers.</span></div>
+<div class="tool"><b>Date Picker Calendar</b> — <span class="impl">Client calendar component.</span></div>
+<div class="tool"><b>YouTube Thumbnail Downloader</b> — <span class="impl">Client URL parser + thumbnail retrieval; download UX and fallback handling.</span></div>
+</div></div>
+</section>
+
+<section id="implementation">
+<h2>6. Implementation Strategy by Tool Type</h2>
+<table><thead><tr><th>Tool family</th><th>Architecture</th><th>Reusable component</th><th>Key concern</th></tr></thead><tbody>
+<tr><td>Pure text/encoding</td><td>Client-only</td><td>TextEditor + ResultPanel + Copy/Download</td><td>Unicode correctness and bounded input</td></tr>
+<tr><td>Calculators/converters</td><td>Client-only</td><td>NumberInput + UnitSelect + ResultGrid</td><td>Precision, rounding, units</td></tr>
+<tr><td>Image processing</td><td>Client-first</td><td>FileDrop + Preview + Options + Download</td><td>Large files, memory and browser compatibility</td></tr>
+<tr><td>Code formatting</td><td>Client-first</td><td>CodeEditor + Format/Validate + Copy</td><td>Parser safety; never use eval for user code</td></tr>
+<tr><td>DNS/IP/network</td><td>Server</td><td>NetworkInput + ResultTable + StatusBadge</td><td>SSRF, timeouts, rate limiting</td></tr>
+<tr><td>URL fetch/redirect</td><td>Server</td><td>URLInput + ChainTable</td><td>SSRF, private IP blocking, redirect limits</td></tr>
+<tr><td>API-backed data</td><td>Server/API adapter</td><td>SearchInput + DataTable</td><td>Provider limits, caching, attribution</td></tr>
+<tr><td>Share/persist</td><td>Server + PostgreSQL</td><td>Editor + ShareDialog</td><td>Expiry, abuse prevention, privacy</td></tr>
+<tr><td>Security/hash</td><td>Client where possible</td><td>AlgorithmSelect + SecretInput + Result</td><td>Never log/store secrets; explain security properties</td></tr>
+</tbody></table>
+
+<h3>YouTube Thumbnail Downloader implementation</h3>
+<div class="code">1. Accept YouTube URL
+2. Parse supported URL formats:
+   /watch?v=ID
+   youtu.be/ID
+   /shorts/ID
+   /embed/ID
+3. Validate video ID
+4. Generate known thumbnail endpoint candidates
+5. Probe/fallback where necessary
+6. Show preview + available quality
+7. Download using safe browser flow
+8. Track anonymous usage event (without unnecessary personal data)</div>
+
+<div class="warning callout"><b>Network tools warning:</b> Any server-side tool that accepts a user-controlled URL, hostname or IP must include SSRF defenses, private/reserved address blocking, DNS rebinding protections where applicable, strict timeouts, redirect-hop limits, response-size limits, and rate limiting. Do not implement “fetch any URL” as an unrestricted server request.</div>
+</section>
+
+<section id="phases">
+<h2>7. Phase-Wise Development Plan</h2>
+
+<div class="phase"><div class="meta">PHASE 0 · FOUNDATION</div><h3>Architecture Freeze & Local Setup</h3>
+<ul><li>Create Git repository and baseline README.</li><li>Create Next.js + TypeScript application.</li><li>Configure Tailwind, shadcn/ui and linting.</li><li>Configure PostgreSQL connection.</li><li>Install/configure Prisma.</li><li>Create .env.example and local environment documentation.</li><li>Define coding conventions and AI-agent rules.</li><li>Create first Git checkpoint.</li></ul>
+<p><b>Exit criteria:</b> app runs locally, database connection works, Prisma migration succeeds, production build succeeds.</p></div>
+
+<div class="phase"><div class="meta">PHASE 1 · DATABASE & CORE DOMAIN</div><h3>Database Schema + Tool Registry</h3>
+<ul><li>Create users/roles/admin foundation.</li><li>Create tools and categories tables.</li><li>Create tool FAQ, SEO and settings structures.</li><li>Create tool usage/event tables.</li><li>Seed initial categories and representative tools.</li><li>Build typed repository/service layer.</li></ul>
+<p><b>Exit criteria:</b> database can represent every tool as metadata without hardcoding public page content.</p></div>
+
+<div class="phase"><div class="meta">PHASE 2 · ADMIN AUTH & DASHBOARD SHELL</div><h3>Administrator Control Center</h3>
+<ul><li>Admin login/logout/session handling.</li><li>Protected /admin routes.</li><li>Dashboard shell and sidebar navigation.</li><li>Tool list, search, filters and status badges.</li><li>Role/permission checks.</li><li>Audit logging foundation.</li></ul>
+<p><b>Exit criteria:</b> unauthorized users cannot access admin functions and an administrator can view tool records.</p></div>
+
+<div class="phase"><div class="meta">PHASE 3 · TOOL CMS</div><h3>CRUD + Publish Workflow</h3>
+<ul><li>Create/edit/delete/disable tools.</li><li>Category management and ordering.</li><li>Tool metadata editor.</li><li>FAQ editor.</li><li>SEO fields.</li><li>Draft/Published/Disabled states.</li><li>Preview before publish.</li></ul>
+<p><b>Exit criteria:</b> a new tool can be created and published from the dashboard without editing public-page source code.</p></div>
+
+<div class="phase"><div class="meta">PHASE 4 · PUBLIC PLATFORM</div><h3>Homepage, Directory & Dynamic Tool Pages</h3>
+<ul><li>Homepage and navigation.</li><li>Tools directory.</li><li>Category pages.</li><li>Dynamic /tools/[slug] pages.</li><li>Search/filter/sort.</li><li>Responsive design.</li><li>Related tools.</li><li>Global footer, legal pages and contact page.</li></ul>
+<p><b>Exit criteria:</b> published tools automatically appear on the public website with correct SEO metadata.</p></div>
+
+<div class="phase"><div class="meta">PHASE 5 · TOOL ENGINE</div><h3>Reusable UI + Processor Framework</h3>
+<ul><li>Define ToolDefinition interface.</li><li>Create input/output contracts.</li><li>Create standardized error/result model.</li><li>Create common TextTool, FileTool, CalculatorTool, NetworkTool and CodeTool shells.</li><li>Add tool execution analytics hooks.</li><li>Add unit-test harness for processors.</li></ul>
+<p><b>Exit criteria:</b> new tools can be added by implementing a predictable processor and configuration instead of duplicating page architecture.</p></div>
+
+<div class="phase"><div class="meta">PHASE 6 · FIRST TOOL BATCH</div><h3>Build Representative Tools</h3>
+<ul><li>YouTube Thumbnail Downloader.</li><li>JSON Beautifier / Validator.</li><li>Base64 Encode / Decode.</li><li>URL Encoder / Decoder.</li><li>Image Resizer / Compressor.</li><li>QR Code Generator.</li><li>Word Count / Case Converter.</li><li>Unit converter framework.</li></ul>
+<p><b>Exit criteria:</b> at least one working tool from each major architecture family.</p></div>
+
+<div class="phase"><div class="meta">PHASE 7 · BULK TOOL IMPLEMENTATION</div><h3>Complete Remaining Tools by Category</h3>
+<ul><li>Network/DNS/IP.</li><li>Encoding/Text.</li><li>Images.</li><li>Code/Data.</li><li>SEO generators.</li><li>Security/hash.</li><li>Units.</li><li>URL/domain.</li><li>Fun/utilities.</li></ul>
+<p><b>Method:</b> implement, test and commit one category at a time. Keep every processor independently testable.</p></div>
+
+<div class="phase"><div class="meta">PHASE 8 · SEO & CONTENT SYSTEM</div><h3>Search-Ready Platform</h3>
+<ul><li>Dynamic metadata per tool/category.</li><li>Canonical URLs.</li><li>Open Graph/Twitter metadata.</li><li>XML sitemap.</li><li>robots.txt.</li><li>Breadcrumb structured data where appropriate.</li><li>FAQ structured data where appropriate.</li><li>Internal linking / related tools.</li><li>Admin SEO controls.</li></ul>
+<p><b>Exit criteria:</b> every published tool has unique, editable metadata and a crawlable URL.</p></div>
+
+<div class="phase"><div class="meta">PHASE 9 · ANALYTICS & MONETIZATION</div><h3>Usage, Ads & Business Layer</h3>
+<ul><li>Tool usage events.</li><li>Popular tools dashboard.</li><li>Error-rate dashboard.</li><li>Ad placement management.</li><li>Feature flags for ads.</li><li>Future subscription/usage limits architecture.</li></ul>
+<p><b>Exit criteria:</b> admin can understand which tools are used and control monetization placements.</p></div>
+
+<div class="phase"><div class="meta">PHASE 10 · SECURITY, PERFORMANCE & QA</div><h3>Production Hardening</h3>
+<ul><li>SSRF protection for all network tools.</li><li>Rate limiting and abuse controls.</li><li>Input/output size limits.</li><li>Security headers and CSP review.</li><li>Database indexes and query review.</li><li>Image/file processing limits.</li><li>Unit + integration + E2E tests.</li><li>Accessibility audit.</li><li>Mobile/responsive testing.</li><li>Performance/Lighthouse review.</li></ul>
+<p><b>Exit criteria:</b> release candidate passes security, functionality, accessibility and performance gates.</p></div>
+
+<div class="phase"><div class="meta">PHASE 11 · DEPLOYMENT</div><h3>Production Release</h3>
+<ul><li>Production PostgreSQL.</li><li>Environment secrets.</li><li>Domain and DNS.</li><li>HTTPS.</li><li>Database backups.</li><li>Logging/monitoring.</li><li>CI/CD.</li><li>Staged rollout.</li><li>Post-launch error monitoring.</li></ul>
+</div>
+</section>
+
+<section id="db">
+<h2>8. Database Blueprint</h2>
+<table><thead><tr><th>Table</th><th>Purpose</th><th>Key fields</th></tr></thead><tbody>
+<tr><td>users</td><td>Accounts/admin identities</td><td>id, email, name, status, created_at</td></tr>
+<tr><td>roles</td><td>Admin access levels</td><td>id, name</td></tr>
+<tr><td>user_roles</td><td>Role assignments</td><td>user_id, role_id</td></tr>
+<tr><td>tools</td><td>Central tool registry</td><td>id, slug, name, category_id, type, status, featured, sort_order</td></tr>
+<tr><td>tool_categories</td><td>Tool categories</td><td>id, name, slug, description, status, sort_order</td></tr>
+<tr><td>tool_faqs</td><td>Tool-specific FAQs</td><td>id, tool_id, question, answer, sort_order, status</td></tr>
+<tr><td>tool_seo</td><td>SEO overrides</td><td>tool_id, title, description, canonical, robots</td></tr>
+<tr><td>tool_usage</td><td>Aggregated tool usage</td><td>tool_id, date, runs, success_count, error_count</td></tr>
+<tr><td>analytics_events</td><td>Event-level analytics</td><td>event, tool_id, anonymous/session id, timestamp</td></tr>
+<tr><td>pages</td><td>CMS pages</td><td>slug, title, content, status, seo fields</td></tr>
+<tr><td>ad_units</td><td>Ad definitions</td><td>name, provider, code/config, status</td></tr>
+<tr><td>ad_placements</td><td>Where ads appear</td><td>ad_unit_id, placement, page_rule, status</td></tr>
+<tr><td>site_settings</td><td>Global configuration</td><td>key, value/json value</td></tr>
+<tr><td>audit_logs</td><td>Admin changes</td><td>actor_id, action, entity, entity_id, timestamp</td></tr>
+</tbody></table>
+
+<h3>Core relationships</h3>
+<div class="code">tool_categories 1 ──── * tools
+tools            1 ──── * tool_faqs
+tools            1 ──── 1 tool_seo
+tools            1 ──── * tool_usage
+users            * ──── * roles
+users            1 ──── * audit_logs
+ad_units         1 ──── * ad_placements</div>
+</section>
+
+<section id="quality">
+<h2>9. QA & Release Checklist</h2>
+<div class="checks">
+<div class="check">TypeScript passes with no errors</div>
+<div class="check">ESLint passes</div>
+<div class="check">Production build succeeds</div>
+<div class="check">Prisma migrations are reproducible</div>
+<div class="check">Admin routes are protected</div>
+<div class="check">Role checks exist on sensitive mutations</div>
+<div class="check">Every tool has validation and error states</div>
+<div class="check">No unrestricted server-side URL fetching</div>
+<div class="check">Network tools have timeouts and rate limits</div>
+<div class="check">Large file processing has size limits</div>
+<div class="check">No secrets/passwords logged</div>
+<div class="check">No eval() for calculator/code tools</div>
+<div class="check">Tool pages work on mobile</div>
+<div class="check">Keyboard accessibility reviewed</div>
+<div class="check">SEO metadata is unique and editable</div>
+<div class="check">Sitemap and robots are valid</div>
+<div class="check">404/500/error states are designed</div>
+<div class="check">Analytics events do not collect unnecessary PII</div>
+</div>
+</section>
+
+<section id="rules">
+<h2>10. OpenCode / AI Development Rules</h2>
+<div class="card">
+<ol>
+<li><b>Architecture first:</b> read the project specification before modifying code.</li>
+<li><b>Small phases:</b> implement only the requested phase; do not silently redesign unrelated modules.</li>
+<li><b>Database-first consistency:</b> use Prisma schema/migrations; never create ad-hoc database structures.</li>
+<li><b>Reusable components:</b> do not duplicate tool page layouts.</li>
+<li><b>Separate processors:</b> business logic must be testable without rendering React.</li>
+<li><b>Security by default:</b> all user input is untrusted, especially URLs, hostnames, IPs, uploaded files and code.</li>
+<li><b>No arbitrary code execution:</b> never use eval/new Function for user input.</li>
+<li><b>Network isolation:</b> network utilities require explicit allowlisted behavior, limits and SSRF defenses.</li>
+<li><b>Tests with features:</b> every processor gets tests before moving to the next category.</li>
+<li><b>Git checkpoint:</b> commit after each stable phase.</li>
+<li><b>No fake completion:</b> if an external API/provider is required, mark it as an integration dependency rather than pretending it works.</li>
+<li><b>Documentation:</b> update README/architecture notes when changing foundational behavior.</li>
+</ol>
+</div>
+
+<h3>Recommended agent loop</h3>
+<div class="code">READ → PLAN → IMPLEMENT → TEST → REVIEW → BUILD → GIT COMMIT
+
+Never:
+"Build all 100+ tools at once."
+
+Instead:
+"Implement Phase 6, Tool X.
+Read architecture.
+Change only required files.
+Add tests.
+Run lint/typecheck/build.
+Report files changed and test results."</div>
+</section>
+
+<section>
+<h2>11. Suggested V1 Scope</h2>
+<p class="lead">Although the full inventory is included in the master plan, the safest first release is a representative subset that proves the architecture.</p>
+<table><thead><tr><th>Family</th><th>V1 tools</th></tr></thead><tbody>
+<tr><td>Network</td><td>Website Status Checker, Hostname To IP, IP To Hostname, DNS Lookup</td></tr>
+<tr><td>Encoding</td><td>URL Encoder/Decoder, Base64 Encode/Decode, HTML Entity Encode/Decode</td></tr>
+<tr><td>Text</td><td>Word Count, Case Converter, Text Cleaner, Text To Slug, Duplicate Lines Remover</td></tr>
+<tr><td>Image</td><td>Image Resizer, Image Compressor, Image to Grayscale, JPG/PNG/WEBP conversions</td></tr>
+<tr><td>Code/Data</td><td>JSON Beautifier, JSON Validator, JSON↔CSV, Markdown To HTML, HTML Formatter</td></tr>
+<tr><td>SEO</td><td>SEO Tags Generator, Robots.txt Generator, Twitter Card Generator</td></tr>
+<tr><td>Security</td><td>Password Generator, Password Strength Test, SHA Generator, UUIDv4 Generator</td></tr>
+<tr><td>Units</td><td>Length, Weight, Temperature, Speed, Memory/Storage</td></tr>
+<tr><td>URL/Domains</td><td>URL Parser, SSL Checker, Redirect Checker, HTTP Status Code Checker</td></tr>
+<tr><td>Fun</td><td>Age Calculator, Interest Calculator, Countdown Timer, Stopwatch, Scientific Calculator</td></tr>
+<tr><td>Flagship</td><td>YouTube Thumbnail Downloader</td></tr>
+</tbody></table>
+</section>
+
+<section>
+<h2>12. Future Expansion</h2>
+<div class="grid3">
+<div class="card"><h3>User Accounts</h3><p class="small">Saved history, favorites and usage dashboard.</p></div>
+<div class="card"><h3>API Access</h3><p class="small">Public API keys, quotas and usage plans.</p></div>
+<div class="card"><h3>Premium Tools</h3><p class="small">Advanced limits and premium-only utilities.</p></div>
+<div class="card"><h3>Blog/CMS</h3><p class="small">SEO content and category guides.</p></div>
+<div class="card"><h3>Localization</h3><p class="small">Multi-language tool pages.</p></div>
+<div class="card"><h3>Tool Suggestions</h3><p class="small">Related-tool discovery and recommendation engine.</p></div>
+</div>
+</section>
+
+<div class="footer">Project Plan • Multi-Tool Online Platform • Prepared for local OpenCode + OmniRoute development • August 2026</div>
+</div>
+</body>
+</html>

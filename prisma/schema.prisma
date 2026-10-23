@@ -1,0 +1,433 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// USERS & AUTH
+// ============================================
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  passwordHash  String?
+  image         String?
+  status        UserStatus @default(ACTIVE)
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  roles         UserRole[]
+  auditLogs     AuditLog[]
+  sessions      Session[]
+  accounts      Account[]
+
+  @@map("users")
+}
+
+model Role {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  description String?
+  users       UserRole[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("roles")
+}
+
+model UserRole {
+  userId String
+  roleId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  userId       String
+  expiresAt    DateTime
+  token        String   @unique
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  ipAddress    String?
+  userAgent    String?
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  accountId         String
+  providerId        String
+  accessToken       String?
+  refreshToken      String?
+  idToken           String?
+  accessTokenExpiresAt DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope             String?
+  password          String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@map("accounts")
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  BANNED
+}
+
+// ============================================
+// TOOLS & CATEGORIES
+// ============================================
+
+model ToolCategory {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  icon        String?  // Lucide icon name
+  status      CategoryStatus @default(ACTIVE)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tools       Tool[]
+
+  @@map("tool_categories")
+}
+
+model Tool {
+  id              String      @id @default(cuid())
+  slug            String      @unique
+  name            String
+  shortDesc       String
+  longDesc        String?     @db.Text
+  categoryId      String
+  type            ToolType    // TEXT, IMAGE, NETWORK, DATA
+  mode            ToolMode    // CLIENT, SERVER, HYBRID
+  status          ToolStatus  @default(DRAFT)
+  featured        Boolean     @default(false)
+  sortOrder       Int         @default(0)
+
+  // Tool-specific configuration (JSON for flexibility)
+  inputSchema     Json?       // Zod schema as JSON
+  outputSchema    Json?
+  processorConfig Json?       // Tool-specific settings
+  guide           Json?       // How it works, requirements, tips, examples (see types/tool.ts ToolGuide)
+
+  // SEO
+  seoTitle        String?
+  seoDescription  String?
+  seoCanonical    String?
+  seoRobots       String?     @default("index, follow")
+
+  category        ToolCategory @relation(fields: [categoryId], references: [id])
+  faqs            ToolFaq[]
+  seo             ToolSeo?
+  usage           ToolUsage[]
+  analytics       AnalyticsEvent[]
+
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  publishedAt     DateTime?
+
+  @@map("tools")
+}
+
+model ToolFaq {
+  id          String   @id @default(cuid())
+  toolId      String
+  question    String
+  answer      String   @db.Text
+  sortOrder   Int      @default(0)
+  status      FaqStatus @default(ACTIVE)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tool        Tool     @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@map("tool_faqs")
+}
+
+model ToolSeo {
+  id              String  @id @default(cuid())
+  toolId          String  @unique
+  title           String?
+  description     String?
+  canonical       String?
+  robots          String? @default("index, follow")
+  ogTitle         String?
+  ogDescription   String?
+  ogImage         String?
+  twitterCard     String? @default("summary_large_image")
+  twitterTitle    String?
+  twitterDesc     String?
+  twitterImage    String?
+  structuredData  Json?   // JSON-LD for rich snippets
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  tool            Tool    @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@map("tool_seo")
+}
+
+enum CategoryStatus {
+  ACTIVE
+  HIDDEN
+}
+
+enum ToolStatus {
+  DRAFT
+  PUBLISHED
+  DISABLED
+  ARCHIVED
+}
+
+enum ToolType {
+  TEXT
+  IMAGE
+  NETWORK
+  DATA
+  CODE
+  SECURITY
+  UNIT_CONVERTER
+  FUN
+}
+
+enum ToolMode {
+  CLIENT
+  SERVER
+  HYBRID
+}
+
+enum FaqStatus {
+  ACTIVE
+  HIDDEN
+}
+
+// ============================================
+// USAGE & ANALYTICS
+// ============================================
+
+model ToolUsage {
+  id            String   @id @default(cuid())
+  toolId        String
+  date          DateTime @db.Date
+  runs          Int      @default(0)
+  successCount  Int      @default(0)
+  errorCount    Int      @default(0)
+  avgDurationMs Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  tool          Tool     @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@unique([toolId, date])
+  @@map("tool_usage")
+}
+
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  event     String
+  toolId    String?
+  sessionId String?
+  data      Json?
+  ipHash    String?  // Hashed IP for privacy
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  tool      Tool?    @relation(fields: [toolId], references: [id], onDelete: SetNull)
+
+  @@index([event, createdAt])
+  @@index([toolId, createdAt])
+  @@map("analytics_events")
+}
+
+// ============================================
+// CMS & SETTINGS
+// ============================================
+
+model Page {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  content     String   @db.Text
+  status      PageStatus @default(DRAFT)
+  seoTitle    String?
+  seoDesc     String?
+  seoCanonical String?
+  seoRobots   String?  @default("index, follow")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("pages")
+}
+
+model SiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json     // Flexible JSON value
+  type      SettingType @default(STRING)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("site_settings")
+}
+
+model AdUnit {
+  id          String   @id @default(cuid())
+  name        String
+  provider    String   // e.g., "adsense", "custom"
+  code        String   @db.Text // Ad code/config
+  status      AdStatus @default(ACTIVE)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  placements  AdPlacement[]
+
+  @@map("ad_units")
+}
+
+model AdPlacement {
+  id          String        @id @default(cuid())
+  adUnitId    String
+  placement   PlacementType
+  pageRule    String?       // e.g., "tools/*", "homepage"
+  status      AdStatus      @default(ACTIVE)
+  priority    Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  adUnit      AdUnit        @relation(fields: [adUnitId], references: [id], onDelete: Cascade)
+
+  @@map("ad_placements")
+}
+
+enum PageStatus {
+  DRAFT
+  PUBLISHED
+  HIDDEN
+}
+
+enum SettingType {
+  STRING
+  NUMBER
+  BOOLEAN
+  JSON
+  ARRAY
+}
+
+enum AdStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum PlacementType {
+  HEADER
+  FOOTER
+  SIDEBAR
+  INLINE_TOP
+  INLINE_BOTTOM
+  INLINE_CONTENT
+}
+
+// ============================================
+// AUDIT LOG
+// ============================================
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String
+  before    Json?
+  after     Json?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entity, entityId])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}
+// ============================================
+// PASTE & SHARE
+// ============================================
+
+model Paste {
+  id        String    @id // short random slug used in the share URL
+  content   String    @db.Text
+  expiresAt DateTime?
+  views     Int       @default(0)
+  burnAfterRead Boolean @default(false) // deleted the first time it is revealed
+  ipHash    String?   // hashed creator IP, for rate limiting and abuse handling
+  createdAt DateTime  @default(now())
+
+  @@index([expiresAt])
+  @@map("pastes")
+}
+
+// ============================================
+// SHORT LINKS (URL Shortener)
+// ============================================
+
+model ShortLink {
+  id            String    @id // the code after /s/: random, or a custom alias in lower case
+  url           String    @db.Text
+  clicks        Int       @default(0)
+  lastClickedAt DateTime?
+  disabled      Boolean   @default(false) // set when a link is reported for spam or abuse
+  ipHash        String? // hashed creator IP, for rate limiting and abuse handling
+  createdAt     DateTime  @default(now())
+
+  // Pro features (locked for now): stored here so they can be switched on without another migration
+  passwordHash String?
+  expiresAt    DateTime?
+  domain       String?
+
+  @@index([createdAt])
+  @@map("short_links")
+}
+
+// ============================================
+// CONTACT MESSAGES
+// ============================================
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  topic     String   // general | bug | tool-request | feedback | report-link | other
+  toolSlug  String?  // tool the message is about, if any
+  message   String   @db.Text
+  status    String   @default("new") // new | read | archived
+  ipHash    String?  // hashed sender IP, for rate limiting and abuse handling
+  createdAt DateTime @default(now())
+
+  @@index([status, createdAt])
+  @@map("contact_messages")
+}

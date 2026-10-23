@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120">
+  <rect width="400" height="120" rx="60" fill="#0f172a"/>
+  <circle cx="60" cy="60" r="34" fill="#22c55e"/>
+  <text x="120" y="76" font-family="Arial, sans-serif" font-size="44" font-weight="bold" fill="#fff">ONLINE</text>
+</svg>
