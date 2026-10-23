@@ -33,6 +33,21 @@ describe('global search', () => {
     expect(titles('base 64')).toContain('tool:Base64 Encode/Decode');
   });
 
+  it('maps everyday calculator words to the tools', () => {
+    const calcs: SearchItem[] = [
+      { kind: 'tool', title: 'Home Loan EMI Calculator', href: '/tools/home-loan-emi-calculator', subtitle: 'Monthly EMI for a home loan' },
+      { kind: 'tool', title: 'Car Loan EMI Calculator', href: '/tools/car-loan-emi-calculator', subtitle: 'EMI for a car loan' },
+      { kind: 'tool', title: 'Between Dates Calculator', href: '/tools/between-dates-calculator', subtitle: 'Count days between dates' },
+      { kind: 'tool', title: 'Exponent Calculator', href: '/tools/exponent-calculator', subtitle: 'Powers and roots' },
+    ];
+    const top = (q: string) => search(calcs, q)[0]?.title;
+    expect(top('mortgage')).toBe('Home Loan EMI Calculator');
+    expect(top('auto loan')).toBe('Car Loan EMI Calculator');
+    expect(top('amortization')).toBeDefined();
+    expect(top('date difference')).toBe('Between Dates Calculator');
+    expect(top('square root')).toBe('Exponent Calculator');
+  });
+
   it('needs every word to match, and ignores empty queries', () => {
     expect(titles('image password')).toEqual([]);
     expect(search(items, '   ')).toEqual([]);

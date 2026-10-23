@@ -28,6 +28,7 @@ const SYNONYMS: Record<string, string[]> = {
   pw: ['password'],
   pass: ['password'],
   b64: ['base64'],
+  jwt: ['base64'],
   md5: ['hash'],
   sha: ['hash'],
   sha1: ['hash'],
@@ -42,6 +43,16 @@ const SYNONYMS: Record<string, string[]> = {
   whois: ['whois', 'domain'],
   timer: ['countdown', 'stopwatch'],
   random: ['random', 'generator'],
+  mortgage: ['home loan', 'emi'],
+  amortization: ['emi'],
+  amortisation: ['emi'],
+  auto: ['car'],
+  square: ['exponent'],
+  sqrt: ['exponent'],
+  difference: ['between'],
+  duration: ['between'],
+  feet: ['footage'],
+  sqft: ['square footage'],
 };
 
 const KIND_WEIGHT: Record<SearchKind, number> = { tool: 3, category: 2, guide: 0 };
@@ -61,7 +72,8 @@ function titleScore(term: string, title: string, titleWords: string[], compactTi
   if (title === term) return 100;
   if (title.startsWith(term)) return 80;
   if (titleWords.some((w) => w.startsWith(term))) return 60;
-  if (title.includes(term) || compactTitle.includes(term)) return 40;
+  // Short terms only match inside the joined-up title for whole runs ("emi" must not hit "lorEM Ipsum")
+  if (title.includes(term) || (term.length >= 4 && compactTitle.includes(term))) return 40;
   return 0;
 }
 
