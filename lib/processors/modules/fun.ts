@@ -565,28 +565,35 @@ export const processors: ProcessorMap = {
       weightLb: num(154),
       heightFt: num(5),
       heightIn: num(9),
+      standard: z.enum(['who', 'asian']).optional().default('who'),
     }),
     (o) => {
       const kg = o.units === 'metric' ? o.weightKg : o.weightLb * 0.45359237;
       const m = o.units === 'metric' ? o.heightCm / 100 : (o.heightFt * 12 + o.heightIn) * 0.0254;
       if (kg <= 0 || m <= 0.3 || m > 3) throw new ToolError('Enter a realistic weight and height', 'INVALID_INPUT');
       const bmi = kg / (m * m);
-      const category = bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Healthy weight' : bmi < 30 ? 'Overweight' : 'Obesity';
+      // WHO cut-offs, or the lower ones used for South Asians (Indian consensus guidelines and WHO Asia-Pacific)
+      const asian = o.standard === 'asian';
+      const [over, obese] = asian ? [23, 25] : [25, 30];
+      const category = bmi < 18.5 ? 'Underweight' : bmi < over ? 'Healthy weight' : bmi < obese ? 'Overweight' : 'Obesity';
       const toUnit = (w: number) => (o.units === 'metric' ? `${w.toFixed(1)} kg` : `${(w / 0.45359237).toFixed(1)} lb`);
-      const [low, high] = [18.5 * m * m, 24.9 * m * m];
+      const otherUnit = (w: number) => (o.units === 'metric' ? `${(w / 0.45359237).toFixed(1)} lb` : `${w.toFixed(1)} kg`);
+      const [low, high] = [18.5 * m * m, (over - 0.1) * m * m];
       const gap = kg < low ? `Gain ${toUnit(low - kg)} to reach a healthy BMI` : kg > high ? `Lose ${toUnit(kg - high)} to reach a healthy BMI` : '✓ Within the healthy range';
-      const bands: [string, string, boolean][] = [
-        ['Below 18.5', 'Underweight', bmi < 18.5],
-        ['18.5 - 24.9', 'Healthy weight', bmi >= 18.5 && bmi < 25],
-        ['25 - 29.9', 'Overweight', bmi >= 25 && bmi < 30],
-        ['30 and above', 'Obesity', bmi >= 30],
-      ];
+      const ponderal = kg / m ** 3;
+      // The detailed WHO table, with the Asian cut-offs where they differ
+      const bands: [number, number, string][] = asian
+        ? [[0, 16, 'Severe thinness'], [16, 17, 'Moderate thinness'], [17, 18.5, 'Mild thinness'], [18.5, 23, 'Healthy weight'], [23, 25, 'Overweight'], [25, 30, 'Obesity class I'], [30, Infinity, 'Obesity class II']]
+        : [[0, 16, 'Severe thinness'], [16, 17, 'Moderate thinness'], [17, 18.5, 'Mild thinness'], [18.5, 25, 'Healthy weight'], [25, 30, 'Overweight'], [30, 35, 'Obesity class I'], [35, 40, 'Obesity class II'], [40, Infinity, 'Obesity class III']];
+      const range = ([a, b]: [number, number, string]) => (a === 0 ? `Below ${b}` : b === Infinity ? `${a} and above` : `${a} - ${(b - 0.1).toFixed(1)}`);
+      const detailed = bands.find(([a, b]) => bmi >= a && bmi < b)![2];
       return {
         result: `BMI ${bmi.toFixed(1)} - ${category}`,
         steps: [
           o.units === 'metric' ? `Height in metres: ${o.heightCm} cm ÷ 100 = ${m.toFixed(2)} m` : `Convert to metric: ${o.weightLb} lb = ${kg.toFixed(1)} kg; ${o.heightFt} ft ${o.heightIn} in = ${m.toFixed(2)} m`,
           `BMI = weight ÷ height² = ${kg.toFixed(1)} ÷ (${m.toFixed(2)} × ${m.toFixed(2)}) = ${bmi.toFixed(1)}`,
-          `Healthy range for your height (BMI 18.5-24.9): ${toUnit(low)} to ${toUnit(high)}`,
+          `Healthy range for your height (BMI 18.5-${(over - 0.1).toFixed(1)}): ${toUnit(low)} to ${toUnit(high)}`,
+          `Ponderal Index = weight ÷ height³ = ${kg.toFixed(1)} ÷ ${(m ** 3).toFixed(3)} = ${ponderal.toFixed(1)} kg/m³`,
         ],
         chart: {
           type: 'scale',
@@ -596,19 +603,22 @@ export const processors: ProcessorMap = {
           valueLabel: bmi.toFixed(1),
           bands: [
             { label: 'Under', from: 12, to: 18.5, tone: 'info' },
-            { label: 'Healthy', from: 18.5, to: 25, tone: 'good' },
-            { label: 'Over', from: 25, to: 30, tone: 'warn' },
-            { label: 'Obese', from: 30, to: 42, tone: 'bad' },
+            { label: 'Healthy', from: 18.5, to: over, tone: 'good' },
+            { label: 'Over', from: over, to: obese, tone: 'warn' },
+            { label: 'Obese', from: obese, to: 42, tone: 'bad' },
           ],
         },
         stats: {
           BMI: bmi.toFixed(1),
-          Category: category,
+          Category: detailed === category ? category : `${category} (${detailed.toLowerCase()})`,
           'Healthy weight range': `${toUnit(low)} - ${toUnit(high)}`,
+          [`Healthy range in ${o.units === 'metric' ? 'pounds' : 'kilograms'}`]: `${otherUnit(low)} - ${otherUnit(high)}`,
           'To reach a healthy BMI': gap,
-          'BMI Prime': (bmi / 25).toFixed(2),
+          'BMI Prime': (bmi / over).toFixed(2),
+          'Ponderal Index': `${ponderal.toFixed(1)} kg/m³`,
         },
-        table: table(['BMI', 'Category', ''], bands.map(([range, label, you]) => [range, label, you ? '← you' : ''])),
+        table: table(['BMI', asian ? 'Category (Asian cut-offs)' : 'Category (WHO)', ''], bands.map((b) => [range(b), b[2], b[2] === detailed ? '← you' : ''])),
+        ...(asian ? { note: 'South Asians tend to have more body fat at the same BMI, so Indian guidelines treat 23 and above as overweight and 25 and above as obese.' } : {}),
       };
     }
   ),

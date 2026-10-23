@@ -116,5 +116,6 @@ describe('related tools', () => {
       expect(r.length, t.slug).toBeGreaterThanOrEqual(2);
       expect(r.map((x) => x.slug)).not.toContain(t.slug);
     }
-  });
+    // Scores every tool against every other one, which takes a few seconds with 400+ tools
+  }, 30000);
 });

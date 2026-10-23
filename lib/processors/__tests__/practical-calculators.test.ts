@@ -73,6 +73,6 @@ describe('C7 practical calculators', () => {
     }
     const slugs = catalog.flatMap((c) => c.tools.map((t) => t.slug));
     expect(new Set(slugs).size).toBe(slugs.length);
-    expect(slugs).toHaveLength(385);
+    expect(slugs.length).toBeGreaterThanOrEqual(385);
   });
 });

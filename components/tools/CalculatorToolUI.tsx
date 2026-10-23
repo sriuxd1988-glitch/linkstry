@@ -98,7 +98,8 @@ export function CalculatorToolUI({ tool, options, input, setInput, result, execu
   const data = result?.success ? (result.data as Record<string, any>) : null;
   const stats = Object.entries((data?.stats ?? {}) as Record<string, string | number>);
   const [primary, ...rest] = stats;
-  const chart = data?.chart as ChartSpec | undefined;
+  // A result can have a main chart and extra ones (e.g. a loan's balance over time)
+  const charts = [data?.chart, ...((data?.moreCharts as ChartSpec[] | undefined) ?? [])].filter(Boolean) as ChartSpec[];
   const steps = (data?.steps ?? []) as string[];
   const tableData = data?.table as { headers: string[]; rows: (string | number)[][] } | undefined;
 
@@ -126,7 +127,7 @@ export function CalculatorToolUI({ tool, options, input, setInput, result, execu
 
   const print = () => {
     const esc = (s: unknown) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const svg = chartRef.current?.querySelector('svg')?.outerHTML ?? '';
+    const svg = [...(chartRef.current?.querySelectorAll('svg') ?? [])].map((el) => el.outerHTML).join('');
     const html = `<!doctype html><meta charset="utf-8"><title>${esc(tool.name)}</title>
 <style>body{font:14px/1.5 Arial,sans-serif;color:#111;margin:1.5cm}h1{font-size:22px;margin:0 0 4px}p.sub{color:#555;margin:0 0 18px}
 table{border-collapse:collapse;width:100%;margin:8px 0 18px}td,th{border:1px solid #ddd;padding:6px 8px;text-align:left}th{background:#f4f4f5}
@@ -258,9 +259,14 @@ ${tableData ? `<h2>${esc(tool.processorConfig?.tableTitle ?? 'Breakdown')}</h2><
                   ))}
                 </dl>
               )}
-              {chart && (
-                <div ref={chartRef} className="rounded-xl border border-input bg-background p-3">
-                  <Chart chart={chart} currency={currency} />
+              {charts.length > 0 && (
+                <div ref={chartRef} className="space-y-3">
+                  {charts.map((c, i) => (
+                    <figure key={i} className="rounded-xl border border-input bg-background p-3">
+                      {charts.length > 1 && c.title && <figcaption className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{c.title}</figcaption>}
+                      <Chart chart={c} currency={currency} />
+                    </figure>
+                  ))}
                 </div>
               )}
               {data.note && <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">{data.note}</p>}

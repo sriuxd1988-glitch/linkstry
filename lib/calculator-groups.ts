@@ -29,10 +29,12 @@ export const CALCULATOR_GROUPS: CalculatorGroup[] = [
   { slug: 'date-time', name: 'Date & Time', description: 'Age, dates and working hours', icon: 'calendar-clock' },
   { slug: 'education', name: 'Education', description: 'GPA, CGPA and marks', icon: 'graduation-cap' },
   { slug: 'automobile', name: 'Car & Travel', description: 'Fuel, mileage and depreciation', icon: 'car' },
+  { slug: 'construction', name: 'Home & Construction', description: 'Concrete, bricks, tiles, paint and AC size', icon: 'hammer' },
   { slug: 'energy', name: 'Energy & Environment', description: 'EV, solar and carbon footprint', icon: 'leaf' },
   { slug: 'electrical', name: 'Electrical', description: 'Watts, amps, Ohm\'s law and inverters', icon: 'zap' },
   { slug: 'logistics', name: 'Logistics', description: 'Volumetric weight, CBM and trucks', icon: 'truck' },
   { slug: 'agriculture', name: 'Agriculture', description: 'Crop yield, seed, fertilizer and drip', icon: 'sprout' },
+  { slug: 'science', name: 'Science', description: 'Speed, density, molarity and molar mass', icon: 'flask' },
   { slug: 'everyday', name: 'Everyday', description: 'Tips, bill splitting and more', icon: 'sparkles' },
 ];
 

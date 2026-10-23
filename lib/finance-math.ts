@@ -1,7 +1,7 @@
 /**
  * Loans, retirement and personal-finance maths (Batch C3). Pure functions, unit-tested.
  */
-import { emi } from './processors/modules/calc';
+import { emi } from './emi';
 
 export { emi };
 
@@ -241,4 +241,33 @@ export function ulip(o: { premium: number; payYears: number; termYears: number; 
     else lo = mid;
   }
   return { fund, paid, charges, netReturn: ((lo + hi) / 2) * 100, rows };
+}
+
+export interface AmortRow {
+  month: number;
+  interest: number;
+  principal: number;
+  extra: number;
+  balance: number;
+}
+
+/**
+ * Month-by-month schedule for a fixed EMI, with optional prepayments that shorten the loan:
+ * an extra amount every month, an extra amount every 12th payment, and a one-time amount with a given payment.
+ */
+export function amortize(o: { principal: number; annualPct: number; months: number; extraMonthly?: number; extraYearly?: number; oneTime?: number; oneTimeMonth?: number }) {
+  const payment = emi(o.principal, o.annualPct, o.months);
+  const r = o.annualPct / 1200;
+  const rows: AmortRow[] = [];
+  let balance = o.principal;
+  for (let m = 1; m <= o.months && balance > 0.005; m++) {
+    const interest = balance * r;
+    const principal = Math.min(balance, payment - interest);
+    balance -= principal;
+    let extra = (o.extraMonthly ?? 0) + (m % 12 === 0 ? o.extraYearly ?? 0 : 0) + (m === (o.oneTimeMonth ?? 0) ? o.oneTime ?? 0 : 0);
+    extra = Math.min(extra, balance);
+    balance -= extra;
+    rows.push({ month: m, interest, principal, extra, balance: Math.max(0, balance) });
+  }
+  return { payment, rows, months: rows.length, totalInterest: rows.reduce((s, x) => s + x.interest, 0), totalExtra: rows.reduce((s, x) => s + x.extra, 0) };
 }

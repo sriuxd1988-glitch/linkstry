@@ -14,6 +14,14 @@ import { c4Calculators } from '@/prisma/catalog/calculators-c4';
 import { c5Calculators } from '@/prisma/catalog/calculators-c5';
 import { c6Calculators } from '@/prisma/catalog/calculators-c6';
 import { c7Calculators } from '@/prisma/catalog/calculators-c7';
+import { n2Calculators } from '@/prisma/catalog/calculators-n2';
+import { n3Calculators } from '@/prisma/catalog/calculators-n3';
+import { n4Calculators } from '@/prisma/catalog/calculators-n4';
+import { n5Calculators } from '@/prisma/catalog/calculators-n5';
+import { processors as home } from '@/lib/processors/modules/home';
+import { processors as science } from '@/lib/processors/modules/science';
+import { processors as mathplus } from '@/lib/processors/modules/mathplus';
+import { processors as tvm } from '@/lib/processors/modules/tvm';
 import { processors as practical } from '@/lib/processors/modules/practical';
 import { processors as maths } from '@/lib/processors/modules/maths';
 import { processors as health } from '@/lib/processors/modules/health';
@@ -86,11 +94,11 @@ describe('Upgraded calculators', () => {
       expect(t.guide?.formula?.length, t.slug).toBeGreaterThan(0);
       expect(t.guide?.workedExamples?.length, t.slug).toBeGreaterThan(0);
     }
-    expect(Object.keys(CALCULATOR_UPGRADES)).toHaveLength(calculators.length - c2Calculators.length - c3Calculators.length - c4Calculators.length - c5Calculators.length - c6Calculators.length - c7Calculators.length - 1);
+    expect(Object.keys(CALCULATOR_UPGRADES)).toHaveLength(calculators.length - c2Calculators.length - c3Calculators.length - c4Calculators.length - c5Calculators.length - c6Calculators.length - c7Calculators.length - n2Calculators.length - n3Calculators.length - n4Calculators.length - n5Calculators.length - 1);
   });
 
   it('gives every option a sensible starting value so a result shows at once', async () => {
-    const mods: Record<string, typeof calc> = { calc, fun, invest, finance, market, health, maths, practical };
+    const mods: Record<string, typeof calc> = { calc, fun, invest, finance, market, health, maths, practical, tvm, mathplus, science, home };
     for (const t of calculators) {
       if ('widget' in t.processorConfig) continue;
       const input: Record<string, unknown> = { ...(t.processorConfig.defaults ?? {}) };

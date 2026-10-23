@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { defineProcessor, ProcessorMap, ToolError, bool, num, optionalText, table } from '../define';
 import { CURRENCY_CODES, formatMoney, type Currency } from '@/lib/money';
+import { emi } from '@/lib/emi';
+import { amortize } from '@/lib/finance-math';
 
 /**
  * Calculators: percentages, averages, prices and tax, loans, payment fees, hours, calories and CPM.
@@ -101,12 +103,7 @@ export function describeNumbers(xs: number[]) {
 }
 
 /** Monthly instalment (EMI) for a loan: P × r × (1 + r)^n ÷ ((1 + r)^n − 1) */
-export function emi(principal: number, annualRatePct: number, months: number): number {
-  const r = annualRatePct / 12 / 100;
-  if (!r) return principal / months;
-  const f = (1 + r) ** months;
-  return (principal * r * f) / (f - 1);
-}
+export { emi };
 
 /** Mifflin-St Jeor basal metabolic rate, in kcal per day */
 export function bmr(sex: 'male' | 'female', weightKg: number, heightCm: number, age: number): number {
@@ -715,50 +712,117 @@ export const processors: ProcessorMap = {
       tenureUnit: z.enum(['years', 'months']).optional().default('years'),
       schedule: z.enum(['yearly', 'monthly']).optional().default('yearly'),
       currency: currencyField,
+      // "More options": first EMI date and prepayments (used only while their tick box is on)
+      more: bool(false),
+      startDate: z.string().optional().default(''),
+      extraMonthly: optionalNum(),
+      extraYearly: optionalNum(),
+      oneTime: optionalNum(),
+      oneTimeMonth: optionalNum(),
+      // Home loans: the other costs of owning the home
+      costs: bool(false),
+      propertyTax: optionalNum(),
+      insurance: optionalNum(),
+      maintenance: optionalNum(),
     }),
-    (o) => {
+    (input) => {
+      // Hidden fields keep their values; ignore them unless their section is switched on
+      const o = {
+        ...input,
+        ...(input.more ? {} : { startDate: '', extraMonthly: undefined, extraYearly: undefined, oneTime: undefined }),
+        ...(input.costs ? {} : { propertyTax: undefined, insurance: undefined, maintenance: undefined }),
+      };
       const money = cash(o.currency);
       if (o.principal <= 0) throw new ToolError('Enter a loan amount above 0', 'INVALID_INPUT');
       if (o.rate < 0 || o.rate > 100) throw new ToolError('Enter an interest rate between 0% and 100% a year', 'INVALID_INPUT');
       const months = Math.round(o.tenureUnit === 'years' ? o.tenure * 12 : o.tenure);
       if (months < 1 || months > 600) throw new ToolError('The loan term must be between 1 month and 50 years', 'INVALID_INPUT');
-      const payment = emi(o.principal, o.rate, months);
-      const r = o.rate / 12 / 100;
+      for (const v of [o.extraMonthly, o.extraYearly, o.oneTime, o.propertyTax, o.insurance, o.maintenance]) if (v !== undefined && v < 0) throw new ToolError('Amounts cannot be negative', 'INVALID_INPUT');
+      const oneTimeMonth = Math.round(o.oneTimeMonth ?? 12);
+      if (o.oneTime && (oneTimeMonth < 1 || oneTimeMonth > months)) throw new ToolError(`Make the one-time prepayment with an EMI between 1 and ${months}`, 'INVALID_INPUT');
+
+      const plain = amortize({ principal: o.principal, annualPct: o.rate, months });
+      const hasExtras = Boolean(o.extraMonthly || o.extraYearly || o.oneTime);
+      const plan = hasExtras ? amortize({ principal: o.principal, annualPct: o.rate, months, extraMonthly: o.extraMonthly, extraYearly: o.extraYearly, oneTime: o.oneTime, oneTimeMonth }) : plain;
+      const payment = plain.payment;
+
+      // Calendar dates from the first EMI date, if given
+      const start = /^\d{4}-\d{2}-\d{2}$/.test(o.startDate) ? new Date(`${o.startDate}T00:00:00Z`) : null;
+      const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const dateOf = (m: number) => {
+        const d = new Date(Date.UTC(start!.getUTCFullYear(), start!.getUTCMonth() + m - 1, 1));
+        return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+      };
+
       const rows: (string | number)[][] = [];
-      let balance = o.principal;
-      let yearPrincipal = 0;
-      let yearInterest = 0;
-      for (let m = 1; m <= months; m++) {
-        const interest = balance * r;
-        const principalPaid = Math.min(balance, payment - interest);
-        balance = Math.max(0, balance - principalPaid);
-        yearPrincipal += principalPaid;
-        yearInterest += interest;
-        if (o.schedule === 'monthly') rows.push([m, money(principalPaid), money(interest), money(balance)]);
-        else if (m % 12 === 0 || m === months) {
-          rows.push([Math.ceil(m / 12), money(yearPrincipal), money(yearInterest), money(balance)]);
-          yearPrincipal = 0;
-          yearInterest = 0;
+      const balanceByYear: number[] = [o.principal];
+      let yp = 0;
+      let yi = 0;
+      let ye = 0;
+      for (const row of plan.rows) {
+        yp += row.principal;
+        yi += row.interest;
+        ye += row.extra;
+        const extraCell = hasExtras ? [money(o.schedule === 'monthly' ? row.extra : ye)] : [];
+        if (o.schedule === 'monthly') rows.push([row.month, ...(start ? [dateOf(row.month)] : []), money(row.principal), money(row.interest), ...extraCell, money(row.balance)]);
+        if (row.month % 12 === 0 || row.month === plan.months) {
+          if (o.schedule === 'yearly') rows.push([Math.ceil(row.month / 12), ...(start ? [dateOf(row.month)] : []), money(yp), money(yi), ...extraCell, money(row.balance)]);
+          balanceByYear.push(row.balance);
+          yp = 0;
+          yi = 0;
+          ye = 0;
         }
       }
-      const total = payment * months;
+      // The balance without prepayments, year by year, for comparison
+      const plainByYear = [o.principal, ...plain.rows.filter((r) => r.month % 12 === 0 || r.month === months).map((r) => r.balance)];
+
+      const interest = plan.totalInterest;
+      const totalPaid = o.principal + interest;
+      const saved = plain.totalInterest - plan.totalInterest;
+      const monthsSaved = months - plan.months;
+      const yearsMonths = (m: number) => [Math.floor(m / 12) && `${Math.floor(m / 12)} year${Math.floor(m / 12) === 1 ? '' : 's'}`, m % 12 && `${m % 12} month${m % 12 === 1 ? '' : 's'}`].filter(Boolean).join(' ') || '0 months';
+      const costs = (o.propertyTax ?? 0) / 12 + (o.insurance ?? 0) / 12 + (o.maintenance ?? 0);
+      const r = o.rate / 12 / 100;
+
       return {
         result: `Monthly payment (EMI): ${money(payment)}`,
         steps: [
           `Monthly rate r = ${fmt(o.rate, 4)}% ÷ 12 ÷ 100 = ${r.toFixed(6)}`,
           `Number of payments n = ${months}`,
           r ? `EMI = P × r × (1 + r)^n ÷ ((1 + r)^n − 1) = ${money(o.principal)} × ${r.toFixed(6)} × ${((1 + r) ** months).toFixed(4)} ÷ ${((1 + r) ** months - 1).toFixed(4)} = ${money(payment)}` : `With 0% interest, EMI = ${money(o.principal)} ÷ ${months} = ${money(payment)}`,
-          `Total paid = ${money(payment)} × ${months} = ${money(total)}; interest = ${money(total)} − ${money(o.principal)} = ${money(total - o.principal)}`,
+          `Total paid = ${money(payment)} × ${months} = ${money(payment * months)}; interest = ${money(payment * months)} − ${money(o.principal)} = ${money(plain.totalInterest)}`,
+          ...(hasExtras ? [`With prepayments the loan is cleared in ${plan.months} payments instead of ${months}, and interest falls to ${money(interest)} - saving ${money(saved)}`] : []),
+          ...(costs ? [`Monthly outgo = EMI ${money(payment)} + property tax ${money((o.propertyTax ?? 0) / 12)} + insurance ${money((o.insurance ?? 0) / 12)} + maintenance ${money(o.maintenance ?? 0)} = ${money(payment + costs)}`] : []),
         ],
-        chart: { type: 'donut', items: [{ label: 'Principal', value: o.principal }, { label: 'Interest', value: total - o.principal }], format: 'money' },
+        chart: {
+          type: 'donut',
+          title: costs ? 'Monthly outgo' : 'Principal and interest',
+          items: costs
+            ? [{ label: 'Principal and interest', value: payment }, { label: 'Property tax', value: (o.propertyTax ?? 0) / 12 }, { label: 'Insurance', value: (o.insurance ?? 0) / 12 }, { label: 'Maintenance', value: o.maintenance ?? 0 }].filter((i) => i.value > 0)
+            : [{ label: 'Principal', value: o.principal }, { label: 'Interest', value: interest }],
+          format: 'money',
+        },
+        moreCharts: [
+          {
+            type: 'line',
+            title: 'Loan balance by year',
+            labels: plainByYear.map((_, i) => String(i)),
+            series: hasExtras ? [{ name: 'With prepayments', values: plainByYear.map((_, i) => balanceByYear[i] ?? 0) }, { name: 'Without prepayments', values: plainByYear }] : [{ name: 'Balance', values: plainByYear }],
+            format: 'money',
+            xTitle: 'Years',
+          },
+        ],
         stats: {
           'Monthly payment (EMI)': money(payment),
-          'Total interest': money(total - o.principal),
-          'Total of payments': money(total),
-          'Interest as % of loan': pct(((total - o.principal) / o.principal) * 100, 1),
-          'Number of payments': months,
+          ...(costs ? { 'Total monthly outgo': money(payment + costs) } : {}),
+          'Total interest': money(interest),
+          ...(hasExtras ? { 'Interest saved by prepaying': money(saved), 'Loan ends earlier by': yearsMonths(monthsSaved) } : {}),
+          ...(start ? { 'First EMI': dateOf(1), 'Last EMI (payoff date)': dateOf(plan.months) } : {}),
+          'Total of payments': money(totalPaid),
+          'Interest as % of loan': pct((interest / o.principal) * 100, 1),
+          'Number of payments': plan.months,
         },
-        table: table([o.schedule === 'monthly' ? 'Month' : 'Year', 'Principal paid', 'Interest paid', 'Balance left'], rows),
+        table: table([o.schedule === 'monthly' ? 'Month' : 'Year', ...(start ? [o.schedule === 'monthly' ? 'Date' : 'Year ends'] : []), 'Principal paid', 'Interest paid', ...(hasExtras ? ['Prepaid'] : []), 'Balance left'], rows),
       };
     }
   ),

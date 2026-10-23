@@ -30,6 +30,8 @@ interface ToolEngineProps {
   tool: ToolDefinition;
   initialInput?: ToolInput;
   onResult?: (result: ToolExecutionResult) => void;
+  /** Shown inside another website (/embed/...): compact header, no sharing or favourites */
+  embedded?: boolean;
 }
 
 interface ToolUIProps {
@@ -1186,7 +1188,7 @@ const ConverterToolUI: React.FC<ToolUIProps> = ({ tool, input, setInput, result,
 };
 
 // Main ToolEngine component
-export function ToolEngine({ tool, initialInput, onResult }: ToolEngineProps) {
+export function ToolEngine({ tool, initialInput, onResult, embedded = false }: ToolEngineProps) {
   const [input, setInput] = useState<ToolInput>(() => ({ ...getDefaultInput(tool), ...initialInput }));
   const [result, setResult] = useState<ToolExecutionResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -1293,13 +1295,13 @@ export function ToolEngine({ tool, initialInput, onResult }: ToolEngineProps) {
 
   // Remember this tool in the visitor's "recently used" list, and count the view for "Trending"
   useEffect(() => {
-    recordRecent(tool.slug);
+    if (!embedded) recordRecent(tool.slug);
     try {
       navigator.sendBeacon?.('/api/track', new Blob([JSON.stringify({ slug: tool.slug })], { type: 'application/json' }));
     } catch {
       // beacons blocked: the view is simply not counted
     }
-  }, [tool.slug]);
+  }, [tool.slug, embedded]);
 
   const isCalculator = tool.processorConfig?.layout === 'calculator';
   // Calculators can be shared with their inputs in the address (?principal=500000&rate=9)
@@ -1413,6 +1415,12 @@ export function ToolEngine({ tool, initialInput, onResult }: ToolEngineProps) {
   // SEO metadata would be handled by the page component
   return (
     <article className="max-w-none">
+      {embedded ? (
+        <header className="mb-4">
+          <h1 className="text-xl font-bold tracking-tight">{tool.name}</h1>
+          <p className="text-sm text-muted-foreground">{tool.shortDesc}</p>
+        </header>
+      ) : (
       <header className="mb-8">
         <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-4" aria-label="Breadcrumb">
           <Link href="/" className="hover:text-foreground">Home</Link>
@@ -1433,8 +1441,9 @@ export function ToolEngine({ tool, initialInput, onResult }: ToolEngineProps) {
           </div>
         )}
       </header>
+      )}
 
-      <div className="border-t border-border pt-8 space-y-4">
+      <div className={embedded ? 'space-y-4' : 'border-t border-border pt-8 space-y-4'}>
         {examples.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="text-muted-foreground">Try an example:</span>

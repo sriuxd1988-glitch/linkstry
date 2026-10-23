@@ -85,3 +85,26 @@ describe('Retirement and goals', () => {
     expect(ulip({ premium: 100000, payYears: 10, termYears: 10, returnPct: 10, allocationChargePct: 5, fmcPct: 1.35, otherChargesPct: 2 }).netReturn).toBeLessThan(9);
   });
 });
+
+describe('Amortization with prepayments', () => {
+  it('matches the plain EMI schedule without extras', async () => {
+    const { amortize } = await import('@/lib/finance-math');
+    const a = amortize({ principal: 2500000, annualPct: 8.5, months: 240 });
+    expect(a.months).toBe(240);
+    expect(a.payment).toBeCloseTo(21695.6, 0);
+    expect(a.totalInterest).toBeCloseTo(a.payment * 240 - 2500000, 0);
+  });
+
+  it('shortens the loan and saves interest with extra payments', async () => {
+    const { amortize, prepayment } = await import('@/lib/finance-math');
+    const base = amortize({ principal: 2500000, annualPct: 8.5, months: 240 });
+    const one = amortize({ principal: 2500000, annualPct: 8.5, months: 240, oneTime: 500000, oneTimeMonth: 36 });
+    // Same result as the dedicated prepayment calculator (reduce tenure)
+    const p = prepayment({ principal: 2500000, annualPct: 8.5, months: 240, amount: 500000, afterMonth: 36, reduce: 'tenure' });
+    expect(one.months).toBe(p.newMonths);
+    expect(base.totalInterest - one.totalInterest).toBeCloseTo(p.saved, -2);
+    const monthly = amortize({ principal: 2500000, annualPct: 8.5, months: 240, extraMonthly: 5000 });
+    expect(monthly.months).toBeLessThan(200);
+    expect(monthly.rows[monthly.rows.length - 1].balance).toBe(0);
+  });
+});

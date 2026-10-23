@@ -22,6 +22,10 @@ export const clientModules: Record<string, () => Promise<ProcessorMap>> = {
   health: () => import('./modules/health').then((m) => m.processors),
   maths: () => import('./modules/maths').then((m) => m.processors),
   practical: () => import('./modules/practical').then((m) => m.processors),
+  tvm: () => import('./modules/tvm').then((m) => m.processors),
+  mathplus: () => import('./modules/mathplus').then((m) => m.processors),
+  science: () => import('./modules/science').then((m) => m.processors),
+  home: () => import('./modules/home').then((m) => m.processors),
 };
 
 /**

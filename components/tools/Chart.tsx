@@ -176,15 +176,15 @@ function Scale({ chart }: { chart: ScaleChart }) {
           {chart.valueLabel}
         </div>
         <div className="flex h-3 overflow-hidden rounded-full">
-          {chart.bands.map((b) => (
-            <div key={b.label} style={{ width: `${((Math.min(b.to, chart.max) - Math.max(b.from, chart.min)) / span) * 100}%`, background: TONE[b.tone] }} />
+          {chart.bands.map((b, i) => (
+            <div key={i} style={{ width: `${((Math.min(b.to, chart.max) - Math.max(b.from, chart.min)) / span) * 100}%`, background: TONE[b.tone] }} />
           ))}
         </div>
         <div className="absolute -bottom-1.5 h-6 w-1 -translate-x-1/2 rounded bg-foreground" style={{ left: `${pos}%` }} />
       </div>
       <div className="flex text-[11px] text-muted-foreground">
-        {chart.bands.map((b) => (
-          <span key={b.label} className="truncate text-center" style={{ width: `${((Math.min(b.to, chart.max) - Math.max(b.from, chart.min)) / span) * 100}%` }}>
+        {chart.bands.map((b, i) => (
+          <span key={i} className="truncate text-center" style={{ width: `${((Math.min(b.to, chart.max) - Math.max(b.from, chart.min)) / span) * 100}%` }}>
             {b.label}
           </span>
         ))}

@@ -2,7 +2,7 @@
  * Stock market, real estate, e-commerce and crypto maths (Batch C4). Pure functions, unit-tested.
  * Indian rates (trading charges, stamp duty, GST, crypto tax) are editable defaults - verify them before relying on them.
  */
-import { emi } from './processors/modules/calc';
+import { emi } from './emi';
 
 // ---------- Stock market ----------
 

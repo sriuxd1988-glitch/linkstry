@@ -372,7 +372,7 @@ export const funCatalog: CatalogCategory = {
       name: 'BMI Calculator',
       slug: 'bmi-calculator',
       shortDesc: 'Calculate your body mass index and healthy weight range',
-      longDesc: 'Calculate BMI from height and weight in metric or imperial units, with the adult BMI category, healthy weight range, how far you are from it, and BMI Prime.',
+      longDesc: 'Calculate BMI from height and weight in metric or imperial units, with the adult BMI category (WHO or the lower Asian/Indian cut-offs), healthy weight range in kg and lb, how far you are from it, BMI Prime and the Ponderal Index.',
       type: 'FUN',
       processorConfig: {
         module: m,
@@ -385,6 +385,7 @@ export const funCatalog: CatalogCategory = {
           when(field('weightLb', 'Weight (lb)', 'number', { min: 1, default: 154 }), 'units', 'imperial'),
           when(field('heightFt', 'Height (ft)', 'number', { min: 1, default: 5 }), 'units', 'imperial'),
           when(field('heightIn', 'Height (in)', 'number', { min: 0, max: 11, default: 9 }), 'units', 'imperial'),
+          select('standard', 'BMI cut-offs', [['who', 'WHO (international)'], ['asian', 'Asian / Indian (lower)']]),
         ],
       },
       guide: {
@@ -392,7 +393,9 @@ export const funCatalog: CatalogCategory = {
           'BMI = weight in kilograms ÷ (height in metres)². Imperial values are converted first.',
           'The result is placed in the WHO adult categories: underweight (below 18.5), healthy (18.5-24.9), overweight (25-29.9) and obesity (30+).',
           'The healthy weight range for your height, and how much you would need to gain or lose to reach it, are shown.',
-          'BMI Prime is your BMI divided by 25 - below 1.0 means within or under the healthy upper limit.',
+          'BMI Prime is your BMI divided by the top of the healthy range (25, or 23 with Asian cut-offs) - below 1.0 means within or under the healthy upper limit.',
+          'The Ponderal Index (weight ÷ height³) is shown too - it is less affected by being very tall or very short.',
+          'Choose the Asian / Indian cut-offs for South Asian adults: healthy up to 22.9, overweight from 23, obese from 25.',
         ],
         requirements: ['Your height and weight. For adults aged 18 and over.'],
         tips: [
@@ -409,6 +412,7 @@ export const funCatalog: CatalogCategory = {
           { label: '70 kg, 175 cm', input: { units: 'metric', weightKg: 70, heightCm: 175 } },
           { label: '200 lb, 5 ft 10 in', input: { units: 'imperial', weightLb: 200, heightFt: 5, heightIn: 10 } },
           { label: '52 kg, 172 cm', input: { units: 'metric', weightKg: 52, heightCm: 172 } },
+          { label: '68 kg, 168 cm (Asian cut-offs)', input: { units: 'metric', weightKg: 68, heightCm: 168, standard: 'asian' } },
         ],
       },
       faqs: [
@@ -416,6 +420,8 @@ export const funCatalog: CatalogCategory = {
         { q: 'Is BMI accurate?', a: 'It is a useful rough guide for populations, but it does not know how much of your weight is muscle or fat, or where fat is stored. Waist measurement adds useful information.' },
         { q: 'Can children use this BMI calculator?', a: 'No - children and teens need BMI-for-age percentile charts, because healthy BMI changes as they grow.' },
         { q: 'What is BMI Prime?', a: 'Your BMI divided by 25, the upper limit of the healthy range. A BMI Prime of 1.1 means you are 10% above that limit.' },
+        { q: 'Why is there a separate Asian BMI range?', a: 'At the same BMI, South Asians tend to carry more body fat and have a higher risk of diabetes and heart disease. Indian guidelines therefore treat a BMI of 23 as overweight and 25 as obese.' },
+        { q: 'What is the Ponderal Index?', a: 'Weight divided by height cubed (kg/m³). Because it uses height³, it gives fairer results than BMI for very tall or very short people; 11-15 is typical for adults.' },
       ],
     },
 

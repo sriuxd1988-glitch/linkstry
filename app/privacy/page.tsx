@@ -41,6 +41,14 @@ export default function PrivacyPage() {
         store anything about the person who clicked. Links reported as harmful may be disabled.
       </p>
 
+      <h2>Calculators on other websites</h2>
+      <p>
+        Other websites can show our calculators on their pages using our embed code. An embedded calculator
+        works exactly like it does here: what you type stays in your browser. We count the view in the same anonymous
+        way as on our own pages. The embedded calculator tells the page it sits on only how tall it is, so the
+        page can resize it - never anything you enter.
+      </p>
+
       <h2>Contact form</h2>
       <p>
         When you send us a message through the <Link href="/contact">contact form</Link>, we store your name, email
@@ -84,7 +92,7 @@ export default function PrivacyPage() {
         <Link href="/contact">Contact us</Link> with any privacy questions, or to ask what we hold about you.
       </p>
 
-      <p className="text-sm text-muted-foreground">Last updated: 21 October 2026.</p>
+      <p className="text-sm text-muted-foreground">Last updated: 23 October 2026.</p>
     </SitePage>
   );
 }

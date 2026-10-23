@@ -6,6 +6,8 @@
 export type ValueFormat = 'money' | 'number' | 'percent';
 
 export interface DonutChart {
+  /** Shown above the chart when a result has more than one */
+  title?: string;
   type: 'donut';
   items: { label: string; value: number }[];
   format?: ValueFormat;
@@ -14,6 +16,8 @@ export interface DonutChart {
 }
 
 export interface SeriesChart {
+  /** Shown above the chart when a result has more than one */
+  title?: string;
   type: 'bar' | 'line';
   labels: string[];
   series: { name: string; values: number[] }[];
@@ -24,6 +28,8 @@ export interface SeriesChart {
 }
 
 export interface ScaleChart {
+  /** Shown above the chart when a result has more than one */
+  title?: string;
   type: 'scale';
   value: number;
   min: number;

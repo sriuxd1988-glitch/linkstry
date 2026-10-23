@@ -1,4 +1,5 @@
 import { CatalogCategory, checkbox, field, select, when } from './types';
+import { loanMoreOptions } from './loan-options';
 
 /**
  * Calculators category: new everyday calculators (module "calc"), each with a full guide, examples and FAQs.
@@ -290,6 +291,7 @@ export const calculatorsCatalog: CatalogCategory = {
           field('tenure', 'Loan term', 'number', { min: 1, default: 5 }),
           select('tenureUnit', 'Term in', [['years', 'Years'], ['months', 'Months']]),
           select('schedule', 'Schedule', [['yearly', 'Year by year'], ['monthly', 'Month by month']]),
+          ...loanMoreOptions(),
         ],
       },
       guide: {
@@ -297,6 +299,7 @@ export const calculatorsCatalog: CatalogCategory = {
           'The EMI (equated monthly instalment) uses the standard amortizing loan formula: EMI = P × r × (1 + r)^n ÷ ((1 + r)^n − 1), where P is the loan, r the monthly rate (annual rate ÷ 12 ÷ 100) and n the number of months.',
           'Each month, interest is charged on the balance still owed; the rest of the EMI pays down the principal. Early payments are mostly interest, later ones mostly principal.',
           'The schedule follows the balance month by month until it reaches zero, and adds up the interest you pay in total.',
+          'Under "Add prepayments and a start date", enter your first EMI date to see the payoff date, and extra payments (monthly, yearly or one-time) to see how much sooner the loan ends and the interest you save. The balance chart compares the loan with and without them.',
         ],
         requirements: ['The loan amount, the yearly interest rate, and how long you will take to repay it.'],
         tips: [
@@ -313,6 +316,7 @@ export const calculatorsCatalog: CatalogCategory = {
           { label: 'Car loan 5L, 9%, 5 years', input: { principal: 500000, rate: 9, tenure: 5 } },
           { label: 'Home loan 25L, 8.5%, 20 years', input: { principal: 2500000, rate: 8.5, tenure: 20 } },
           { label: 'Personal loan 10,000 @ 12%, 24 months', input: { principal: 10000, rate: 12, tenure: 24, tenureUnit: 'months', schedule: 'monthly' } },
+          { label: '50L home loan + 5,000 extra a month', input: { principal: 5000000, rate: 8.5, tenure: 20, more: true, extraMonthly: 5000 } },
         ],
       },
       faqs: [
@@ -320,6 +324,7 @@ export const calculatorsCatalog: CatalogCategory = {
         { q: 'How is EMI calculated?', a: 'EMI = P × r × (1 + r)^n ÷ ((1 + r)^n − 1), with P the loan amount, r the monthly interest rate and n the number of months. For 1,00,000 at 10% a year for 12 months, the EMI is about 8,792.' },
         { q: 'How can I reduce my EMI?', a: 'Choose a longer term, make a bigger down payment to borrow less, or negotiate a lower interest rate. A longer term increases the total interest, though.' },
         { q: 'Does prepaying a loan help?', a: 'Yes. Extra payments go straight to the principal, which reduces future interest and can shorten the loan. Check whether your lender charges a prepayment fee.' },
+        { q: 'When will my loan be paid off?', a: 'Tick "Add prepayments and a start date" and enter the date of your first EMI - the calculator shows the month of your last EMI, and how much earlier it comes if you prepay.' },
       ],
     },
 

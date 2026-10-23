@@ -7,7 +7,7 @@ describe('blog guides', () => {
   const toolSlugs = new Set(catalog.flatMap((g) => g.tools.map((t) => t.slug)));
 
   it('has one guide per tool, each with a unique URL', () => {
-    expect(ARTICLES).toHaveLength(385);
+    expect(ARTICLES).toHaveLength(449);
     expect(new Set(ARTICLES.map((a) => a.slug)).size).toBe(ARTICLES.length);
     for (const a of ARTICLES) expect(toolSlugs.has(a.toolSlug), `${a.title} -> ${a.toolSlug}`).toBe(true);
     expect(new Set(ARTICLES.map((a) => a.toolSlug)).size).toBe(toolSlugs.size);

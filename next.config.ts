@@ -26,6 +26,9 @@ const csp = [
   ...(isHttps ? ['upgrade-insecure-requests'] : []),
 ].join('; ');
 
+/** Embedded calculators (/embed/...) may be shown inside other websites' pages; everything else may not */
+const embedCsp = csp.replace("frame-ancestors 'none'", 'frame-ancestors *');
+
 const securityHeaders = [
   { key: 'Content-Security-Policy', value: csp },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -58,7 +61,11 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    const framable = securityHeaders.filter((h) => h.key !== 'X-Frame-Options').map((h) => (h.key === 'Content-Security-Policy' ? { ...h, value: embedCsp } : h));
+    return [
+      { source: '/:path((?!embed/).*)', headers: securityHeaders },
+      { source: '/embed/:path*', headers: framable },
+    ];
   },
 };
 

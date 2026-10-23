@@ -1,4 +1,4 @@
-import { Sprout, Truck, Zap, Bitcoin, Shield, Baby, CalendarClock, CandlestickChart, Car, GraduationCap, HeartPulse, Home, Landmark, Leaf, PiggyBank, Receipt, ShoppingCart, Sigma, Sparkles, Sunset, TrendingUp, Wallet, type LucideProps } from 'lucide-react';
+import { Hammer, FlaskConical, Sprout, Truck, Zap, Bitcoin, Shield, Baby, CalendarClock, CandlestickChart, Car, GraduationCap, HeartPulse, Home, Landmark, Leaf, PiggyBank, Receipt, ShoppingCart, Sigma, Sparkles, Sunset, TrendingUp, Wallet, type LucideProps } from 'lucide-react';
 
 const ICONS: Record<string, React.ComponentType<LucideProps>> = {
   landmark: Landmark,
@@ -23,6 +23,8 @@ const ICONS: Record<string, React.ComponentType<LucideProps>> = {
   zap: Zap,
   truck: Truck,
   sprout: Sprout,
+  flask: FlaskConical,
+  hammer: Hammer,
 };
 
 export function GroupIcon({ name, ...props }: { name: string } & LucideProps) {

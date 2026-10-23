@@ -1,11 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Link2 } from 'lucide-react';
+import { Check, Code2, ExternalLink, Link2 } from 'lucide-react';
+import { embedCode } from '@/lib/embed';
 
 /** Share links for a tool page. The address is built in the browser, so it always matches this site. */
 export function ShareBar({ slug, title }: { slug: string; title: string }) {
   const [copied, setCopied] = useState(false);
+  const [embedOpen, setEmbedOpen] = useState(false);
+  const [embedTheme, setEmbedTheme] = useState<'auto' | 'light' | 'dark'>('auto');
+  const [embedCopied, setEmbedCopied] = useState(false);
   const url = () => `${window.location.origin}/tools/${slug}`;
   const open = (href: string) => window.open(href, '_blank', 'noopener,noreferrer,width=640,height=560');
   const targets: { name: string; href: () => string; icon: React.ReactNode }[] = [
@@ -47,7 +51,10 @@ export function ShareBar({ slug, title }: { slug: string; title: string }) {
     },
   ];
 
+  const code = () => embedCode({ origin: window.location.origin, slug, name: title, theme: embedTheme, height: 720 });
+
   return (
+    <div>
     <div className="flex flex-wrap items-center gap-2" aria-label="Share">
       <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Share</span>
       {targets.map((t) => (
@@ -72,6 +79,49 @@ export function ShareBar({ slug, title }: { slug: string; title: string }) {
       >
         {copied ? <Check className="h-4 w-4" /> : <Link2 className="h-4 w-4" />}
       </button>
+      <button
+        type="button"
+        onClick={() => setEmbedOpen((v) => !v)}
+        className={`flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium hover:border-primary hover:text-primary ${embedOpen ? 'border-primary text-primary' : 'border-input text-muted-foreground'}`}
+        aria-expanded={embedOpen}
+        aria-controls="embed-panel"
+      >
+        <Code2 className="h-4 w-4" /> Embed
+      </button>
+    </div>
+    {embedOpen && (
+      <div id="embed-panel" className="mt-3 space-y-3 rounded-xl border border-input bg-muted/30 p-4">
+        <div>
+          <p className="text-sm font-semibold">Add this calculator to your website</p>
+          <p className="text-xs text-muted-foreground">Paste the code into your page&apos;s HTML. The calculator runs in your visitors&apos; browsers, resizes itself to fit, and is free to use with the credit link kept.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-muted-foreground">Theme:</span>
+          {(['auto', 'light', 'dark'] as const).map((t) => (
+            <button key={t} type="button" onClick={() => setEmbedTheme(t)} className={`rounded-full border px-3 py-0.5 capitalize ${embedTheme === t ? 'border-primary bg-primary/10 text-primary' : 'border-input hover:border-primary'}`} aria-pressed={embedTheme === t}>
+              {t === 'auto' ? "Visitor's setting" : t}
+            </button>
+          ))}
+        </div>
+        <textarea readOnly value={code()} rows={5} onFocus={(e) => e.currentTarget.select()} className="w-full rounded-lg border border-input bg-background p-2 font-mono text-xs" aria-label="Embed code" />
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={async () => {
+              await navigator.clipboard.writeText(code());
+              setEmbedCopied(true);
+              setTimeout(() => setEmbedCopied(false), 1500);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90"
+          >
+            {embedCopied ? <Check className="h-4 w-4" /> : <Code2 className="h-4 w-4" />} {embedCopied ? 'Code copied' : 'Copy code'}
+          </button>
+          <a href={`/embed/${slug}${embedTheme === 'auto' ? '' : `?theme=${embedTheme}`}`} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 rounded-full border border-input bg-background px-3 py-1.5 text-sm hover:bg-accent">
+            <ExternalLink className="h-4 w-4" /> Preview
+          </a>
+        </div>
+      </div>
+    )}
     </div>
   );
 }

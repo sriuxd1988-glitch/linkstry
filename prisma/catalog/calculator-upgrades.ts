@@ -48,6 +48,7 @@ export const CALCULATOR_UPGRADES: Record<string, Upgrade> = {
       { title: 'Car loan', text: 'Borrow 5,00,000 at 9% for 5 years: r = 0.0075, n = 60, so EMI ≈ 10,379. You repay about 6,22,750 in total - 1,22,750 of it interest.' },
       { title: 'Home loan', text: '25,00,000 at 8.5% for 20 years gives an EMI of about 21,696. Over 20 years you pay roughly 27 lakh in interest - more than the loan itself.' },
       { title: 'Shorter term, less interest', text: 'The same 25 lakh over 15 instead of 20 years raises the EMI to about 24,618 but cuts total interest by around 7.8 lakh.' },
+      { title: 'Prepaying every month', text: 'On 50 lakh at 8.5% for 20 years (EMI 43,391), paying 5,000 extra every month clears the loan 4 years 5 months early and saves about 13.9 lakh of interest.' },
     ],
     definitions: [
       ['EMI', 'Equated Monthly Instalment - the fixed amount paid every month until the loan is repaid.'],
@@ -191,14 +192,17 @@ export const CALCULATOR_UPGRADES: Record<string, Upgrade> = {
     },
     formula: [
       { expression: 'BMI = weight (kg) ÷ height (m)²', note: 'In pounds and inches: BMI = 703 × weight (lb) ÷ height (in)².' },
+      { expression: 'Ponderal Index = weight (kg) ÷ height (m)³' },
     ],
     workedExamples: [
       { title: 'Healthy range', text: '70 kg and 1.75 m: 70 ÷ 3.0625 = 22.9 - healthy weight.' },
       { title: 'Imperial units', text: '200 lb at 5 ft 10 in (70 in): 703 × 200 ÷ 4,900 = 28.7 - overweight.' },
+      { title: 'Asian cut-offs', text: '68 kg at 1.68 m: BMI 24.1. By WHO cut-offs that is healthy; by the Asian/Indian cut-offs it is overweight (23-24.9), with a healthy range of 52.2-64.6 kg.' },
     ],
     definitions: [
       ['BMI', 'Body mass index: a quick screen of weight for height, not a measure of body fat.'],
-      ['BMI Prime', 'Your BMI divided by 25, the top of the healthy range; above 1.0 is overweight.'],
+      ['BMI Prime', 'Your BMI divided by the top of the healthy range (25, or 23 for Asian cut-offs); above 1.0 is overweight.'],
+      ['Ponderal Index', 'Weight ÷ height³ (kg/m³) - like BMI but fairer for very tall or short people.'],
     ],
   },
   'calorie-calculator': {

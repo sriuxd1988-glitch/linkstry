@@ -1,4 +1,5 @@
 import { CatalogTool, checkbox, field, select, when } from './types';
+import { loanMoreOptions } from './loan-options';
 
 /**
  * Batch C3: loans, tax & salary, retirement & goals, personal finance and insurance calculators
@@ -38,6 +39,7 @@ function loanPage(o: { name: string; slug: string; short: string; long: string; 
         field('tenure', 'Loan term', 'number', { default: o.years, slider: [1, o.maxYears, 1] }),
         select('tenureUnit', 'Term in', [['years', 'Years'], ['months', 'Months']]),
         select('schedule', 'Schedule', [['yearly', 'Year by year'], ['monthly', 'Month by month']]),
+        ...loanMoreOptions({ homeCosts: o.slug === 'home-loan-emi-calculator' }),
       ],
     },
     guide: {
@@ -45,6 +47,7 @@ function loanPage(o: { name: string; slug: string; short: string; long: string; 
         'The EMI is worked out with the standard reducing-balance formula used by banks: EMI = P × r × (1 + r)ⁿ ÷ ((1 + r)ⁿ − 1).',
         'Each month, interest is charged on the balance still owed; the rest of the EMI repays the loan, so early EMIs are mostly interest.',
         'The schedule shows how much of each year\'s payments go to principal and to interest, and the balance left.',
+        'Tick "Add prepayments and a start date" to see your payoff date and how extra payments shorten the loan and cut interest.',
       ],
       requirements: ['The loan amount, the yearly interest rate and the loan term.'],
       tips: o.tips,
@@ -65,7 +68,7 @@ export const c3Calculators: CatalogTool[] = [
     name: 'Home Loan EMI Calculator',
     slug: 'home-loan-emi-calculator',
     short: 'Monthly EMI, total interest and repayment schedule for a home loan',
-    long: 'Calculate your home loan EMI, the total interest over the term and a year-by-year repayment schedule - for loans up to 30 years.',
+    long: 'Calculate your home loan EMI, total interest and repayment schedule - with your payoff date, the effect of prepayments, a balance chart and the full monthly cost including property tax, insurance and maintenance.',
     amount: 5000000,
     rate: 8.5,
     years: 20,
@@ -74,10 +77,15 @@ export const c3Calculators: CatalogTool[] = [
     maxYears: 30,
     featured: true,
     tips: ['A shorter term means a higher EMI but far less interest - try 15 vs 20 years.', 'Even small prepayments early in the loan save a lot of interest (see the Loan Prepayment Calculator).', 'Interest up to ₹2 lakh a year on a self-occupied home is deductible under section 24(b) in the old tax regime.'],
-    worked: [{ title: '₹50 lakh at 8.5% for 20 years', text: 'EMI ≈ ₹43,391. Over 20 years you pay about ₹54.1 lakh in interest - more than the loan itself.' }],
+    worked: [
+      { title: '₹50 lakh at 8.5% for 20 years', text: 'EMI ≈ ₹43,391. Over 20 years you pay about ₹54.1 lakh in interest - more than the loan itself.' },
+      { title: 'Prepaying ₹5,000 a month', text: 'Adding ₹5,000 to every EMI clears the same loan in 187 payments instead of 240 - 4 years 5 months early - saving about ₹13.9 lakh of interest.' },
+      { title: 'The full monthly cost', text: 'With ₹12,000 a year of property tax, ₹6,000 of home insurance and ₹3,000 a month of society maintenance, the total monthly outgo is about ₹47,891.' },
+    ],
     faqs: [
       { q: 'How is home loan EMI calculated?', a: 'With the reducing-balance formula: EMI = P × r × (1 + r)^n ÷ ((1 + r)^n − 1), where r is the monthly rate and n the number of months.' },
       { q: 'Fixed or floating rate?', a: 'Most Indian home loans are floating and linked to the repo rate (EBLR). When rates change, banks usually change the term rather than the EMI unless you ask.' },
+      { q: 'What does owning a home cost each month besides the EMI?', a: 'Property tax, home insurance and society maintenance. Tick "Include property tax, insurance and maintenance" to see the total monthly outgo.' },
     ],
   }),
   loanPage({

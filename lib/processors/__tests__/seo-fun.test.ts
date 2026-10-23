@@ -307,7 +307,7 @@ describe('Fun & Utilities deep dive', () => {
     const bmi = await go('bmi-calculator', { weightKg: 90, heightCm: 175 });
     expect(bmi.stats['To reach a healthy BMI']).toBe('Lose 13.7 kg to reach a healthy BMI');
     expect(bmi.stats['BMI Prime']).toBe('1.18');
-    expect(bmi.table.rows[2]).toEqual(['25 - 29.9', 'Overweight', '← you']);
+    expect(bmi.table.rows[4]).toEqual(['25 - 29.9', 'Overweight', '← you']);
     const profit = await go('profit-calculator', { cost: 8, price: 20, quantity: 100, fixedCosts: 1500, targetMargin: 40 });
     expect(profit.stats).toMatchObject({ 'Break-even': '125 units', Profit: '-300.00', 'Price for a 40% margin': '13.33' });
     const interest = await go('interest-calculator', { principal: 1000, rate: 5, years: 10, compounding: '12', inflation: 3 });
