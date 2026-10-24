@@ -7,6 +7,7 @@ import { AUTH_ERRORS, safeNext } from '@/lib/account';
 import { getInitials } from '@/lib/utils';
 import { AuthDialog, type AuthMode } from './AuthDialog';
 import { useMe } from './useMe';
+import { useSiteConfig } from './SiteConfigProvider';
 
 /**
  * The header's account control: "Log in / Sign up" opens the popup; once signed in it links to the dashboard.
@@ -17,6 +18,7 @@ import { useMe } from './useMe';
  */
 export function AccountButton({ showButton = true }: { showButton?: boolean }) {
   const me = useMe();
+  const { signupsOpen } = useSiteConfig().system;
   const [mode, setMode] = useState<AuthMode | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [next, setNext] = useState<string | null>(null);
@@ -78,7 +80,7 @@ export function AccountButton({ showButton = true }: { showButton?: boolean }) {
           aria-haspopup="dialog"
         >
           <UserRound className="h-4 w-4" aria-hidden />
-          <span className="hidden sm:inline">Log in / Sign up</span>
+          <span className="hidden sm:inline">{signupsOpen ? 'Log in / Sign up' : 'Log in'}</span>
           <span className="sm:hidden">Log in</span>
         </button>
       )}

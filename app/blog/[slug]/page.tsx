@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AdSlot } from '@/components/site/AdSlot';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ListOrdered } from 'lucide-react';
@@ -169,6 +170,8 @@ export default async function ArticlePage({ params }: Props) {
               <strong>{next.title}</strong>
             </Link>
           </nav>
+
+          <AdSlot placement="blog-bottom" />
 
           {related.length > 0 && (
             <section aria-labelledby="related-title" className={styles.related}>

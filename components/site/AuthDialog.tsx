@@ -55,7 +55,11 @@ export function AuthDialog({
   const [busy, setBusy] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const emailInput = useRef<HTMLInputElement>(null);
-  const { siteName } = useSiteConfig().branding;
+  const { branding, system } = useSiteConfig();
+  const { siteName } = branding;
+  // With sign-ups closed in the System settings, the popup only logs people in
+  const signupsOpen = system.signupsOpen;
+  if (!signupsOpen && mode === 'signup') mode = 'login';
 
   // Lock page scroll, close on Escape, keep Tab inside the popup and return focus when it closes
   useEffect(() => {
@@ -132,6 +136,7 @@ export function AuthDialog({
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">{mode === 'login' ? 'Log in to open your dashboard.' : 'Free forever. No credit card needed.'}</p>
 
+        {signupsOpen && (
         <div className="mt-5 grid grid-cols-2 rounded-lg bg-muted p-1 text-sm font-medium" role="tablist" aria-label="Log in or sign up">
           {(['login', 'signup'] as const).map((m) => (
             <button
@@ -146,6 +151,7 @@ export function AuthDialog({
             </button>
           ))}
         </div>
+        )}
 
         <div className="mt-5 space-y-2.5">
           {social.map((s) =>
@@ -220,7 +226,9 @@ export function AuthDialog({
         </form>
 
         <p className="mt-5 text-center text-sm text-muted-foreground">
-          {mode === 'login' ? (
+          {mode === 'login' && !signupsOpen ? (
+            <>New sign-ups are closed right now.</>
+          ) : mode === 'login' ? (
             <>
               New to {siteName}?{' '}
               <button type="button" onClick={() => switchMode('signup')} className="font-medium text-primary hover:underline">

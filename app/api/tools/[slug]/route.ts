@@ -6,6 +6,7 @@ import { serverModules } from '@/lib/processors/server-registry';
 import { rateLimit } from '@/lib/rate-limit';
 import { canUseTool, lockReason } from '@/lib/tool-access';
 import { getCurrentUser } from '@/lib/user-auth';
+import { getSiteConfig } from '@/lib/site-config-server';
 
 /**
  * Tool Execution API Route
@@ -55,6 +56,16 @@ export async function POST(
         errorCode: 'TOOL_UNAVAILABLE',
         durationMs: Date.now() - startTime,
       }, { status: 403 });
+    }
+
+    // Maintenance mode (System settings): only admins can run server tools
+    if ((await getSiteConfig()).system.maintenance && (await getCurrentUser())?.plan !== 'admin') {
+      return NextResponse.json<ToolExecutionResult>({
+        success: false,
+        error: 'The site is down for maintenance. Please try again soon.',
+        errorCode: 'MAINTENANCE',
+        durationMs: Date.now() - startTime,
+      }, { status: 503, headers: { 'Retry-After': '600' } });
     }
 
     // Tools limited to accounts or paid plans check the caller's plan here, so the API can't be used to get around the lock

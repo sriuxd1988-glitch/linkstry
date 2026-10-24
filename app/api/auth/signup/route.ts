@@ -3,10 +3,14 @@ import { prisma } from '@/lib/prisma';
 import { hashPassword } from '@/lib/password';
 import { SignupSchema, firstIssue } from '@/lib/account';
 import { crossSiteBlock, giveFreePlan, rateLimited, signIn } from '@/lib/user-auth';
+import { getSiteConfig } from '@/lib/site-config-server';
 
 export async function POST(request: NextRequest) {
   const blocked = await crossSiteBlock(request);
   if (blocked) return blocked;
+  if (!(await getSiteConfig()).system.signupsOpen) {
+    return NextResponse.json({ error: 'New sign-ups are closed right now.' }, { status: 403 });
+  }
   if (await rateLimited('signup', 10)) {
     return NextResponse.json({ error: 'Too many sign-ups from your network. Try again later.' }, { status: 429 });
   }

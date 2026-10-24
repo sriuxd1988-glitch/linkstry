@@ -17,6 +17,10 @@ import {
   HomeSchema,
   PlansSchema,
   DEFAULT_PLANS,
+  SystemSchema,
+  DEFAULT_SYSTEM,
+  AdsSchema,
+  DEFAULT_ADS,
   mergeSection,
   type SiteConfig,
 } from '@/lib/site-config';
@@ -24,7 +28,7 @@ import {
 export const SITE_CONFIG_TAG = 'site-config';
 
 /** Settings sections edited in the admin, each stored as one JSON row */
-export const SECTIONS = ['branding', 'design', 'header', 'announcement', 'footer', 'home', 'plans'] as const;
+export const SECTIONS = ['branding', 'design', 'header', 'announcement', 'footer', 'home', 'plans', 'system', 'ads'] as const;
 export type SiteSection = (typeof SECTIONS)[number];
 
 async function readConfig(): Promise<SiteConfig> {
@@ -40,6 +44,8 @@ async function readConfig(): Promise<SiteConfig> {
     footer: mergeSection(FooterSchema, DEFAULT_FOOTER, get('footer')),
     home: mergeSection(HomeSchema, DEFAULT_HOME, get('home')),
     plans: mergeSection(PlansSchema, DEFAULT_PLANS, get('plans')),
+    system: mergeSection(SystemSchema, DEFAULT_SYSTEM, get('system')),
+    ads: mergeSection(AdsSchema, DEFAULT_ADS, get('ads')),
   };
 }
 

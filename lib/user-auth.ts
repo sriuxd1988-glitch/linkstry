@@ -5,6 +5,10 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { createSession, hashToken } from '@/lib/session';
 import { planFromRoles, type OAuthProvider, type Plan } from '@/lib/account';
+import { getSiteConfig } from '@/lib/site-config-server';
+
+/** Thrown when a new person tries to sign up with Google or Facebook while sign-ups are closed */
+export class SignupsClosed extends Error {}
 
 /**
  * Site accounts (free, paid and admin users) signed in from the Login / Sign up popup.
@@ -80,6 +84,8 @@ export async function userForOAuth(provider: OAuthProvider, profile: { id: strin
   const email = profile.email.toLowerCase();
   let user = await prisma.user.findUnique({ where: { email } });
   if (!user) {
+    // A Google or Facebook login for someone new is a sign-up, which the System settings can turn off
+    if (!(await getSiteConfig()).system.signupsOpen) throw new SignupsClosed();
     user = await prisma.user.create({ data: { email, name: profile.name, image: profile.image, emailVerified: new Date() } });
     await giveFreePlan(user.id);
   } else if (!user.emailVerified || (!user.image && profile.image)) {

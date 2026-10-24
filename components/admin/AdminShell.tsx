@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { BarChart, Boxes, ChevronDown, ExternalLink, FileText, Newspaper, History, Home, Inbox, LayoutDashboard, Link2, LogOut, Menu, Palette, PanelBottom, PanelTop, Stamp, Tag, UserRound, Users, WalletCards, X, type LucideIcon } from 'lucide-react';
+import { BarChart, Boxes, ChevronDown, Download, ExternalLink, FileText, HeartPulse, Megaphone, Newspaper, Settings, History, Home, Inbox, LayoutDashboard, Link2, LogOut, Menu, Palette, PanelBottom, PanelTop, Stamp, Tag, UserRound, Users, WalletCards, X, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface NavItem {
@@ -53,6 +53,15 @@ export const ADMIN_NAV: { group: string; items: NavItem[] }[] = [
     items: [
       { name: 'Analytics', href: '/admin/analytics', icon: BarChart },
       { name: 'Audit log', href: '/admin/audit', icon: History },
+    ],
+  },
+  {
+    group: 'System',
+    items: [
+      { name: 'Settings', href: '/admin/settings', icon: Settings },
+      { name: 'Ads', href: '/admin/ads', icon: Megaphone },
+      { name: 'Export', href: '/admin/export', icon: Download },
+      { name: 'Health', href: '/admin/health', icon: HeartPulse },
     ],
   },
 ];

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AdSlot } from '@/components/site/AdSlot';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { loadToolBySlug, loadToolsByCategory } from '@/lib/tool-registry';
@@ -134,8 +135,10 @@ export default async function ToolPage({ params }: ToolPageProps) {
 
           {/* Tool Content */}
           <div className="lg:col-span-3">
+            <AdSlot placement="tool-top" className="mt-0" />
             <ToolEngine tool={tool} />
             <ToolGuide tool={tool} />
+            <AdSlot placement="tool-bottom" />
             {tool.processorConfig?.layout === 'calculator' && <HelpfulVote slug={tool.slug} />}
             {related.length > 0 && (
               <section className="mt-12 border-t border-border pt-8" aria-labelledby="related-title">

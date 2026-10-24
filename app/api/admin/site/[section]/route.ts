@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin, writeAuditLog } from '@/lib/auth';
-import { AnnouncementSchema, BrandingSchema, DesignSchema, FooterSchema, HeaderSchema, HomeSchema, PlansSchema, firstSiteIssue } from '@/lib/site-config';
+import { AnnouncementSchema, BrandingSchema, DesignSchema, FooterSchema, HeaderSchema, HomeSchema, PlansSchema, SystemSchema, AdsSchema, firstSiteIssue } from '@/lib/site-config';
 import { getSiteConfig, saveSiteSection } from '@/lib/site-config-server';
 
-const SCHEMAS = { branding: BrandingSchema, design: DesignSchema, header: HeaderSchema, announcement: AnnouncementSchema, footer: FooterSchema, home: HomeSchema, plans: PlansSchema } as const;
+const SCHEMAS = { branding: BrandingSchema, design: DesignSchema, header: HeaderSchema, announcement: AnnouncementSchema, footer: FooterSchema, home: HomeSchema, plans: PlansSchema, system: SystemSchema, ads: AdsSchema } as const;
 type Section = keyof typeof SCHEMAS;
 
 /** Saves one settings section (Branding, Design system, Header, Footer, Homepage...) and publishes it to every page */
@@ -17,6 +17,11 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 
   const parsed = SCHEMAS[section as Section].safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: firstSiteIssue(parsed.error) }, { status: 400 });
+
+  if (section === 'ads') {
+    const ids = AdsSchema.parse(parsed.data).units.map((u) => u.image);
+    if ((await prisma.media.count({ where: { id: { in: ids } } })) !== new Set(ids).size) return NextResponse.json({ error: 'An ad image is missing. Upload it again.' }, { status: 400 });
+  }
 
   if (section === 'branding') {
     const b = BrandingSchema.parse(parsed.data);
@@ -31,6 +36,11 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   await writeAuditLog(admin.id, 'update', 'site', section, before, parsed.data);
 
   if (section === 'branding') await removeUnusedMedia();
+  if (section === 'ads') {
+    // Ad images no longer used by any ad (older than a day, so an upload in another tab survives)
+    const keep = AdsSchema.parse(parsed.data).units.map((u) => u.image);
+    await prisma.media.deleteMany({ where: { purpose: 'ad-image', id: { notIn: keep }, createdAt: { lt: new Date(Date.now() - 24 * 60 * 60 * 1000) } } });
+  }
   return NextResponse.json({ success: true, [section]: parsed.data });
 }
 

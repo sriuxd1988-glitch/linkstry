@@ -273,7 +273,64 @@ export const DEFAULT_PLANS: PlanSettings = {
   pricingPage: false,
 };
 
+// ---------- System and ads (Batch A6) ----------
+
+export const SystemSchema = z.object({
+  /** On: visitors see a maintenance page; admins still see and use the site */
+  maintenance: z.boolean(),
+  maintenanceTitle: z.string().trim().min(1, 'Enter a maintenance heading').max(80),
+  maintenanceMessage: z.string().trim().max(400),
+  /** Off: nobody new can sign up (by email, Google or Facebook); existing accounts still log in */
+  signupsOpen: z.boolean(),
+  /** Off: robots.txt and every page ask search engines not to list the site */
+  searchVisible: z.boolean(),
+  googleVerification: z.string().trim().max(100).regex(/^[A-Za-z0-9_-]*$/, 'Paste only the code from Google’s meta tag (letters, numbers, - and _)'),
+  bingVerification: z.string().trim().max(100).regex(/^[A-Za-z0-9]*$/, 'Paste only the code from Bing’s meta tag (letters and numbers)'),
+});
+export type SystemSettings = z.infer<typeof SystemSchema>;
+
+export const DEFAULT_SYSTEM: SystemSettings = {
+  maintenance: false,
+  maintenanceTitle: 'We’ll be back soon',
+  maintenanceMessage: 'We’re making some improvements. Please check back in a little while.',
+  signupsOpen: true,
+  searchVisible: true,
+  googleVerification: '',
+  bingVerification: '',
+};
+
+export const AD_PLACEMENTS = {
+  'home-middle': 'Homepage, below the headline',
+  'tool-top': 'Tool pages, above the tool',
+  'tool-bottom': 'Tool pages, below the guide',
+  'blog-bottom': 'Blog posts, at the end',
+} as const;
+export type AdPlacement = keyof typeof AD_PLACEMENTS;
+
+export const AdUnitSchema = z.object({
+  id: z.string().regex(/^[a-z0-9]{6,24}$/),
+  name: z.string().trim().min(1, 'Name every ad').max(60),
+  placement: z.enum(Object.keys(AD_PLACEMENTS) as [AdPlacement, ...AdPlacement[]]),
+  image: z.string().regex(/^[a-z0-9]{10,40}$/i, 'Upload an image for every ad'),
+  href: linkHref,
+  alt: z.string().trim().min(1, 'Describe every ad image (for screen readers)').max(150),
+  active: z.boolean(),
+});
+export type AdUnit = z.infer<typeof AdUnitSchema>;
+
+export const AdsSchema = z.object({
+  enabled: z.boolean(),
+  /** Paid accounts (and admins) never see ads */
+  hideForPaid: z.boolean(),
+  units: z.array(AdUnitSchema).max(20, 'Use at most 20 ads'),
+});
+export type AdSettings = z.infer<typeof AdsSchema>;
+
+export const DEFAULT_ADS: AdSettings = { enabled: false, hideForPaid: true, units: [] };
+
 export interface SiteConfig {
+  system: SystemSettings;
+  ads: AdSettings;
   plans: PlanSettings;
   branding: Branding;
   design: Design;
@@ -284,6 +341,8 @@ export interface SiteConfig {
 }
 
 export const DEFAULT_CONFIG: SiteConfig = {
+  system: DEFAULT_SYSTEM,
+  ads: DEFAULT_ADS,
   plans: DEFAULT_PLANS,
   branding: DEFAULT_BRANDING,
   design: DEFAULT_DESIGN,

@@ -1,6 +1,7 @@
-import { redirect } from 'next/navigation';
+import { getSiteConfig } from '@/lib/site-config-server';
+import { SystemForm } from './SystemForm';
 
-/** Site name, tagline and contact email moved to Branding */
-export default function AdminSettings() {
-  redirect('/admin/branding');
+export default async function AdminSettings() {
+  const { system } = await getSiteConfig();
+  return <SystemForm initial={system} />;
 }

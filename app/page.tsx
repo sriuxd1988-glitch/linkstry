@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { AdSlot } from '@/components/site/AdSlot';
 import { getSiteConfig } from '@/lib/site-config-server';
 import { HOME_SECTIONS, type HomeSectionId } from '@/lib/site-config';
 import { Metadata } from 'next';
@@ -225,6 +226,10 @@ export default async function HomePage() {
           )}
         </div>
       </section>
+
+      <div className="container mx-auto px-4">
+        <AdSlot placement="home-middle" className="mx-auto max-w-4xl" />
+      </div>
 
       {home.sections
         .filter((sec) => sec.enabled)

@@ -59,4 +59,5 @@ export const AUTH_ERRORS: Record<string, string> = {
   no_email: 'We could not get a verified email address from that account. Use your email and password instead.',
   blocked: 'This account is not active. Contact us if you think this is a mistake.',
   failed: 'Sign-in failed. Please try again.',
+  signups_closed: 'New sign-ups are closed right now. If you already have an account, log in with the email you used.',
 };

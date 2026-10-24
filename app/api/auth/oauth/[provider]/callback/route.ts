@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { OAUTH_PROVIDERS, safeNext, type OAuthProvider } from '@/lib/account';
 import { OAUTH_NEXT_COOKIE, OAUTH_STATE_COOKIE, fetchProfile, isConfigured } from '@/lib/oauth';
 import { SITE_URL } from '@/lib/site';
-import { signIn, userForOAuth } from '@/lib/user-auth';
+import { SignupsClosed, signIn, userForOAuth } from '@/lib/user-auth';
 
 const sameString = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
@@ -40,6 +40,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     response.cookies.delete({ name: OAUTH_NEXT_COOKIE, path: '/api/auth/oauth' });
     return signIn(response, user.id, request);
   } catch (err) {
+    if (err instanceof SignupsClosed) return fail('signups_closed');
     console.error('OAuth sign-in failed:', err);
     return fail('failed');
   }

@@ -7,9 +7,10 @@ import { mediaUrl } from '@/lib/site-config';
 import { getSiteConfig } from '@/lib/site-config-server';
 import { ThemeProvider } from '@/components/site/ThemeProvider';
 import { SiteConfigProvider } from '@/components/site/SiteConfigProvider';
+import { MaintenanceGate } from '@/components/site/MaintenanceGate';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { branding } = await getSiteConfig();
+  const { branding, system } = await getSiteConfig();
   const icon = branding.favicon ? mediaUrl(branding.favicon) : '/icon.svg';
   return {
     metadataBase: new URL(SITE_URL),
@@ -23,6 +24,12 @@ export async function generateMetadata(): Promise<Metadata> {
     // Listing icons here replaces Next's automatic links, so the iPhone home-screen icon (app/apple-icon.tsx) is listed too
     icons: { icon, apple: '/apple-icon' },
     openGraph: { siteName: branding.siteName },
+    // System settings: hide the whole site from search engines, and site-ownership codes for Google and Bing
+    ...(system.searchVisible ? {} : { robots: { index: false, follow: false } }),
+    verification: {
+      ...(system.googleVerification ? { google: system.googleVerification } : {}),
+      ...(system.bingVerification ? { other: { 'msvalidate.01': system.bingVerification } } : {}),
+    },
   };
 }
 
@@ -40,7 +47,9 @@ export default async function RootLayout({
       </head>
       <body>
         <SiteConfigProvider value={config}>
-          <ThemeProvider defaultTheme={config.design.defaultTheme}>{children}</ThemeProvider>
+          <ThemeProvider defaultTheme={config.design.defaultTheme}>
+            <MaintenanceGate>{children}</MaintenanceGate>
+          </ThemeProvider>
         </SiteConfigProvider>
       </body>
     </html>

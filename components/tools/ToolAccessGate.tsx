@@ -14,7 +14,7 @@ import { lockReason, type ToolAccess } from '@/lib/tool-access';
  */
 export function ToolAccessGate({ access = 'PUBLIC', toolName, children }: { access?: ToolAccess; toolName: string; children: React.ReactNode }) {
   const me = useMe();
-  const { plans } = useSiteConfig();
+  const { plans, system } = useSiteConfig();
   if (access === 'PUBLIC') return <>{children}</>;
 
   if (me === undefined) {
@@ -41,7 +41,7 @@ export function ToolAccessGate({ access = 'PUBLIC', toolName, children }: { acce
             {access === 'PAID' ? `Log in with your ${plans.paidName} account to use this tool.` : 'It only takes a moment, and it is free. The guide below explains how the tool works.'}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            {access === 'FREE' && (
+            {access === 'FREE' && plans && system.signupsOpen && (
               <button type="button" onClick={() => openAuth('signup', here)} className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-medium text-primary-foreground hover:bg-primary/90">
                 <UserPlus className="h-4 w-4" aria-hidden /> Sign up free
               </button>
