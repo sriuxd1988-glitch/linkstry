@@ -181,7 +181,7 @@ export type HomeSettings = z.infer<typeof HomeSchema>;
 const link = (label: string, href: string): NavLink => ({ label, href, newTab: false });
 
 export const DEFAULT_HEADER: HeaderSettings = {
-  links: [link('Categories', '/categories'), link('All Tools', '/tools'), link('Blog', '/blog'), link('About', '/about')],
+  links: [link('About', '/about'), link('Categories', '/categories'), link('All Tools', '/tools'), link('Blog', '/blog'), link('Contact', '/contact')],
   showSearch: true,
   showLogin: true,
 };

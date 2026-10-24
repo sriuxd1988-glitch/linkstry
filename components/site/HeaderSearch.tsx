@@ -46,7 +46,7 @@ export function HeaderSearch() {
 
   return (
     <>
-      <div className="hidden w-56 lg:block xl:w-64">
+      <div className="hidden w-full lg:block">
         <GlobalSearch variant="header" />
       </div>
 

@@ -23,9 +23,9 @@ function isCurrent(link: NavLink, pathname: string, active?: SiteSection) {
 }
 
 /**
- * The site-wide header, shared by every public page, with the announcement bar above it.
- * The menu links and which controls show come from the Header settings in the admin panel.
- * On phones the links move to a second row.
+ * The site-wide header, shared by every public page, with the announcement bar above it:
+ * logo, search box, menu links, light/dark switch, Log in / Sign up. The menu links and which controls show come from
+ * the Header settings in the admin panel. Below laptop width the links move to a second row.
  */
 export function SiteHeader({ active }: { active?: SiteSection }) {
   const { header, announcement } = useSiteConfig();
@@ -35,10 +35,15 @@ export function SiteHeader({ active }: { active?: SiteSection }) {
     <>
       <AnnouncementBar announcement={announcement} />
       <header className="border-b border-border">
-        <div className="container mx-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2.5 sm:flex-nowrap sm:py-4">
+        <div className="container mx-auto flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 lg:flex-nowrap lg:gap-x-5 lg:py-4 xl:gap-x-6">
           <SiteLogoLink className="shrink-0" />
+          {header.showSearch && (
+            <div className="shrink-0 lg:w-56 xl:w-72">
+              <HeaderSearch />
+            </div>
+          )}
           {header.links.length > 0 && (
-            <nav className="order-last flex w-full items-center justify-around gap-x-4 overflow-x-auto whitespace-nowrap text-sm sm:order-none sm:ml-auto sm:w-auto sm:justify-end sm:gap-8">
+            <nav className="order-last flex w-full items-center justify-around gap-x-3 overflow-x-auto whitespace-nowrap text-sm sm:justify-center sm:gap-x-8 lg:order-none lg:ml-auto lg:w-auto lg:justify-end lg:gap-x-5 xl:gap-x-7">
               {header.links.map((l, i) => {
                 const current = isCurrent(l, pathname, active);
                 return (
@@ -55,8 +60,8 @@ export function SiteHeader({ active }: { active?: SiteSection }) {
               })}
             </nav>
           )}
-          <div className={cn('flex items-center gap-1 sm:gap-2', header.links.length === 0 && 'ml-auto')}>
-            {header.showSearch && <HeaderSearch />}
+          {/* On phones the links sit on their own row, so this group is pushed to the right of the logo and search */}
+          <div className={cn('ml-auto flex shrink-0 items-center gap-1 sm:gap-2', header.links.length > 0 && 'lg:ml-0')}>
             <ThemeToggle />
             <AccountButton showButton={header.showLogin} />
           </div>
