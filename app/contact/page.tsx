@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BookOpen, Clock, Mail, ShieldCheck, Wrench } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
-import { getSiteSettings } from '@/lib/site-settings';
+import { getSiteConfig } from '@/lib/site-config-server';
 import { CONTACT_TOPICS, type ContactTopic } from '@/lib/contact';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
@@ -37,8 +37,14 @@ const FAQS = [
 ];
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ topic?: string; tool?: string }> }) {
-  const [{ contactEmail }, tools, params] = await Promise.all([
-    getSiteSettings(),
+  const [
+    {
+      branding: { contactEmail },
+    },
+    tools,
+    params,
+  ] = await Promise.all([
+    getSiteConfig(),
     prisma.tool.findMany({
       where: { status: 'PUBLISHED', category: { status: 'ACTIVE' } },
       select: { slug: true, name: true, category: { select: { name: true, sortOrder: true } } },

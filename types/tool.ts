@@ -18,6 +18,8 @@ export interface ToolDefinition {
   type: ToolType;
   mode: ToolMode;
   status: ToolStatus;
+  /** Who may use it: everyone, signed-in accounts, or paid plans (lib/tool-access.ts) */
+  access?: 'PUBLIC' | 'FREE' | 'PAID';
   featured: boolean;
   sortOrder: number;
 

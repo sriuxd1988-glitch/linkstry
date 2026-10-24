@@ -7,8 +7,8 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        // The admin area and API are not for search engines; shared pastes are private-by-link
-        disallow: ['/admin', '/api/', '/p/'],
+        // The admin area, dashboard and API are not for search engines; shared pastes are private-by-link
+        disallow: ['/admin', '/dashboard', '/api/', '/p/'],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

@@ -4,6 +4,11 @@ import { catalog } from './catalog'
 
 const prisma = new PrismaClient()
 
+/** Drops the fields an admin has edited, so re-running the seed doesn't undo admin changes */
+function withoutEdited<T extends Record<string, unknown>>(data: T, edited: string[] = []): Partial<T> {
+  return Object.fromEntries(Object.entries(data).filter(([key]) => !edited.includes(key))) as Partial<T>
+}
+
 async function main() {
   // Seed categories
   const categoriesData = [
@@ -93,16 +98,12 @@ async function main() {
     },
   ]
 
-  // Upserts keep the seed safe to re-run
+  // Upserts keep the seed safe to re-run. Fields an admin changed in the admin panel are left alone.
   for (const cat of categoriesData) {
+    const existing = await prisma.toolCategory.findUnique({ where: { slug: cat.slug }, select: { editedFields: true } })
     await prisma.toolCategory.upsert({
       where: { slug: cat.slug },
-      update: {
-        name: cat.name,
-        description: cat.description,
-        icon: cat.icon,
-        sortOrder: cat.sortOrder,
-      },
+      update: withoutEdited({ name: cat.name, description: cat.description, icon: cat.icon, sortOrder: cat.sortOrder }, existing?.editedFields),
       create: cat,
     })
   }
@@ -133,14 +134,16 @@ async function main() {
         processorConfig: tool.processorConfig,
         guide: tool.guide as Prisma.InputJsonValue | undefined,
       }
+      const existing = await prisma.tool.findUnique({ where: { slug: tool.slug }, select: { editedFields: true } })
+      const edited = existing?.editedFields ?? []
       const saved = await prisma.tool.upsert({
         where: { slug: tool.slug },
-        // Status is left alone on update so admin changes (e.g. archiving) stick
-        update: data,
+        // Status and access are never overwritten, and neither is anything else an admin edited, so admin changes stick
+        update: withoutEdited(data, edited),
         create: { ...data, slug: tool.slug, status: 'PUBLISHED', publishedAt: new Date() },
       })
-      // The catalog is the source of truth for FAQs of tools that define them
-      if (tool.faqs) {
+      // The catalog is the source of truth for FAQs of tools that define them, unless an admin edited the FAQs
+      if (tool.faqs && !edited.includes('faqs')) {
         await prisma.toolFaq.deleteMany({ where: { toolId: saved.id } })
         await prisma.toolFaq.createMany({
           data: tool.faqs.map((f, i) => ({ toolId: saved.id, question: f.q, answer: f.a, sortOrder: i })),
@@ -150,6 +153,11 @@ async function main() {
     }
   }
   console.log(`Catalog tools seeded: ${catalogCount}`)
+
+  // Account plans: every new user starts on free; paid and admin are given separately
+  for (const [name, description] of [['free', 'Free plan'], ['paid', 'Paid plan']]) {
+    await prisma.role.upsert({ where: { name }, update: {}, create: { name, description } })
+  }
 
   // Bootstrap admin user (password is only set when the user is first created)
   const adminEmail = process.env.ADMIN_BOOTSTRAP_EMAIL?.toLowerCase()

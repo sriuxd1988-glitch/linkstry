@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AccessBadge } from '@/components/tools/AccessBadge';
 import { ArrowRight, TrendingUp } from 'lucide-react';
 import type { ToolDefinition } from '@/types/tool';
 import { CALCULATOR_GROUPS } from '@/lib/calculator-groups';
@@ -26,7 +27,7 @@ export function CalculatorsHub({ tools, trending }: { tools: ToolDefinition[]; t
           <span className="inline-block rounded-full border border-input bg-background/80 px-4 py-1 text-xs font-medium text-muted-foreground shadow-sm">100% free · No sign-up · Instant results</span>
           <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-6xl">
             Every calculator you need,{' '}
-            <span className="bg-gradient-to-r from-indigo-500 to-sky-500 bg-clip-text text-transparent">in one place</span>
+            <span className="bg-gradient-to-r from-primary to-sky-500 bg-clip-text text-transparent">in one place</span>
             <span className="text-sky-500">.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">Money, loans, tax, health and maths - with real formulas, step-by-step working and instant charts. Results update as you type.</p>
@@ -83,7 +84,10 @@ export function CalculatorsHub({ tools, trending }: { tools: ToolDefinition[]; t
             {hot.slice(0, 6).map(({ tool, views }) => (
               <Link key={tool.slug} href={`/tools/${tool.slug}`} className="group flex flex-col rounded-2xl border border-input bg-background p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
                 <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">{views > 0 ? `▲ ${views.toLocaleString('en-US')} view${views === 1 ? '' : 's'} this week` : '★ Popular'}</span>
-                <span className="mt-2 text-lg font-semibold group-hover:text-primary">{tool.name}</span>
+                <span className="mt-2 text-lg font-semibold group-hover:text-primary">
+                  {tool.name}
+                  <AccessBadge access={tool.access} />
+                </span>
                 <span className="mt-1 line-clamp-2 flex-1 text-sm text-muted-foreground">{tool.shortDesc}</span>
                 <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
                   Open calculator <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -109,7 +113,10 @@ export function CalculatorsHub({ tools, trending }: { tools: ToolDefinition[]; t
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {g.tools.map((t) => (
                 <Link key={t.slug} href={`/tools/${t.slug}`} className="group rounded-xl border border-input bg-background p-4 transition-all hover:border-primary/40 hover:shadow-sm">
-                  <span className="block font-semibold group-hover:text-primary">{t.name}</span>
+                  <span className="block font-semibold group-hover:text-primary">
+                    {t.name}
+                    <AccessBadge access={t.access} />
+                  </span>
                   <span className="mt-1 line-clamp-2 block text-sm text-muted-foreground">{t.shortDesc}</span>
                 </Link>
               ))}

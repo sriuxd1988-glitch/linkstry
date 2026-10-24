@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
-import { Plus, Box, Tag, BarChart3, Activity, AlertCircle, CheckCircle, Settings } from 'lucide-react';
+import { Box, Tag, BarChart3, Activity, AlertCircle, CheckCircle, Settings } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { format, startOfToday } from 'date-fns';
 
@@ -76,13 +76,13 @@ export default async function AdminDashboard() {
         <h2 className="text-lg font-semibold mb-4">Quick Actions</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <Link
-            href="/admin/tools?new=1"
+            href="/admin/tools"
             className="flex flex-col items-center justify-center p-4 border border-input rounded-lg hover:border-primary/50 hover:bg-accent/50 transition-all"
           >
             <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center text-primary mb-2">
-              <Plus className="h-6 w-6" />
+              <Box className="h-6 w-6" />
             </div>
-            <span className="font-medium">Add Tool</span>
+            <span className="font-medium">Manage Tools</span>
           </Link>
           <Link
             href="/admin/categories"
@@ -103,13 +103,13 @@ export default async function AdminDashboard() {
             <span className="font-medium">View Analytics</span>
           </Link>
           <Link
-            href="/admin/settings"
+            href="/admin/branding"
             className="flex flex-col items-center justify-center p-4 border border-input rounded-lg hover:border-primary/50 hover:bg-accent/50 transition-all"
           >
             <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center text-primary mb-2">
               <Settings className="h-6 w-6" />
             </div>
-            <span className="font-medium">Site Settings</span>
+            <span className="font-medium">Branding</span>
           </Link>
         </div>
       </div>

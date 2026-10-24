@@ -75,3 +75,17 @@
 body {
   @apply bg-background text-foreground;
 }
+
+/* Fonts chosen on the Design system page (see lib/fonts.ts), Inter until one is chosen. In the base layer so
+   font utilities such as font-mono still win. */
+@layer base {
+  body {
+    font-family: var(--font-body, var(--font-inter)), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading, var(--font-body, var(--font-inter))), ui-sans-serif, system-ui, sans-serif;
+  }
+}

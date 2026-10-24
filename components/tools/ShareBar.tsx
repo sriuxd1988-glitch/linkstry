@@ -3,10 +3,12 @@
 import { useState } from 'react';
 import { Check, Code2, ExternalLink, Link2 } from 'lucide-react';
 import { embedCode } from '@/lib/embed';
+import { useSiteConfig } from '@/components/site/SiteConfigProvider';
 
 /** Share links for a tool page. The address is built in the browser, so it always matches this site. */
-export function ShareBar({ slug, title }: { slug: string; title: string }) {
+export function ShareBar({ slug, title, embeddable = true }: { slug: string; title: string; embeddable?: boolean }) {
   const [copied, setCopied] = useState(false);
+  const { siteName } = useSiteConfig().branding;
   const [embedOpen, setEmbedOpen] = useState(false);
   const [embedTheme, setEmbedTheme] = useState<'auto' | 'light' | 'dark'>('auto');
   const [embedCopied, setEmbedCopied] = useState(false);
@@ -51,7 +53,7 @@ export function ShareBar({ slug, title }: { slug: string; title: string }) {
     },
   ];
 
-  const code = () => embedCode({ origin: window.location.origin, slug, name: title, theme: embedTheme, height: 720 });
+  const code = () => embedCode({ origin: window.location.origin, slug, name: title, theme: embedTheme, height: 720, siteName });
 
   return (
     <div>
@@ -79,6 +81,7 @@ export function ShareBar({ slug, title }: { slug: string; title: string }) {
       >
         {copied ? <Check className="h-4 w-4" /> : <Link2 className="h-4 w-4" />}
       </button>
+      {embeddable && (
       <button
         type="button"
         onClick={() => setEmbedOpen((v) => !v)}
@@ -88,8 +91,9 @@ export function ShareBar({ slug, title }: { slug: string; title: string }) {
       >
         <Code2 className="h-4 w-4" /> Embed
       </button>
+      )}
     </div>
-    {embedOpen && (
+    {embeddable && embedOpen && (
       <div id="embed-panel" className="mt-3 space-y-3 rounded-xl border border-input bg-muted/30 p-4">
         <div>
           <p className="text-sm font-semibold">Add this calculator to your website</p>

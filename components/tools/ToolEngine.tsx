@@ -10,6 +10,8 @@ import { loadClientProcessor } from '@/lib/processors/client-registry';
 import { recordRecent } from '@/lib/user-tools';
 import { FavouriteButton } from './FavouriteButton';
 import { ShareBar } from './ShareBar';
+import { ToolAccessGate } from './ToolAccessGate';
+import { isEmbeddable } from '@/lib/embed';
 import { decodeInputs } from '@/lib/calc-url';
 import type { CalcOption } from './CalculatorToolUI';
 
@@ -1437,12 +1439,14 @@ export function ToolEngine({ tool, initialInput, onResult, embedded = false }: T
         {tool.longDesc && <div className="mt-4 text-muted-foreground">{tool.longDesc}</div>}
         {isCalculator && (
           <div className="mt-4">
-            <ShareBar slug={tool.slug} title={tool.name} />
+            <ShareBar slug={tool.slug} title={tool.name} embeddable={isEmbeddable(tool)} />
           </div>
         )}
       </header>
       )}
 
+      {/* Embeds only exist for tools open to everyone; on the site, locked tools show a sign-in or upgrade card */}
+      <ToolAccessGate access={embedded ? 'PUBLIC' : tool.access} toolName={tool.name}>
       <div className={embedded ? 'space-y-4' : 'border-t border-border pt-8 space-y-4'}>
         {examples.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -1461,6 +1465,7 @@ export function ToolEngine({ tool, initialInput, onResult, embedded = false }: T
         )}
         {renderToolUI()}
       </div>
+      </ToolAccessGate>
 
     </article>
   );

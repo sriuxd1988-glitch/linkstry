@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { randomBytes } from 'crypto';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
-import { getClientIp } from '@/lib/auth';
+import { getClientIp } from '@/lib/session';
 import { hashIp, rateLimit } from '@/lib/rate-limit';
 
 const MAX_BYTES = 512 * 1024;

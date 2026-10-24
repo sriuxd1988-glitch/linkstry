@@ -1,7 +1,6 @@
-import { getSiteSettings } from '@/lib/site-settings';
-import { SettingsForm } from './SettingsForm';
+import { redirect } from 'next/navigation';
 
-export default async function AdminSettings() {
-  const settings = await getSiteSettings();
-  return <SettingsForm initial={settings} />;
+/** Site name, tagline and contact email moved to Branding */
+export default function AdminSettings() {
+  redirect('/admin/branding');
 }

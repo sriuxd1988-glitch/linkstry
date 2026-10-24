@@ -1,3 +1,6 @@
+import { Fragment } from 'react';
+import { getSiteConfig } from '@/lib/site-config-server';
+import { HOME_SECTIONS, type HomeSectionId } from '@/lib/site-config';
 import { Metadata } from 'next';
 import { getToolsByCategory, getFeaturedTools, loadCategories } from '@/lib/tool-registry';
 import Link from 'next/link';
@@ -11,16 +14,17 @@ import { buildSearchItems } from '@/lib/search-index';
 // Re-render from the database at most once a minute
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: 'AllTools - Free Online Utilities & Developer Tools',
-  description: '100+ free online tools for developers, designers, and everyday users. Text encoding, image processing, network diagnostics, code formatters, converters, and more. No registration required.',
-  keywords: ['online tools', 'developer tools', 'text encoder', 'image compressor', 'JSON formatter', 'base64', 'URL encoder', 'network tools', 'unit converter'],
-  openGraph: {
-    title: 'AllTools - Free Online Utilities & Developer Tools',
-    description: '100+ free online tools for developers, designers, and everyday users.',
-    type: 'website',
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { branding } = await getSiteConfig();
+  const title = `${branding.siteName} - ${branding.tagline}`;
+  return {
+    // The full title, without the "| Site name" template
+    title: { absolute: title },
+    description: branding.description,
+    keywords: ['online tools', 'developer tools', 'text encoder', 'image compressor', 'JSON formatter', 'base64', 'URL encoder', 'network tools', 'unit converter'],
+    openGraph: { title, description: branding.description, type: 'website' },
+  };
+}
 
 const CATEGORY_ICONS: Record<string, string> = {
   'network-dns-ip': 'Globe',
@@ -38,62 +42,27 @@ const CATEGORY_ICONS: Record<string, string> = {
 };
 
 export default async function HomePage() {
+  const { home } = await getSiteConfig();
   const [toolsByCategory, featuredTools, categories, searchItems] = await Promise.all([
     getToolsByCategory(),
-    getFeaturedTools(6),
+    getFeaturedTools(home.featuredCount),
     loadCategories(),
     buildSearchItems(),
   ]);
 
   const allTools = Object.values(toolsByCategory).flat();
-  const popular = featuredTools.slice(0, 5).map((t) => ({ title: t.name, href: `/tools/${t.slug}` }));
+  const popular = home.showPopular ? featuredTools.slice(0, 5).map((t) => ({ title: t.name, href: `/tools/${t.slug}` })) : [];
+  const buttons = [home.primaryButton, home.secondaryButton].filter((b) => b.label && b.href);
 
-  return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <SiteHeader />
-
-      {/* Hero Section */}
-      <section className="py-20 lg:py-32 bg-linear-to-b from-primary/5 via-background to-background">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl lg:text-6xl font-bold tracking-tight mb-6">
-            Free Online Tools & Utilities
-            <br />
-            <span className="text-primary">To Make Life Easier</span>
-          </h1>
-          <p className="text-xl lg:text-2xl text-muted-foreground max-w-3xl mx-auto mb-8">
-            {allTools.length} free tools for developers, designers, SEO specialists, and everyday users.
-            No registration, no ads, no tracking. Just useful tools that work.
-          </p>
-          <div className="mb-10">
-            <GlobalSearch items={searchItems} popular={popular} autoFocus="desktop" shortcuts />
-          </div>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              href="/tools"
-              className="px-8 py-4 bg-primary text-primary-foreground rounded-lg font-medium text-lg hover:bg-primary/90 transition-colors flex items-center gap-2"
-            >
-              Browse All Tools
-              <ArrowRight className="h-5 w-5" />
-            </Link>
-            <Link
-              href="/categories"
-              className="px-8 py-4 border border-input bg-background text-foreground rounded-lg font-medium text-lg hover:bg-accent transition-colors"
-            >
-              View Categories
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <YourTools tools={allTools.map((t) => ({ slug: t.slug, name: t.name, shortDesc: t.shortDesc, category: t.category }))} />
-
-      {/* Featured Tools */}
-      {featuredTools.length > 0 && (
+  // Each homepage section, in the order and with the titles set in the admin panel
+  const sections: Record<HomeSectionId, (title: string) => React.ReactNode> = {
+    recent: () => <YourTools tools={allTools.map((t) => ({ slug: t.slug, name: t.name, shortDesc: t.shortDesc, category: t.category }))} />,
+    featured: (title) =>
+      featuredTools.length > 0 && (
         <section className="py-16">
           <div className="container mx-auto px-4">
             <div className="flex items-center justify-between mb-8">
-              <h2 className="text-3xl font-bold">Featured Tools</h2>
+              <h2 className="text-3xl font-bold">{title}</h2>
               <Link href="/tools" className="text-sm text-primary hover:underline flex items-center gap-1">
                 View All <ArrowRight className="h-4 w-4" />
               </Link>
@@ -127,12 +96,11 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
-      )}
-
-      {/* Categories Grid */}
+      ),
+    categories: (title) => (
       <section className="py-16 bg-muted/30">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-12">Browse by Category</h2>
+          <h2 className="text-3xl font-bold text-center mb-12">{title}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
             {categories.map((category) => (
               <Link
@@ -153,11 +121,11 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* All Categories List */}
+    ),
+    allTools: (title) => (
       <section className="py-16">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold mb-8">All Tool Categories</h2>
+          <h2 className="text-3xl font-bold mb-8">{title}</h2>
           <div className="space-y-12">
             {Object.entries(toolsByCategory).map(([categorySlug, tools]) => {
               const category = categories.find(c => c.slug === categorySlug);
@@ -209,6 +177,60 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+    ),
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <SiteHeader />
+
+      {/* Hero Section */}
+      <section className="py-20 lg:py-32 bg-linear-to-b from-primary/5 via-background to-background">
+        <div className="container mx-auto px-4 text-center">
+          <h1 className="text-4xl lg:text-6xl font-bold tracking-tight mb-6">
+            {home.heroTitle}
+            {home.heroHighlight && (
+              <>
+                <br />
+                <span className="text-primary">{home.heroHighlight}</span>
+              </>
+            )}
+          </h1>
+          {home.heroText && (
+            <p className="text-xl lg:text-2xl text-muted-foreground max-w-3xl mx-auto mb-8">
+              {home.heroText.replaceAll('{count}', String(allTools.length))}
+            </p>
+          )}
+          <div className="mb-10">
+            <GlobalSearch items={searchItems} popular={popular} autoFocus="desktop" shortcuts />
+          </div>
+          {buttons.length > 0 && (
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              {buttons.map((b, i) => (
+                <Link
+                  key={b.href + i}
+                  href={b.href}
+                  className={
+                    i === 0
+                      ? 'px-8 py-4 bg-primary text-primary-foreground rounded-lg font-medium text-lg hover:bg-primary/90 transition-colors flex items-center gap-2'
+                      : 'px-8 py-4 border border-input bg-background text-foreground rounded-lg font-medium text-lg hover:bg-accent transition-colors'
+                  }
+                >
+                  {b.label}
+                  {i === 0 && <ArrowRight className="h-5 w-5" />}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {home.sections
+        .filter((sec) => sec.enabled)
+        .map((sec) => (
+          <Fragment key={sec.id}>{sections[sec.id](sec.title || HOME_SECTIONS[sec.id])}</Fragment>
+        ))}
 
       <SiteFooter />
     </div>

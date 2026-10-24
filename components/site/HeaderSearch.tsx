@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { GlobalSearch } from './GlobalSearch';
+import { useSiteConfig } from './SiteConfigProvider';
 
 /**
  * The header's search: a small box on wide screens, and a button that opens a full-width search panel on
@@ -10,6 +11,7 @@ import { GlobalSearch } from './GlobalSearch';
  */
 export function HeaderSearch() {
   const [sheetOpen, setSheetOpen] = useState(false);
+  const { siteName } = useSiteConfig().branding;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -64,7 +66,7 @@ export function HeaderSearch() {
           <button type="button" className="absolute inset-0 bg-foreground/30 backdrop-blur-[2px]" onClick={() => setSheetOpen(false)} aria-label="Close search" tabIndex={-1} />
           <div className="relative border-b border-border bg-background px-4 pb-4 pt-3 shadow-lg">
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-sm font-semibold">Search AllTools</span>
+              <span className="text-sm font-semibold">Search {siteName}</span>
               <button type="button" onClick={() => setSheetOpen(false)} className="rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Close search">
                 <X className="h-5 w-5" />
               </button>

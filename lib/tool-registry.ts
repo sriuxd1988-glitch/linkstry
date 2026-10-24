@@ -165,6 +165,7 @@ function convertDbToolToDefinition(tool: any): ToolDefinition {
     type: tool.type as ToolType,
     mode: tool.mode as ToolMode,
     status: tool.status as ToolStatus,
+    access: tool.access ?? 'PUBLIC',
     featured: tool.featured,
     sortOrder: tool.sortOrder,
     inputSchema,

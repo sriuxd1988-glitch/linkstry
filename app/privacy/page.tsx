@@ -49,6 +49,19 @@ export default function PrivacyPage() {
         page can resize it - never anything you enter.
       </p>
 
+      <h2>Your account</h2>
+      <p>
+        You can use every tool without an account. If you sign up, we store your email address, a securely hashed
+        password (never the password itself) and the date you joined. If you sign up or log in with Google or
+        Facebook, we receive only your name, email address, profile picture and that service&apos;s ID for you; we
+        never see your Google or Facebook password and we do not post anything on your behalf.
+      </p>
+      <p>
+        While you are logged in, a session cookie keeps you signed in, and we record the time, your IP address and
+        browser so you can be signed out of old sessions. Ask through the <Link href="/contact">contact form</Link> to
+        delete your account and everything linked to it.
+      </p>
+
       <h2>Contact form</h2>
       <p>
         When you send us a message through the <Link href="/contact">contact form</Link>, we store your name, email
@@ -92,7 +105,7 @@ export default function PrivacyPage() {
         <Link href="/contact">Contact us</Link> with any privacy questions, or to ask what we hold about you.
       </p>
 
-      <p className="text-sm text-muted-foreground">Last updated: 23 October 2026.</p>
+      <p className="text-sm text-muted-foreground">Last updated: 24 October 2026.</p>
     </SitePage>
   );
 }

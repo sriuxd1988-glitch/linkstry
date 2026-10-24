@@ -4,6 +4,8 @@ import { validateOutboundUrl, safeFetch, resolveAndValidateHostname, DEFAULT_SEC
 import { ToolExecutionResult } from '@/types/tool';
 import { serverModules } from '@/lib/processors/server-registry';
 import { rateLimit } from '@/lib/rate-limit';
+import { canUseTool, lockReason } from '@/lib/tool-access';
+import { getCurrentUser } from '@/lib/user-auth';
 
 /**
  * Tool Execution API Route
@@ -53,6 +55,20 @@ export async function POST(
         errorCode: 'TOOL_UNAVAILABLE',
         durationMs: Date.now() - startTime,
       }, { status: 403 });
+    }
+
+    // Tools limited to accounts or paid plans check the caller's plan here, so the API can't be used to get around the lock
+    if (tool.access !== 'PUBLIC') {
+      const user = await getCurrentUser();
+      if (!canUseTool(tool.access, user?.plan ?? null)) {
+        const signin = lockReason(tool.access, user?.plan ?? null) === 'signin';
+        return NextResponse.json<ToolExecutionResult>({
+          success: false,
+          error: signin ? 'Log in or sign up (free) to use this tool.' : 'This tool is part of the paid plan.',
+          errorCode: signin ? 'LOGIN_REQUIRED' : 'PAID_PLAN_REQUIRED',
+          durationMs: Date.now() - startTime,
+        }, { status: signin ? 401 : 403 });
+      }
     }
 
     // Server-side tools live in category modules (lib/processors/server-registry)

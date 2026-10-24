@@ -108,6 +108,7 @@ model ToolCategory {
   icon        String?  // Lucide icon name
   status      CategoryStatus @default(ACTIVE)
   sortOrder   Int      @default(0)
+  editedFields String[] @default([]) // fields changed in the admin panel; the seed leaves these alone
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -126,6 +127,7 @@ model Tool {
   type            ToolType    // TEXT, IMAGE, NETWORK, DATA
   mode            ToolMode    // CLIENT, SERVER, HYBRID
   status          ToolStatus  @default(DRAFT)
+  access          ToolAccess  @default(PUBLIC) // who can use it: everyone, signed-in users, or paid plans
   featured        Boolean     @default(false)
   sortOrder       Int         @default(0)
 
@@ -134,6 +136,7 @@ model Tool {
   outputSchema    Json?
   processorConfig Json?       // Tool-specific settings
   guide           Json?       // How it works, requirements, tips, examples (see types/tool.ts ToolGuide)
+  editedFields    String[]    @default([]) // fields changed in the admin panel; the catalog seed leaves these alone
 
   // SEO
   seoTitle        String?
@@ -202,6 +205,12 @@ enum ToolStatus {
   PUBLISHED
   DISABLED
   ARCHIVED
+}
+
+enum ToolAccess {
+  PUBLIC // anyone, no account needed
+  FREE   // any signed-in account
+  PAID   // paid plan (or admin)
 }
 
 enum ToolType {
@@ -430,4 +439,22 @@ model ContactMessage {
 
   @@index([status, createdAt])
   @@map("contact_messages")
+}
+
+// ============================================
+// MEDIA (logo, favicon and share images uploaded in the admin panel)
+// ============================================
+
+model Media {
+  id        String   @id @default(cuid())
+  filename  String
+  mimeType  String
+  size      Int
+  width     Int?
+  height    Int?
+  data      Bytes
+  purpose   String?  // logo, favicon, og-image
+  createdAt DateTime @default(now())
+
+  @@map("media")
 }

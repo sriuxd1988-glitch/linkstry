@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { AccessBadge } from '@/components/tools/AccessBadge';
 import { loadToolsByCategory } from '@/lib/tool-registry';
 import Link from 'next/link';
 import { ArrowRight, Search } from 'lucide-react';
@@ -76,7 +77,10 @@ export default async function AllToolsPage({ searchParams }: AllToolsPageProps) 
                     href={`/tools/${tool.slug}`}
                     className="border border-input rounded-lg p-4 hover:border-primary/50 hover:bg-accent/50 transition-all group"
                   >
-                    <h3 className="font-medium group-hover:text-primary transition-colors">{tool.name}</h3>
+                    <h3 className="font-medium group-hover:text-primary transition-colors">
+                      {tool.name}
+                      <AccessBadge access={tool.access} />
+                    </h3>
                     <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{tool.shortDesc}</p>
                     <div className="mt-2 text-xs text-muted-foreground">
                       <span className="px-2 py-0.5 bg-muted rounded">{tool.type}</span>

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { headers } from 'next/headers';
 import { prisma } from '@/lib/prisma';
-import { getClientIp } from '@/lib/auth';
+import { getClientIp } from '@/lib/session';
 import { hashIp, rateLimit } from '@/lib/rate-limit';
 import { ContactSchema } from '@/lib/contact';
 

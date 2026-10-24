@@ -62,9 +62,12 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     const framable = securityHeaders.filter((h) => h.key !== 'X-Frame-Options').map((h) => (h.key === 'Content-Security-Policy' ? { ...h, value: embedCsp } : h));
+    // Uploaded files (/media/...) get a policy that blocks scripts: an SVG logo must never run code if opened directly
+    const media = securityHeaders.map((h) => (h.key === 'Content-Security-Policy' ? { ...h, value: "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox" } : h));
     return [
-      { source: '/:path((?!embed/).*)', headers: securityHeaders },
+      { source: '/:path((?!embed/|media/).*)', headers: securityHeaders },
       { source: '/embed/:path*', headers: framable },
+      { source: '/media/:path*', headers: media },
     ];
   },
 };

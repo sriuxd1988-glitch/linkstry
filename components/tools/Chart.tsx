@@ -4,8 +4,9 @@ import { niceTicks, type ChartSpec, type ScaleChart, type SeriesChart, type Donu
 import { compactMoney, formatMoney, type Currency } from '@/lib/money';
 import { cn } from '@/lib/utils';
 
-// Distinct colours that read well on light and dark backgrounds
-export const CHART_COLORS = ['#6366f1', '#a5b4fc', '#14b8a6', '#f59e0b', '#f43f5e', '#8b5cf6', '#0ea5e9', '#84cc16'];
+// Distinct colours that read well on light and dark backgrounds. The first two follow the brand colour from the
+// Design system settings, so they are CSS values: use them in style props, since SVG attributes cannot read var().
+export const CHART_COLORS = ['hsl(var(--primary))', 'hsl(var(--primary) / 0.4)', '#14b8a6', '#f59e0b', '#f43f5e', '#8b5cf6', '#0ea5e9', '#84cc16'];
 
 function formatter(format: ValueFormat | undefined, currency: Currency) {
   return {
@@ -50,7 +51,7 @@ function Donut({ chart, currency }: { chart: DonutChart; currency: Currency }) {
                 cy="100"
                 r={r}
                 fill="none"
-                stroke={CHART_COLORS[i % CHART_COLORS.length]}
+                style={{ stroke: CHART_COLORS[i % CHART_COLORS.length] }}
                 strokeWidth="26"
                 strokeDasharray={`${len} ${c - len}`}
                 strokeDashoffset={-offset}
@@ -137,7 +138,7 @@ function Series({ chart, currency }: { chart: SeriesChart; currency: Currency })
                 const h = chart.stacked ? y(base) - y(base + v) : Math.abs(y(0) - y(v));
                 if (chart.stacked) base += v;
                 return (
-                  <rect key={`${i}-${s}`} x={xPos} y={yTop} width={Math.max(1, barW - 1)} height={Math.max(0, h)} rx="2" fill={CHART_COLORS[s % CHART_COLORS.length]}>
+                  <rect key={`${i}-${s}`} x={xPos} y={yTop} width={Math.max(1, barW - 1)} height={Math.max(0, h)} rx="2" style={{ fill: CHART_COLORS[s % CHART_COLORS.length] }}>
                     <title>{`${label} - ${se.name}: ${f.full(v)}`}</title>
                   </rect>
                 );
@@ -148,10 +149,10 @@ function Series({ chart, currency }: { chart: SeriesChart; currency: Currency })
               const color = CHART_COLORS[s % CHART_COLORS.length];
               return (
                 <g key={se.name}>
-                  {s === 0 && <polygon points={`${x0 + band / 2},${y(0)} ${pts} ${x0 + band * (n - 1) + band / 2},${y(0)}`} fill={color} opacity="0.12" />}
-                  <polyline points={pts} fill="none" stroke={color} strokeWidth="2.5" strokeLinejoin="round" />
+                  {s === 0 && <polygon points={`${x0 + band / 2},${y(0)} ${pts} ${x0 + band * (n - 1) + band / 2},${y(0)}`} style={{ fill: color }} opacity="0.12" />}
+                  <polyline points={pts} fill="none" style={{ stroke: color }} strokeWidth="2.5" strokeLinejoin="round" />
                   {se.values.map((v, i) => (
-                    <circle key={i} cx={x0 + band * i + band / 2} cy={y(v)} r={n > 30 ? 0 : 3} fill={color}>
+                    <circle key={i} cx={x0 + band * i + band / 2} cy={y(v)} r={n > 30 ? 0 : 3} style={{ fill: color }}>
                       <title>{`${chart.labels[i]} - ${se.name}: ${f.full(v)}`}</title>
                     </circle>
                   ))}

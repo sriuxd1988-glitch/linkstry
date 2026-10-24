@@ -7,7 +7,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
       <body style={{ margin: 0, fontFamily: 'system-ui, sans-serif', color: '#0f172a', background: '#fff' }}>
         <main style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 16, textAlign: 'center' }}>
           <h1 style={{ fontSize: 32, margin: 0 }}>Something went wrong</h1>
-          <p style={{ color: '#64748b', maxWidth: 440 }}>AllTools couldn&apos;t load just now. Please try again in a moment.</p>
+          <p style={{ color: '#64748b', maxWidth: 440 }}>The site couldn&apos;t load just now. Please try again in a moment.</p>
           <div style={{ display: 'flex', gap: 12, marginTop: 16 }}>
             <button
               type="button"

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { getClientIp } from '@/lib/auth';
+import { getClientIp } from '@/lib/session';
 import { hashIp, rateLimit } from '@/lib/rate-limit';
 import { resolvePublic } from '@/lib/net';
 import { SITE_URL } from '@/lib/site';

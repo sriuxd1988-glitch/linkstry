@@ -1,12 +1,17 @@
 import { ImageResponse } from 'next/og';
 
 export const OG_SIZE = { width: 1200, height: 630 };
-const PRIMARY = '#4F46E5';
+/** Site name and brand colour from the Branding and Design system settings */
+export interface OgBrand {
+  name: string;
+  color: string;
+}
+const DEFAULT_BRAND: OgBrand = { name: 'AllTools', color: '#4F46E5' };
 
 /** The check-in-a-circle logo, as used in the site header */
-function Logo({ size }: { size: number }) {
+function Logo({ size, color }: { size: number; color: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={PRIMARY} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
       <path d="M21.8 10A10 10 0 1 1 17 3.34" />
       <path d="m9 11 3 3L22 4" />
     </svg>
@@ -14,7 +19,8 @@ function Logo({ size }: { size: number }) {
 }
 
 /** A 1200x630 social share card: brand, an eyebrow label, a title and a short description */
-export function renderOgImage({ eyebrow, title, description }: { eyebrow?: string; title: string; description?: string }) {
+export function renderOgImage({ eyebrow, title, description, brand = DEFAULT_BRAND }: { eyebrow?: string; title: string; description?: string; brand?: OgBrand }) {
+  const PRIMARY = brand.color;
   const titleSize = title.length > 40 ? 64 : 80;
   const desc = description && description.length > 150 ? `${description.slice(0, 147).trimEnd()}…` : description;
   return new ImageResponse(
@@ -33,8 +39,8 @@ export function renderOgImage({ eyebrow, title, description }: { eyebrow?: strin
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <Logo size={52} />
-          <span style={{ fontSize: 40, fontWeight: 700, color: PRIMARY }}>AllTools</span>
+          <Logo size={52} color={PRIMARY} />
+          <span style={{ fontSize: 40, fontWeight: 700, color: PRIMARY }}>{brand.name}</span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {eyebrow && (

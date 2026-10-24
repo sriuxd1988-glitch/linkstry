@@ -1,0 +1,89 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { UserRound } from 'lucide-react';
+import { AUTH_ERRORS, safeNext } from '@/lib/account';
+import { getInitials } from '@/lib/utils';
+import { AuthDialog, type AuthMode } from './AuthDialog';
+import { useMe } from './useMe';
+
+/**
+ * The header's account control: "Log in / Sign up" opens the popup; once signed in it links to the dashboard.
+ * Pages are static, so who is signed in is looked up in the browser.
+ * ?auth=login or ?auth=signup opens the popup (with ?next= for where to go afterwards), and ?auth_error= shows why a
+ * Google or Facebook sign-in failed. The popup works even when the Header settings hide the button
+ * (`showButton`), so admins and locked tools can still open it.
+ */
+export function AccountButton({ showButton = true }: { showButton?: boolean }) {
+  const me = useMe();
+  const [mode, setMode] = useState<AuthMode | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [next, setNext] = useState<string | null>(null);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const ask = url.searchParams.get('auth');
+    const failed = url.searchParams.get('auth_error');
+    const askedNext = safeNext(url.searchParams.get('next'));
+
+    if (ask === 'login' || ask === 'signup' || failed) {
+      setError(failed ? (AUTH_ERRORS[failed] ?? AUTH_ERRORS.failed) : null);
+      setMode(ask === 'signup' ? 'signup' : 'login');
+      setNext(askedNext);
+      url.searchParams.delete('auth');
+      url.searchParams.delete('next');
+      url.searchParams.delete('auth_error');
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    }
+
+    const onOpen = (e: Event) => {
+      const detail = (e as CustomEvent<{ mode: AuthMode; next?: string }>).detail;
+      setError(null);
+      setNext(safeNext(detail?.next));
+      setMode(detail?.mode ?? 'login');
+    };
+    window.addEventListener('alltools:auth', onOpen);
+    return () => window.removeEventListener('alltools:auth', onOpen);
+  }, []);
+
+  // Already signed in: a login link (such as /admin) goes straight to where it was heading
+  useEffect(() => {
+    if (!me?.user || !next || mode !== 'login') return;
+    window.location.replace(next);
+  }, [me, next, mode]);
+
+  const close = useCallback(() => setMode(null), []);
+  const user = me?.user;
+
+  return (
+    <>
+      {!showButton ? null : user ? (
+        <Link href="/dashboard" className="flex items-center gap-2 rounded-full py-1 pl-1 pr-1 text-sm font-medium hover:bg-accent sm:pr-3" title={user.email}>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground" aria-hidden>
+            {getInitials(user.name || user.email.split('@')[0]).slice(0, 2)}
+          </span>
+          <span className="hidden sm:inline">Dashboard</span>
+          <span className="sr-only sm:hidden">Dashboard</span>
+        </Link>
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            setError(null);
+            setNext(null);
+            setMode('login');
+          }}
+          className="flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          aria-haspopup="dialog"
+        >
+          <UserRound className="h-4 w-4" aria-hidden />
+          <span className="hidden sm:inline">Log in / Sign up</span>
+          <span className="sm:hidden">Log in</span>
+        </button>
+      )}
+
+      {mode && <AuthDialog mode={mode} onMode={setMode} onClose={close} providers={me?.providers ?? null} initialError={error} next={next} />}
+    </>
+  );
+}

@@ -1,16 +1,19 @@
 import type { MetadataRoute } from 'next';
+import { mediaUrl } from '@/lib/site-config';
+import { getSiteConfig } from '@/lib/site-config-server';
 
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const { branding, design } = await getSiteConfig();
   return {
-    name: 'AllTools - Free Online Utilities',
-    short_name: 'AllTools',
-    description: 'Free, fast and private online tools for developers, designers and everyday users.',
+    name: `${branding.siteName} - ${branding.tagline}`,
+    short_name: branding.siteName,
+    description: branding.description,
     start_url: '/',
     display: 'standalone',
     background_color: '#ffffff',
-    theme_color: '#4F46E5',
+    theme_color: design.primary,
     icons: [
-      { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' },
+      branding.favicon ? { src: mediaUrl(branding.favicon), sizes: 'any' } : { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' },
       { src: '/apple-icon', sizes: '180x180', type: 'image/png' },
     ],
   };

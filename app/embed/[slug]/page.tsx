@@ -6,6 +6,7 @@ import { ToolEngine } from '@/components/tools/ToolEngine';
 import { EmbedShell } from '@/components/tools/EmbedShell';
 import { SITE_URL } from '@/lib/site';
 import { isEmbeddable } from '@/lib/embed';
+import { BrandText } from '@/components/site/SiteConfigProvider';
 
 // Re-render from the database at most once a minute
 export const revalidate = 60;
@@ -36,7 +37,7 @@ export default async function EmbedPage({ params }: EmbedPageProps) {
           <span>
             Powered by{' '}
             <a href={SITE_URL} target="_blank" rel="noopener" className="font-medium text-foreground hover:text-primary">
-              AllTools
+              <BrandText field="siteName" />
             </a>
           </span>
           <a href={`${SITE_URL}/tools/${tool.slug}`} target="_blank" rel="noopener" className="inline-flex items-center gap-1 hover:text-primary">
