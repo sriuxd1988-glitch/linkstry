@@ -31,19 +31,22 @@ import {
 } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { loadCategories } from '@/lib/tool-registry';
-import { ARTICLES } from '@/lib/blog/articles';
+import { loadPosts } from '@/lib/blog/posts';
+import { getSiteConfig } from '@/lib/site-config-server';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
 
 // Counts come from the database, refreshed at most once a minute
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: 'About Us',
-  description:
-    'AllTools is a free collection of fast, private online tools for developers, designers, marketers and everyday users. No sign-up, and most tools run entirely in your browser.',
-  alternates: { canonical: '/about' },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { siteName } = (await getSiteConfig()).branding;
+  return {
+    title: 'About Us',
+    description: `${siteName} is a free collection of fast, private online tools for developers, designers, marketers and everyday users. No sign-up, and most tools run entirely in your browser.`,
+    alternates: { canonical: '/about' },
+  };
+}
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
   'network-dns-ip': Globe,
@@ -96,10 +99,11 @@ const PRINCIPLES: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: MonitorSmartphone, title: 'Works everywhere', text: 'The same tools on a phone, tablet or desktop, with keyboard and screen reader support.' },
 ];
 
-const FAQS = [
+// The site name comes from the Branding settings
+const faqs = (siteName: string) => [
   {
-    q: 'Who runs AllTools?',
-    a: 'AllTools is a small, independent project. We build and maintain every tool ourselves and add new ones based on what people ask for.',
+    q: `Who runs ${siteName}?`,
+    a: `${siteName} is a small, independent project. We build and maintain every tool ourselves and add new ones based on what people ask for.`,
   },
   {
     q: 'How do you keep it free?',
@@ -116,17 +120,21 @@ const FAQS = [
 ];
 
 export default async function AboutPage() {
-  const [categories, tools] = await Promise.all([
+  const [categories, tools, posts, { branding }] = await Promise.all([
     loadCategories(),
     prisma.tool.findMany({ where: { status: 'PUBLISHED' }, select: { slug: true, name: true, mode: true } }),
+    loadPosts(),
+    getSiteConfig(),
   ]);
+  const siteName = branding.siteName;
+  const guideCount = posts.length;
   const toolBySlug = new Map(tools.map((t) => [t.slug, t]));
   const browserShare = tools.length ? Math.round((tools.filter((t) => t.mode === 'CLIENT').length / tools.length) * 100) : 0;
 
   const stats = [
     { value: tools.length.toLocaleString(), label: 'free tools' },
     { value: categories.length.toLocaleString(), label: 'categories' },
-    { value: ARTICLES.length.toLocaleString(), label: 'step-by-step guides' },
+    { value: guideCount.toLocaleString(), label: 'step-by-step guides' },
     { value: `${browserShare}%`, label: 'run in your browser' },
   ];
 
@@ -138,12 +146,12 @@ export default async function AboutPage() {
         {/* Hero */}
         <section className="border-b border-border bg-linear-to-b from-primary/5 to-transparent">
           <div className="container mx-auto px-4 py-14 sm:py-20 text-center">
-            <p className="text-sm font-semibold uppercase tracking-wider text-primary">About AllTools</p>
+            <p className="text-sm font-semibold uppercase tracking-wider text-primary">About {siteName}</p>
             <h1 className="mx-auto mt-3 max-w-3xl text-3xl sm:text-5xl font-bold tracking-tight">
               Everyday tools that respect your time <span className="text-primary">and your data</span>
             </h1>
             <p className="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">
-              AllTools brings encoders, formatters, converters, generators, image editors and network lookups together in one place.
+              {siteName} brings encoders, formatters, converters, generators, image editors and network lookups together in one place.
               Free, fast, and private by design.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -171,7 +179,7 @@ export default async function AboutPage() {
         <section className="container mx-auto px-4 py-16">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
             <div>
-              <h2 className="text-3xl font-bold">Why we built AllTools</h2>
+              <h2 className="text-3xl font-bold">Why we built {siteName}</h2>
               <div className="mt-5 space-y-4 leading-relaxed text-foreground/90">
                 <p>
                   Small jobs shouldn&apos;t need big software. Decoding a Base64 string, compressing a photo, checking a DNS record or
@@ -179,7 +187,7 @@ export default async function AboutPage() {
                   pasted in.
                 </p>
                 <p>
-                  We wanted one place where every one of those jobs is quick and trustworthy. So every tool on AllTools follows the same
+                  We wanted one place where every one of those jobs is quick and trustworthy. So every tool on {siteName} follows the same
                   rules: it does one thing well, it explains itself, and it keeps your data on your device whenever it can.
                 </p>
                 <p>
@@ -288,7 +296,7 @@ export default async function AboutPage() {
         <section className="container mx-auto px-4 py-16">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-3xl font-bold">What we stand for</h2>
-            <p className="mt-3 text-muted-foreground">The promises every tool on AllTools keeps.</p>
+            <p className="mt-3 text-muted-foreground">The promises every tool on {siteName} keeps.</p>
           </div>
           <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-8">
             {PRINCIPLES.map((p) => (
@@ -310,7 +318,7 @@ export default async function AboutPage() {
           <div className="mx-auto max-w-3xl">
             <h2 className="text-2xl font-bold text-center">Questions about us</h2>
             <div className="mt-6 divide-y divide-border rounded-xl border border-input">
-              {FAQS.map((f) => (
+              {faqs(siteName).map((f) => (
                 <details key={f.q} className="group p-5 [&_summary::-webkit-details-marker]:hidden">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
                     {f.q}

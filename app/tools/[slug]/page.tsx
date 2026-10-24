@@ -9,7 +9,7 @@ import { HelpfulVote } from '@/components/tools/HelpfulVote';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { ArrowRight, BookOpen, MessageSquareWarning } from 'lucide-react';
-import { ARTICLES } from '@/lib/blog/articles';
+import { guideForTool } from '@/lib/blog/posts';
 import { relatedTools } from '@/lib/related';
 
 // Re-render from the database at most once a minute
@@ -60,7 +60,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
   }
 
   const categories = await loadToolsByCategory();
-  const guide = ARTICLES.find((a) => a.toolSlug === tool.slug);
+  const guide = await guideForTool(tool.slug);
   const related = relatedTools(
     { slug: tool.slug, name: tool.name, shortDesc: tool.shortDesc, categorySlug: tool.categorySlug },
     categories.flatMap((c) => c.tools.map((t) => ({ slug: t.slug, name: t.name, shortDesc: t.shortDesc, categorySlug: c.slug, category: c.name })))

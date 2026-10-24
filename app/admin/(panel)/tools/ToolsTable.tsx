@@ -34,9 +34,9 @@ const PER_PAGE = 50;
 
 type Bulk = { action: 'status'; value: ToolRow['status'] } | { action: 'access'; value: ToolAccess } | { action: 'featured'; value: boolean } | { action: 'category'; value: string };
 
-export function ToolsTable({ tools, categories }: { tools: ToolRow[]; categories: { id: string; name: string }[] }) {
+export function ToolsTable({ tools, categories, initialQuery = '' }: { tools: ToolRow[]; categories: { id: string; name: string }[]; initialQuery?: string }) {
   const router = useRouter();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState('');
   const [status, setStatus] = useState<'' | ToolRow['status']>('');
   const [access, setAccess] = useState<'' | ToolAccess>('');

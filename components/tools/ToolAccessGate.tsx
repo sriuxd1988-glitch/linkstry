@@ -1,8 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { Crown, Loader2, Lock, LogIn, UserPlus } from 'lucide-react';
 import { openAuth } from '@/components/site/AuthDialog';
 import { useMe } from '@/components/site/useMe';
+import { useSiteConfig } from '@/components/site/SiteConfigProvider';
+import { UpgradeAction } from '@/components/site/PricingCards';
 import { lockReason, type ToolAccess } from '@/lib/tool-access';
 
 /**
@@ -11,6 +14,7 @@ import { lockReason, type ToolAccess } from '@/lib/tool-access';
  */
 export function ToolAccessGate({ access = 'PUBLIC', toolName, children }: { access?: ToolAccess; toolName: string; children: React.ReactNode }) {
   const me = useMe();
+  const { plans } = useSiteConfig();
   if (access === 'PUBLIC') return <>{children}</>;
 
   if (me === undefined) {
@@ -32,9 +36,9 @@ export function ToolAccessGate({ access = 'PUBLIC', toolName, children }: { acce
       </span>
       {reason === 'signin' ? (
         <>
-          <h2 className="mt-4 text-xl font-bold">{access === 'PAID' ? `${toolName} is part of the paid plan` : `Sign in to use ${toolName}`}</h2>
+          <h2 className="mt-4 text-xl font-bold">{access === 'PAID' ? `${toolName} is part of ${plans.paidName}` : `Sign in to use ${toolName}`}</h2>
           <p className="mx-auto mt-2 max-w-md text-muted-foreground">
-            {access === 'PAID' ? 'Log in with your paid account to use this tool.' : 'It only takes a moment, and it is free. The guide below explains how the tool works.'}
+            {access === 'PAID' ? `Log in with your ${plans.paidName} account to use this tool.` : 'It only takes a moment, and it is free. The guide below explains how the tool works.'}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             {access === 'FREE' && (
@@ -53,8 +57,20 @@ export function ToolAccessGate({ access = 'PUBLIC', toolName, children }: { acce
         </>
       ) : (
         <>
-          <h2 className="mt-4 text-xl font-bold">{toolName} is part of the paid plan</h2>
-          <p className="mx-auto mt-2 max-w-md text-muted-foreground">You are on the free plan. Paid plans are coming soon; the guide below explains what this tool does.</p>
+          <h2 className="mt-4 text-xl font-bold">
+            {toolName} is part of {plans.paidName}
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-muted-foreground">
+            You are on the {plans.freeName} plan. {plans.paidAvailable ? `Upgrade to ${plans.paidName} to use it.` : `${plans.paidName} is coming soon.`} The guide below explains what this tool does.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <UpgradeAction plans={plans} />
+            {plans.pricingPage && (
+              <Link href="/pricing" className="inline-flex items-center rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-accent">
+                Compare plans
+              </Link>
+            )}
+          </div>
         </>
       )}
     </div>

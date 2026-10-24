@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, PlayCircle } from 'lucide-react';
-import type { Article } from '@/lib/blog/articles';
+import type { BlogPostView } from '@/lib/blog/articles';
 import type { GuideContent } from '@/lib/blog/guide-content';
 import styles from '@/app/blog/blog.module.css';
 
@@ -21,7 +21,7 @@ export interface GuideSection {
  * The guide as an ordered list of sections. The article and its table of contents
  * are both built from this, so they always match.
  */
-export function buildSections(article: Article, content: GuideContent): GuideSection[] {
+export function buildSections(article: BlogPostView, content: GuideContent): GuideSection[] {
   const t = article.title;
   const g = content.guide;
   const toolHref = `/tools/${article.toolSlug}`;
@@ -246,7 +246,7 @@ export function buildSections(article: Article, content: GuideContent): GuideSec
   return sections.filter((s): s is GuideSection => Boolean(s));
 }
 
-export function ArticleBody({ article, sections }: { article: Article; sections: GuideSection[] }) {
+export function ArticleBody({ article, sections }: { article: BlogPostView; sections: GuideSection[] }) {
   return (
     <div className={styles.articleContent}>
       <p>{article.description} This guide explains the basics, shows a practical workflow, and highlights a few things to check before relying on the result.</p>

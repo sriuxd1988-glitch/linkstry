@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LayoutGrid, List, Search, SearchX, X } from 'lucide-react';
-import { ARTICLES, BLOG_CATEGORIES } from '@/lib/blog/articles';
+import { blogCategories, type BlogPostView } from '@/lib/blog/articles';
 import { ArticleCard } from './ArticleCard';
 import { LAST_LISTING_KEY } from './BackToGuides';
 import styles from '@/app/blog/blog.module.css';
@@ -10,9 +10,10 @@ import styles from '@/app/blog/blog.module.css';
 type Sort = 'popular' | 'az' | 'za';
 type View = 'grid' | 'list';
 
-const COUNTS = Object.fromEntries(BLOG_CATEGORIES.map((c) => [c, c === 'All Tools' ? ARTICLES.length : ARTICLES.filter((a) => a.category === c).length]));
-
-export function BlogListing() {
+/** The blog's posts, filtered and sorted in the browser. `posts` come from the database (see lib/blog/posts.ts). */
+export function BlogListing({ posts }: { posts: BlogPostView[] }) {
+  const BLOG_CATEGORIES = useMemo(() => blogCategories(posts), [posts]);
+  const COUNTS = useMemo(() => Object.fromEntries(BLOG_CATEGORIES.map((c) => [c, c === 'All Tools' ? posts.length : posts.filter((a) => a.category === c).length])), [BLOG_CATEGORIES, posts]);
   const [category, setCategory] = useState('All Tools');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<Sort>('popular');
@@ -23,12 +24,12 @@ export function BlogListing() {
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
     const c = p.get('category');
-    if (c && BLOG_CATEGORIES.includes(c)) setCategory(c);
+    if (c && blogCategories(posts).includes(c)) setCategory(c);
     if (p.get('q')) setQuery(p.get('q')!.slice(0, 100));
     const s = p.get('sort');
     if (s === 'az' || s === 'za') setSort(s);
     if (p.get('view') === 'list') setView('list');
-  }, []);
+  }, [posts]);
 
   // Keep the URL in step without adding history entries
   useEffect(() => {
@@ -59,13 +60,13 @@ export function BlogListing() {
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const filtered = ARTICLES.filter(
+    const filtered = posts.filter(
       (a) => (category === 'All Tools' || a.category === category) && `${a.title} ${a.category} ${a.description}`.toLowerCase().includes(q)
     );
     if (sort === 'az') filtered.sort((a, b) => a.title.localeCompare(b.title));
     if (sort === 'za') filtered.sort((a, b) => b.title.localeCompare(a.title));
     return filtered;
-  }, [category, query, sort]);
+  }, [posts, category, query, sort]);
 
   const reset = () => {
     setCategory('All Tools');

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { BlogListing } from '@/components/blog/BlogListing';
 import { SiteFooter } from '@/components/site/SiteFooter';
+import { loadPosts } from '@/lib/blog/posts';
 import styles from './blog.module.css';
 
 const HERO_IMAGE = 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80';
@@ -25,7 +26,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function BlogPage() {
+// Re-render at most once an hour; saving a post in the admin refreshes it at once
+export const revalidate = 3600;
+
+export default async function BlogPage() {
+  // Cards only need the summary fields; article text stays on the server
+  const posts = (await loadPosts()).map((p) => ({ ...p, intro: null, body: null }));
   return (
     <div className={styles.page}>
       <SiteHeader active="blog" />
@@ -40,7 +46,7 @@ export default function BlogPage() {
             </p>
           </div>
         </section>
-        <BlogListing />
+        <BlogListing posts={posts} />
       </main>
       <SiteFooter />
     </div>

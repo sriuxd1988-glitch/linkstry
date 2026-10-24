@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Bug, CheckCircle2, Flag, HelpCircle, Lightbulb, Loader2, MessageCircle, MoreHorizontal, Send } from 'lucide-react';
 import { CONTACT_MESSAGE_MAX, CONTACT_TOPICS, ContactSchema, type ContactTopic } from '@/lib/contact';
@@ -224,7 +225,7 @@ export function ContactForm({ tools, initialTopic, initialTool }: { tools: ToolO
 
       <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
         <p className="text-xs text-muted-foreground">
-          We only use your details to reply. See our <a href="/privacy" className="text-primary hover:underline">privacy policy</a>.
+          We only use your details to reply. See our <Link href="/privacy" className="text-primary hover:underline">privacy policy</Link>.
         </p>
         <button
           type="submit"

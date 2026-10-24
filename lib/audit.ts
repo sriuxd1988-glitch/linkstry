@@ -33,9 +33,9 @@ export function formatValue(v: unknown): string {
   return json.length > 80 ? `${json.slice(0, 77)}…` : json;
 }
 
-const ENTITY_LABEL: Record<string, string> = { site: 'Site settings', tool: 'Tool', category: 'Category', media: 'Upload', contact_message: 'Message', short_link: 'Short link', settings: 'Settings' };
-const SECTION_LABEL: Record<string, string> = { branding: 'Branding', design: 'Design system', header: 'Header', announcement: 'Announcement bar', footer: 'Footer', home: 'Homepage' };
-const ACTION_LABEL: Record<string, string> = { create: 'Created', update: 'Updated', delete: 'Deleted', upload: 'Uploaded', 'bulk-update': 'Updated', restore: 'Restored the original' };
+const ENTITY_LABEL: Record<string, string> = { site: 'Site settings', user: 'Account', blog: 'Blog post', page: 'Page', tool: 'Tool', category: 'Category', media: 'Upload', contact_message: 'Message', short_link: 'Short link', settings: 'Settings' };
+const SECTION_LABEL: Record<string, string> = { branding: 'Branding', design: 'Design system', header: 'Header', announcement: 'Announcement bar', footer: 'Footer', home: 'Homepage', plans: 'Plans' };
+const ACTION_LABEL: Record<string, string> = { create: 'Created', update: 'Updated', delete: 'Deleted', upload: 'Uploaded', 'bulk-update': 'Updated', restore: 'Restored the original', 'sign-out': 'Signed out' };
 
 /** "Updated Branding", "Created tool", "Uploaded logo" */
 export function describeEntry(e: { action: string; entity: string; entityId: string; after?: unknown }): string {

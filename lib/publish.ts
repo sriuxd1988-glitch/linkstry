@@ -1,5 +1,5 @@
 import 'server-only';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { invalidateCache } from '@/lib/tool-registry';
 
 /**
@@ -13,3 +13,9 @@ export function publishToolChange() {
 
 /** Adds fields to a record's list of admin-edited fields (which the catalog seed then leaves alone) */
 export const markEdited = (current: string[], fields: string[]) => [...new Set([...current, ...fields])];
+
+/** Makes blog or page changes live straight away: clears their cache and every pre-built page */
+export function publishContentChange(tag: 'blog' | 'pages') {
+  revalidateTag(tag);
+  revalidatePath('/', 'layout');
+}

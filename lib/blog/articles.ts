@@ -490,3 +490,32 @@ export const getArticle = (slug: string) => ARTICLES.find((a) => a.slug === slug
 
 export const unsplashUrl = (image: string, width = 900) => `https://images.unsplash.com/${image}?auto=format&fit=crop&w=${width}&q=80`;
 
+/** A cover image: an Unsplash photo id, or "media:<id>" for an image uploaded in the admin panel */
+export const coverUrl = (image: string, width = 900) => (image.startsWith('media:') ? `/media/${image.slice(6)}` : unsplashUrl(image, width));
+
+/**
+ * A blog post as the site shows it. Guides are generated from a tool's guide (the catalog list above is their
+ * starting point); articles are written in the admin panel in Markdown.
+ */
+export interface BlogPostView extends Omit<Article, 'icon' | 'toolSlug'> {
+  id: string;
+  kind: 'GUIDE' | 'POST';
+  icon: BlogIcon;
+  /** Guides: the tool the guide is about ('' for articles) */
+  toolSlug: string;
+  /** Guides: optional extra text above the generated guide; articles: the text. Markdown. */
+  intro: string | null;
+  body: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  publishedAt: string;
+}
+
+/** The built-in guides as blog posts, used when the database can't be read */
+export const BUILT_IN_POSTS: BlogPostView[] = ARTICLES.map((a) => ({ ...a, id: a.slug, kind: 'GUIDE', intro: null, body: null, seoTitle: null, seoDescription: null, publishedAt: '2026-10-01T00:00:00.000Z' }));
+
+/** "All Tools" plus every category in use, in listing order */
+export const blogCategories = (posts: { category: string }[]) => ['All Tools', ...new Set(posts.map((p) => p.category))];
+
+export const BLOG_ICONS: BlogIcon[] = ['sparkles', 'calculator', 'network', 'code-2', 'image', 'braces', 'terminal', 'search-check', 'file-text', 'shield-check', 'arrow-left-right', 'files'];
+

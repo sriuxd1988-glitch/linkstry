@@ -7,6 +7,7 @@ export const MEDIA_PURPOSES = {
   logo: { label: 'Logo', maxBytes: 1024 * 1024, types: ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml', 'image/gif'] },
   favicon: { label: 'Favicon', maxBytes: 256 * 1024, types: ['image/png', 'image/svg+xml', 'image/x-icon'] },
   'og-image': { label: 'Share image', maxBytes: 2 * 1024 * 1024, types: ['image/png', 'image/jpeg'] },
+  'blog-image': { label: 'Cover image', maxBytes: 3 * 1024 * 1024, types: ['image/png', 'image/jpeg', 'image/webp'] },
 } as const;
 export type MediaPurpose = keyof typeof MEDIA_PURPOSES;
 

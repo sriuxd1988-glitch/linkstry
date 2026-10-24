@@ -1,11 +1,11 @@
-import { catalog } from '@/prisma/catalog';
+import 'server-only';
+import { loadToolBySlug } from '@/lib/tool-registry';
 import type { ToolGuide } from '@/types/tool';
-import { ARTICLES, type Article } from './articles';
+import type { BlogPostView } from './articles';
 
 /**
- * Tool-specific material for a blog guide, taken from the tool catalog
- * (the same how-it-works steps, tips, examples and FAQs the tool page uses).
- * Server-only: the catalog is not shipped to the browser.
+ * Tool-specific material for a blog guide, read from the tool in the database: the same how-it-works steps, tips,
+ * examples and FAQs the tool page shows, including any edits made in the admin tool editor.
  */
 export interface GuideContent {
   toolName: string;
@@ -15,25 +15,39 @@ export interface GuideContent {
   faqs: { q: string; a: string }[];
 }
 
-const TOOLS = new Map(catalog.flatMap((g) => g.tools).map((t) => [t.slug, t]));
+/** The parts of a tool a guide uses */
+export interface GuideTool {
+  name: string;
+  longDesc?: string;
+  mode?: string;
+  processorConfig?: Record<string, unknown>;
+  guide?: ToolGuide;
+  faqs?: { question: string; answer: string; status?: string }[];
+}
 
-export function guideContent(article: Article): GuideContent {
-  const tool = TOOLS.get(article.toolSlug);
-  const config = (tool?.processorConfig ?? {}) as Record<string, unknown>;
+/** Guide material from a tool (null when the tool is missing: the guide then shows its shared sections only) */
+export function contentFromTool(tool: GuideTool | null, fallbackName: string): GuideContent {
+  const config = tool?.processorConfig ?? {};
   return {
-    toolName: tool?.name ?? article.title,
+    toolName: tool?.name ?? fallbackName,
     longDesc: tool?.longDesc,
     runsOn: config.widget ? 'widget' : tool?.mode === 'SERVER' ? 'server' : 'browser',
     guide: tool?.guide,
-    faqs: tool?.faqs ?? [],
+    faqs: (tool?.faqs ?? []).filter((f) => (f.status ?? 'ACTIVE') === 'ACTIVE').map((f) => ({ q: f.question, a: f.answer })),
   };
 }
 
+export async function guideContent(post: BlogPostView): Promise<GuideContent> {
+  const tool = post.toolSlug ? await loadToolBySlug(post.toolSlug).catch(() => null) : null;
+  return contentFromTool(tool, post.title);
+}
+
 /** Words in a guide, for an honest reading time (about 230 words a minute) */
-export function readingMinutes(article: Article, content: GuideContent): number {
+export function readingMinutes(post: BlogPostView, content: GuideContent): number {
   const g = content.guide;
   const text = [
-    article.description,
+    post.description,
+    post.intro,
     content.longDesc,
     ...(g?.howItWorks ?? []),
     ...(g?.requirements ?? []),
@@ -48,12 +62,3 @@ export function readingMinutes(article: Article, content: GuideContent): number 
   const words = text.split(/\s+/).filter(Boolean).length + 430;
   return Math.max(2, Math.round(words / 230));
 }
-
-/** Previous and next guide in the listing order, wrapping around */
-export function neighbours(article: Article) {
-  const i = ARTICLES.findIndex((a) => a.slug === article.slug);
-  return { prev: ARTICLES[(i - 1 + ARTICLES.length) % ARTICLES.length], next: ARTICLES[(i + 1) % ARTICLES.length] };
-}
-
-/** Other guides from the same category */
-export const relatedArticles = (article: Article, count = 4) => ARTICLES.filter((a) => a.category === article.category && a.slug !== article.slug).slice(0, count);

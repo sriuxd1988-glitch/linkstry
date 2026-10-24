@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { BarChart, Boxes, ChevronDown, ExternalLink, History, Home, Inbox, LayoutDashboard, Link2, LogOut, Menu, Palette, PanelBottom, PanelTop, Stamp, Tag, UserRound, X, type LucideIcon } from 'lucide-react';
+import { BarChart, Boxes, ChevronDown, ExternalLink, FileText, Newspaper, History, Home, Inbox, LayoutDashboard, Link2, LogOut, Menu, Palette, PanelBottom, PanelTop, Stamp, Tag, UserRound, Users, WalletCards, X, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface NavItem {
@@ -20,6 +20,8 @@ export const ADMIN_NAV: { group: string; items: NavItem[] }[] = [
     items: [
       { name: 'Tools', href: '/admin/tools', icon: Boxes },
       { name: 'Categories', href: '/admin/categories', icon: Tag },
+      { name: 'Blog', href: '/admin/blog', icon: Newspaper },
+      { name: 'Pages', href: '/admin/pages', icon: FileText },
     ],
   },
   {
@@ -30,6 +32,13 @@ export const ADMIN_NAV: { group: string; items: NavItem[] }[] = [
       { name: 'Header', href: '/admin/header', icon: PanelTop },
       { name: 'Footer', href: '/admin/footer', icon: PanelBottom },
       { name: 'Homepage', href: '/admin/homepage', icon: Home },
+    ],
+  },
+  {
+    group: 'People',
+    items: [
+      { name: 'Users', href: '/admin/users', icon: Users },
+      { name: 'Plans', href: '/admin/plans', icon: WalletCards },
     ],
   },
   {

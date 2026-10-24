@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin, writeAuditLog } from '@/lib/auth';
-import { AnnouncementSchema, BrandingSchema, DesignSchema, FooterSchema, HeaderSchema, HomeSchema, firstSiteIssue } from '@/lib/site-config';
+import { AnnouncementSchema, BrandingSchema, DesignSchema, FooterSchema, HeaderSchema, HomeSchema, PlansSchema, firstSiteIssue } from '@/lib/site-config';
 import { getSiteConfig, saveSiteSection } from '@/lib/site-config-server';
 
-const SCHEMAS = { branding: BrandingSchema, design: DesignSchema, header: HeaderSchema, announcement: AnnouncementSchema, footer: FooterSchema, home: HomeSchema } as const;
+const SCHEMAS = { branding: BrandingSchema, design: DesignSchema, header: HeaderSchema, announcement: AnnouncementSchema, footer: FooterSchema, home: HomeSchema, plans: PlansSchema } as const;
 type Section = keyof typeof SCHEMAS;
 
 /** Saves one settings section (Branding, Design system, Header, Footer, Homepage...) and publishes it to every page */
@@ -34,9 +34,12 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   return NextResponse.json({ success: true, [section]: parsed.data });
 }
 
-/** Deletes uploads that the saved branding no longer uses (older than a day, so an upload in another tab survives) */
+/**
+ * Deletes branding uploads (logo, favicon, share image) the saved branding no longer uses. Older than a day only, so an
+ * upload in another tab survives; other uploads, such as blog covers, are never touched here.
+ */
 async function removeUnusedMedia() {
   const { branding } = await getSiteConfig();
   const keep = [branding.logoImage, branding.favicon, branding.ogImage].filter((id): id is string => !!id);
-  await prisma.media.deleteMany({ where: { id: { notIn: keep }, createdAt: { lt: new Date(Date.now() - 24 * 60 * 60 * 1000) } } });
+  await prisma.media.deleteMany({ where: { purpose: { in: ['logo', 'favicon', 'og-image'] }, id: { notIn: keep }, createdAt: { lt: new Date(Date.now() - 24 * 60 * 60 * 1000) } } });
 }

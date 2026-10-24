@@ -882,3 +882,51 @@
     display: none;
   }
 }
+
+/* Articles written in the admin panel (Markdown) */
+.articleContent blockquote {
+  margin: 0 0 16px;
+  padding: 4px 16px;
+  border-left: 3px solid var(--blue);
+  color: var(--muted, inherit);
+}
+.articleContent code {
+  font-size: 0.9em;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(127, 127, 127, 0.14);
+}
+.articleContent pre {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  border-radius: 10px;
+  background: rgba(127, 127, 127, 0.12);
+}
+.articleContent pre code {
+  padding: 0;
+  background: none;
+}
+.articleContent img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  margin: 8px 0 16px;
+}
+.articleContent table {
+  width: 100%;
+  margin: 0 0 16px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.articleContent th,
+.articleContent td {
+  padding: 8px 10px;
+  border: 1px solid rgba(127, 127, 127, 0.25);
+  text-align: left;
+}
+.articleContent hr {
+  margin: 24px 0;
+  border: 0;
+  border-top: 1px solid rgba(127, 127, 127, 0.25);
+}

@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { loadToolsByCategory } from '@/lib/tool-registry';
-import { ARTICLES, BLOG_CATEGORIES } from '@/lib/blog/articles';
+import { blogCategories } from '@/lib/blog/articles';
+import { loadPosts } from '@/lib/blog/posts';
+import { loadPages } from '@/lib/pages';
 
 // Same schedule as sitemap.xml, so new tools appear without a deploy
 export const revalidate = 3600;
@@ -30,9 +32,14 @@ const linkClass = 'text-muted-foreground hover:text-primary hover:underline';
 
 /** A human-readable sitemap (the XML one for search engines is /sitemap.xml) */
 export default async function SitemapPage() {
-  const groups = await loadToolsByCategory();
+  const [groups, posts, pages] = await Promise.all([loadToolsByCategory(), loadPosts(), loadPages()]);
   const toolCount = groups.reduce((n, g) => n + g.tools.length, 0);
-  const guides = BLOG_CATEGORIES.filter((c) => c !== 'All Tools').map((category) => ({ category, articles: ARTICLES.filter((a) => a.category === category) }));
+  const guides = blogCategories(posts)
+    .filter((c) => c !== 'All Tools')
+    .map((category) => ({ category, articles: posts.filter((a) => a.category === category) }));
+  // Built-in pages first, then any pages made in the admin panel
+  const listed = new Set(PAGES.map((p) => p.href));
+  const allPages = [...PAGES.filter((p) => !['/privacy', '/terms', '/cookies'].includes(p.href) || pages.some((x) => `/${x.slug}` === p.href)), ...pages.filter((p) => !listed.has(`/${p.slug}`)).map((p) => ({ href: `/${p.slug}`, label: p.title }))];
 
   return (
     <div className="min-h-screen bg-background">
@@ -40,13 +47,13 @@ export default async function SitemapPage() {
       <main className="container mx-auto px-4 py-12">
         <h1 className="mb-3 text-4xl font-bold">Sitemap</h1>
         <p className="mb-10 text-lg text-muted-foreground">
-          All {toolCount} tools in {groups.length} categories, plus {ARTICLES.length} guides - everything on AllTools on one page.
+          All {toolCount} tools in {groups.length} categories, plus {posts.length} guides - everything on AllTools on one page.
         </p>
 
         <nav aria-label="Site pages" className="mb-12">
           <h2 className="mb-3 text-2xl font-semibold">Pages</h2>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
-            {PAGES.map((p) => (
+            {allPages.map((p) => (
               <li key={p.href}>
                 <Link href={p.href} className={linkClass}>
                   {p.label}

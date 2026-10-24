@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ARTICLES, BLOG_CATEGORIES, articleSlug, getArticle } from '@/lib/blog/articles';
+import { ARTICLES, BLOG_CATEGORIES, BUILT_IN_POSTS, articleSlug, getArticle } from '@/lib/blog/articles';
 import { isConversionGuide, isSecurityGuide } from '@/components/blog/ArticleBody';
 import { catalog } from '@/prisma/catalog';
 
@@ -30,10 +30,13 @@ describe('blog guides', () => {
 
 describe('guide content', () => {
   it('gives every guide tool-specific sections, with matching table of contents ids', async () => {
-    const { guideContent, readingMinutes, neighbours, relatedArticles } = await import('@/lib/blog/guide-content');
+    const { contentFromTool, readingMinutes } = await import('@/lib/blog/guide-content');
+    const { neighbours, relatedPosts } = await import('@/lib/blog/posts');
     const { buildSections } = await import('@/components/blog/ArticleBody');
-    for (const a of ARTICLES) {
-      const content = guideContent(a);
+    const tools = new Map(catalog.flatMap((g) => g.tools).map((t) => [t.slug, t]));
+    for (const a of BUILT_IN_POSTS) {
+      const t = tools.get(a.toolSlug)!;
+      const content = contentFromTool({ ...t, faqs: (t.faqs ?? []).map((f) => ({ question: f.q, answer: f.a })) }, a.title);
       const sections = buildSections(a, content);
       const ids = sections.map((s) => s.id);
       expect(new Set(ids).size, a.slug).toBe(ids.length);
@@ -47,8 +50,8 @@ describe('guide content', () => {
       const examples = content.guide?.examples ?? [];
       expect(ids.includes('examples'), a.slug).toBe(examples.length > 0);
     }
-    const first = ARTICLES[0];
-    expect(neighbours(first).prev.slug).toBe(ARTICLES.at(-1)!.slug);
-    expect(relatedArticles(first).every((r) => r.category === first.category && r.slug !== first.slug)).toBe(true);
+    const first = BUILT_IN_POSTS[0];
+    expect(neighbours(BUILT_IN_POSTS, first).prev.slug).toBe(BUILT_IN_POSTS.at(-1)!.slug);
+    expect(relatedPosts(BUILT_IN_POSTS, first).every((r) => r.category === first.category && r.slug !== first.slug)).toBe(true);
   });
 });

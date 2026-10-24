@@ -1,6 +1,8 @@
 import { Prisma, PrismaClient } from '@prisma/client'
 import { hashPassword } from '../lib/password'
 import { catalog } from './catalog'
+import { ARTICLES } from '../lib/blog/articles'
+import { DEFAULT_PAGES } from '../lib/pages-defaults'
 
 const prisma = new PrismaClient()
 
@@ -153,6 +155,31 @@ async function main() {
     }
   }
   console.log(`Catalog tools seeded: ${catalogCount}`)
+
+  // Blog: one guide per tool. Fields an admin edited are left alone; articles written in the admin are never touched.
+  for (const [index, a] of ARTICLES.entries()) {
+    const existing = await prisma.blogPost.findUnique({ where: { slug: a.slug }, select: { editedFields: true, kind: true } })
+    if (existing?.kind === 'POST') continue
+    const data = { title: a.title, description: a.description, category: a.category, image: a.image, icon: a.icon, toolSlug: a.toolSlug, sortOrder: index }
+    await prisma.blogPost.upsert({
+      where: { slug: a.slug },
+      update: withoutEdited(data, existing?.editedFields),
+      create: { ...data, slug: a.slug, kind: 'GUIDE', status: 'PUBLISHED' },
+    })
+  }
+  console.log(`Blog guides seeded: ${ARTICLES.length}`)
+
+  // Built-in pages (privacy, terms, cookies): their text is only replaced if no admin has edited it
+  for (const page of DEFAULT_PAGES) {
+    const existing = await prisma.page.findUnique({ where: { slug: page.slug }, select: { editedFields: true } })
+    const data = { title: page.title, content: page.content, seoDesc: page.summary }
+    const update: Record<string, unknown> = { system: true }
+    if (!existing?.editedFields.includes('title')) update.title = data.title
+    if (!existing?.editedFields.includes('content')) update.content = data.content
+    if (!existing?.editedFields.includes('summary')) update.seoDesc = data.seoDesc
+    await prisma.page.upsert({ where: { slug: page.slug }, update, create: { ...data, slug: page.slug, status: 'PUBLISHED', system: true } })
+  }
+  console.log(`Pages seeded: ${DEFAULT_PAGES.length}`)
 
   // Account plans: every new user starts on free; paid and admin are given separately
   for (const [name, description] of [['free', 'Free plan'], ['paid', 'Paid plan']]) {

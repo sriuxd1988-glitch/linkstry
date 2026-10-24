@@ -1,249 +1,132 @@
-import Link from 'next/link'
-import { cn } from '@/lib/utils'
-import { Box, Tag, BarChart3, Activity, AlertCircle, CheckCircle, Settings } from 'lucide-react';
-import { prisma } from '@/lib/prisma';
-import { format, startOfToday } from 'date-fns';
+import Link from 'next/link';
+import { formatDistanceToNow } from 'date-fns';
+import { ArrowDownRight, ArrowUpRight, Boxes, Crown, Eye, Inbox, Users, type LucideIcon } from 'lucide-react';
+import { PageHeader } from '@/components/admin/ui';
+import { PlanBadge } from '@/components/admin/PlanBadge';
+import { DashboardChart } from '@/components/admin/DashboardChart';
+import { planFromRoles } from '@/lib/account';
+import { describeEntry } from '@/lib/audit';
+import { dayLabel, percentChange } from '@/lib/dashboard-stats';
+import { dashboardStats } from '@/lib/dashboard-stats-server';
+import { cn } from '@/lib/utils';
 
-export default async function AdminDashboard() {
-  const [toolCount, categoryCount, totalCount, todayUsage, recentActivity, recentLogs] = await Promise.all([
-    prisma.tool.count({ where: { status: 'PUBLISHED' } }),
-    prisma.toolCategory.count({ where: { status: 'ACTIVE' } }),
-    prisma.tool.count(),
-    getTodayUsage(),
-    getRecentActivity(),
-    getRecentLogs(),
-  ]);
-
+function Kpi({ label, value, note, icon: Icon, href, trend }: { label: string; value: number; note: string; icon: LucideIcon; href: string; trend?: number | null }) {
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div>
-        <h1 className="text-3xl font-bold">Dashboard</h1>
-        <p className="text-muted-foreground">Welcome to your admin dashboard</p>
+    <Link href={href} className="rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/50">
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-medium text-muted-foreground">{label}</p>
+        <Icon className="h-5 w-5 text-primary" aria-hidden />
       </div>
-
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          title="Total Tools"
-          value={totalCount}
-          change={`${totalCount - toolCount} not published`}
-          icon={Box}
-          color="blue"
-          href="/admin/tools"
-        />
-        <StatCard
-          title="Published Tools"
-          value={toolCount}
-          change="Live on the site"
-          icon={CheckCircle}
-          color="green"
-          href="/admin/tools"
-        />
-        <StatCard
-          title="Categories"
-          value={categoryCount}
-          change="Active"
-          icon={Tag}
-          color="purple"
-          href="/admin/categories"
-        />
-        <StatCard
-          title="Today's Runs"
-          value={todayUsage}
-          change="Server-side runs today"
-          icon={Activity}
-          color="orange"
-          href="/admin/analytics"
-        />
-      </div>
-
-      {/* Recent Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="border border-input rounded-lg p-6">
-          <h2 className="text-lg font-semibold mb-4">Recent Tool Usage</h2>
-          <RecentUsageList recentActivity={recentActivity} />
-        </div>
-
-        <div className="border border-input rounded-lg p-6">
-          <h2 className="text-lg font-semibold mb-4">Recent Admin Activity</h2>
-          <RecentLogsList logs={recentLogs} />
-        </div>
-      </div>
-
-      {/* Quick Actions */}
-      <div className="border border-input rounded-lg p-6">
-        <h2 className="text-lg font-semibold mb-4">Quick Actions</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Link
-            href="/admin/tools"
-            className="flex flex-col items-center justify-center p-4 border border-input rounded-lg hover:border-primary/50 hover:bg-accent/50 transition-all"
-          >
-            <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center text-primary mb-2">
-              <Box className="h-6 w-6" />
-            </div>
-            <span className="font-medium">Manage Tools</span>
-          </Link>
-          <Link
-            href="/admin/categories"
-            className="flex flex-col items-center justify-center p-4 border border-input rounded-lg hover:border-primary/50 hover:bg-accent/50 transition-all"
-          >
-            <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center text-primary mb-2">
-              <Tag className="h-6 w-6" />
-            </div>
-            <span className="font-medium">Manage Categories</span>
-          </Link>
-          <Link
-            href="/admin/analytics"
-            className="flex flex-col items-center justify-center p-4 border border-input rounded-lg hover:border-primary/50 hover:bg-accent/50 transition-all"
-          >
-            <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center text-primary mb-2">
-              <BarChart3 className="h-6 w-6" />
-            </div>
-            <span className="font-medium">View Analytics</span>
-          </Link>
-          <Link
-            href="/admin/branding"
-            className="flex flex-col items-center justify-center p-4 border border-input rounded-lg hover:border-primary/50 hover:bg-accent/50 transition-all"
-          >
-            <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center text-primary mb-2">
-              <Settings className="h-6 w-6" />
-            </div>
-            <span className="font-medium">Branding</span>
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-async function getTodayUsage() {
-  const today = startOfToday();
-  const usage = await prisma.toolUsage.aggregate({
-    where: { date: today },
-    _sum: { runs: true },
-  });
-
-  return usage._sum.runs ?? 0;
-}
-
-async function getRecentActivity() {
-  return await prisma.toolUsage.findMany({
-    take: 10,
-    orderBy: {
-      updatedAt: 'desc',
-    },
-    include: {
-      tool: {
-        select: {
-          name: true,
-          slug: true,
-        },
-      },
-    },
-  });
-}
-
-async function getRecentLogs() {
-  return await prisma.auditLog.findMany({
-    take: 10,
-    orderBy: {
-      createdAt: 'desc',
-    },
-  });
-}
-
-function StatCard({ title, value, change, icon: Icon, color, href }: any) {
-  const colorClasses = {
-    blue: 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 border-blue-200 dark:border-blue-900',
-    green: 'bg-green-50 dark:bg-green-950/40 text-green-600 border-green-200 dark:border-green-900',
-    purple: 'bg-purple-50 text-purple-600 border-purple-200',
-    orange: 'bg-orange-50 dark:bg-orange-950/40 text-orange-600 border-orange-200 dark:border-orange-900',
-    red: 'bg-red-50 dark:bg-red-950/40 text-red-600 border-red-200 dark:border-red-900',
-  };
-
-  return (
-    <Link href={href}>
-      <div className="border border-input rounded-lg p-6 hover:border-primary/50 hover:shadow-md transition-all">
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-sm font-medium text-muted-foreground">{title}</p>
-            <p className="text-3xl font-bold mt-2">{value}</p>
-            <p className="text-sm text-muted-foreground mt-2">{change}</p>
-          </div>
-          <div className={cn("w-12 h-12 rounded-lg flex items-center justify-center", colorClasses[color as keyof typeof colorClasses])}>
-            <Icon className="h-6 w-6" />
-          </div>
-        </div>
-      </div>
+      <p className="mt-2 text-3xl font-bold tabular-nums">{value.toLocaleString('en-IN')}</p>
+      <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
+        {trend != null && trend !== 0 && (
+          <span className={cn('inline-flex items-center font-medium', trend > 0 ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400')}>
+            {trend > 0 ? <ArrowUpRight className="h-4 w-4" aria-hidden /> : <ArrowDownRight className="h-4 w-4" aria-hidden />}
+            {Math.abs(trend)}%
+          </span>
+        )}
+        {note}
+      </p>
     </Link>
   );
 }
 
-function RecentUsageList({ recentActivity }: { recentActivity: any[] }) {
-  if (!recentActivity.length) {
-    return (
-      <div className="text-center py-8 text-muted-foreground">
-        <Activity className="h-12 w-12 mx-auto mb-3 opacity-50" />
-        <p>No recent activity</p>
-      </div>
-    );
-  }
-
+function Panel({ title, href, linkText, children }: { title: string; href?: string; linkText?: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-3">
-      {recentActivity.map((activity) => (
-        <div key={activity.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-          <div className="flex-1 min-w-0">
-            <Link
-              href={`/tools/${activity.tool.slug}`}
-              className="font-medium hover:text-primary transition-colors"
-            >
-              {activity.tool.name}
-            </Link>
-            <p className="text-sm text-muted-foreground">
-              {format(new Date(activity.updatedAt), 'MMM d, h:mm a')}
-            </p>
-          </div>
-          <div className="text-right">
-            <p className="font-medium text-primary">{activity.runs}</p>
-            <p className="text-sm text-muted-foreground">runs that day</p>
-          </div>
-        </div>
-      ))}
-    </div>
+    <section className="rounded-xl border border-border bg-card p-5">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 className="font-semibold">{title}</h2>
+        {href && (
+          <Link href={href} className="text-sm text-primary hover:underline">
+            {linkText}
+          </Link>
+        )}
+      </div>
+      {children}
+    </section>
   );
 }
 
-function RecentLogsList({ logs }: { logs: any[] }) {
-  if (!logs.length) {
-    return (
-      <div className="text-center py-8 text-muted-foreground">
-        <AlertCircle className="h-12 w-12 mx-auto mb-3 opacity-50" />
-        <p>No recent logs</p>
-      </div>
-    );
-  }
+const Empty = ({ children }: { children: React.ReactNode }) => <p className="py-6 text-center text-sm text-muted-foreground">{children}</p>;
+
+export default async function AdminDashboard() {
+  const s = await dashboardStats(30);
+  const labels = s.labels.map(dayLabel);
+  const trend = percentChange(s.viewsThisWeek, s.viewsLastWeek);
 
   return (
-    <div className="space-y-3">
-      {logs.slice(0, 10).map((log) => (
-        <div key={log.id} className="flex items-start justify-between p-3 bg-muted/50 rounded-lg text-sm">
-          <div className="flex-1">
-            <p className="font-medium">
-              <span className="text-muted-foreground">[{log.action}]</span> {log.entity}
-            </p>
-            {log.entityId && (
-              <p className="text-muted-foreground truncate" title={log.entityId}>
-                {log.entityId.length > 20 ? log.entityId.slice(0, 20) + '...' : log.entityId}
-              </p>
-            )}
-          </div>
-          <p className="text-muted-foreground whitespace-nowrap">
-            {format(new Date(log.createdAt), 'MMM d')}
-          </p>
-        </div>
-      ))}
+    <div className="max-w-7xl space-y-6">
+      <PageHeader title="Dashboard" description="How the site is doing: accounts, visits and what needs your attention." />
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <Kpi label="Accounts" value={s.accounts} note={`${s.newAccounts} new this week`} icon={Users} href="/admin/users" />
+        <Kpi label="Paid accounts" value={s.plans.paid} note={`${s.plans.admin} ${s.plans.admin === 1 ? 'admin' : 'admins'}`} icon={Crown} href="/admin/users?plan=paid" />
+        <Kpi label="Tool views this week" value={s.viewsThisWeek} note={trend == null ? 'none last week' : 'vs last week'} icon={Eye} href="/admin/analytics" trend={trend} />
+        <Kpi label="Unread messages" value={s.unread} note={s.unread ? 'waiting for a reply' : 'all caught up'} icon={Inbox} href="/admin/messages" />
+        <Kpi label="Published tools" value={s.published} note={`${s.locked} need an account or plan`} icon={Boxes} href="/admin/tools" />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Panel title="Sign-ups, last 30 days" href="/admin/users" linkText="All users">
+          {s.signups.some(Boolean) ? <DashboardChart chart={{ type: 'bar', labels, series: [{ name: 'Sign-ups', values: s.signups }], format: 'number' }} /> : <Empty>No sign-ups in the last 30 days.</Empty>}
+        </Panel>
+        <Panel title="Tool views, last 30 days" href="/admin/analytics" linkText="Analytics">
+          {s.views.some(Boolean) ? <DashboardChart chart={{ type: 'line', labels, series: [{ name: 'Views', values: s.views }], format: 'number' }} /> : <Empty>No tool views recorded yet.</Empty>}
+        </Panel>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Panel title="Most viewed this week" href="/admin/tools" linkText="Tools">
+          {s.topTools.length === 0 ? (
+            <Empty>No views this week yet.</Empty>
+          ) : (
+            <ol className="space-y-2 text-sm">
+              {s.topTools.map((t, i) => (
+                <li key={t.id} className="flex items-center gap-3">
+                  <span className="w-5 text-right tabular-nums text-muted-foreground">{i + 1}</span>
+                  <a href={`/tools/${t.slug}`} target="_blank" rel="noopener" className="min-w-0 flex-1 truncate hover:text-primary">
+                    {t.name}
+                  </a>
+                  <span className="tabular-nums text-muted-foreground">{t.views.toLocaleString('en-IN')}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </Panel>
+        <Panel title="Newest accounts" href="/admin/users" linkText="All users">
+          {s.recentUsers.length === 0 ? (
+            <Empty>No accounts yet.</Empty>
+          ) : (
+            <ul className="space-y-2.5 text-sm">
+              {s.recentUsers.map((u) => (
+                <li key={u.id} className="flex items-center gap-2">
+                  <Link href={`/admin/users/${u.id}`} className="min-w-0 flex-1 truncate hover:text-primary">
+                    {u.email}
+                  </Link>
+                  <PlanBadge plan={planFromRoles(u.roles.map((r) => r.role.name))} />
+                  <span className="hidden whitespace-nowrap text-xs text-muted-foreground sm:inline">{formatDistanceToNow(u.createdAt, { addSuffix: true })}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+        <Panel title="Recent admin changes" href="/admin/audit" linkText="Audit log">
+          {s.recentChanges.length === 0 ? (
+            <Empty>No changes yet.</Empty>
+          ) : (
+            <ul className="space-y-2.5 text-sm">
+              {s.recentChanges.map((c) => (
+                <li key={c.id}>
+                  <p className="truncate">{describeEntry(c)}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {c.actor?.email ?? 'a deleted user'} · {formatDistanceToNow(c.createdAt, { addSuffix: true })}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
     </div>
   );
 }

@@ -101,8 +101,9 @@ function Series({ chart, currency }: { chart: SeriesChart; currency: Currency })
   const plotH = H - pad.t - pad.b;
   const y = (v: number) => pad.t + plotH - ((v - bottom) / (top - bottom || 1)) * plotH;
   const band = plotW / Math.max(n, 1);
-  // Thin out x labels so they never overlap
+  // Thin out x labels so they never overlap. The last label always shows, so a regular one too close to it is skipped.
   const every = Math.ceil(n / 8);
+  const showLabel = (i: number) => i === n - 1 || (i % every === 0 && n - 1 - i >= Math.ceil(every / 2));
   return (
     <figure className="space-y-2">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`${chart.type === 'bar' ? 'Bar' : 'Line'} chart of ${chart.series.map((s) => s.name).join(' and ')}`}>
@@ -115,7 +116,7 @@ function Series({ chart, currency }: { chart: SeriesChart; currency: Currency })
           </g>
         ))}
         {chart.labels.map((label, i) =>
-          i % every === 0 || i === n - 1 ? (
+          showLabel(i) ? (
             <text key={i} x={x0 + band * i + band / 2} y={H - pad.b + 16} textAnchor="middle" fontSize="11" className="fill-muted-foreground">
               {label}
             </text>

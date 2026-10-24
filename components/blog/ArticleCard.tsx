@@ -1,16 +1,16 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import type { Article } from '@/lib/blog/articles';
+import type { BlogPostView } from '@/lib/blog/articles';
 import { BlogIcon } from './BlogIcon';
 import { CoverImage } from './CoverImage';
 import styles from '@/app/blog/blog.module.css';
 
 const ICON_BACKGROUNDS = ['#e8f1ff', '#f0e8ff', '#e2fbf1', '#fff0e5', '#ffe9ed', '#e2f6fb'];
 
-/** A guide card, used by the blog listing and the "more guides" section */
-export function ArticleCard({ article: a, index }: { article: Article; index: number }) {
+/** A blog post card (guide or article), used by the blog listing and the "more guides" section */
+export function ArticleCard({ article: a, index }: { article: BlogPostView; index: number }) {
   return (
-    <Link href={`/blog/${a.slug}`} className={styles.card} aria-label={`Read ${a.title} guide`}>
+    <Link href={`/blog/${a.slug}`} className={styles.card} aria-label={`Read ${a.title}${a.kind === 'GUIDE' ? ' guide' : ''}`}>
       <div className={styles.cover}>
         <CoverImage
           image={a.image}
@@ -27,7 +27,7 @@ export function ArticleCard({ article: a, index }: { article: Article; index: nu
         <h3>{a.title}</h3>
         <p>{a.description}</p>
         <span className={styles.read}>
-          Read Guide <ArrowRight size={14} />
+          {a.kind === 'GUIDE' ? 'Read Guide' : 'Read article'} <ArrowRight size={14} />
         </span>
       </div>
     </Link>

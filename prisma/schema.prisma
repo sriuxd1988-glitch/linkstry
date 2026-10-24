@@ -287,10 +287,46 @@ model Page {
   seoDesc     String?
   seoCanonical String?
   seoRobots   String?  @default("index, follow")
+  system      Boolean  @default(false) // built-in pages (privacy, terms, cookies): editable, not deletable
+  editedFields String[] @default([])   // fields changed in the admin panel; the seed leaves these alone
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   @@map("pages")
+}
+
+// ============================================
+// BLOG (tool guides and articles written in the admin panel)
+// ============================================
+
+model BlogPost {
+  id             String     @id @default(cuid())
+  slug           String     @unique
+  kind           BlogKind   @default(POST)
+  title          String
+  description    String
+  category       String
+  image          String     // Unsplash photo id, or "media:<id>" for an uploaded image
+  icon           String     @default("sparkles")
+  toolSlug       String?    // guides: the tool the guide is about
+  intro          String?    @db.Text // guides: optional extra text (Markdown) above the generated guide
+  body           String?    @db.Text // articles: the text, in Markdown
+  status         PageStatus @default(PUBLISHED)
+  seoTitle       String?
+  seoDescription String?
+  sortOrder      Int        @default(0)
+  editedFields   String[]   @default([])
+  publishedAt    DateTime   @default(now())
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@index([status, kind])
+  @@map("blog_posts")
+}
+
+enum BlogKind {
+  GUIDE // generated from a tool's guide
+  POST  // written in the admin panel
 }
 
 model SiteSetting {

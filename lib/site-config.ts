@@ -237,7 +237,44 @@ export function toLocalInput(iso: string) {
 /** A datetime-local input value (this browser's time zone) -> UTC time */
 export const fromLocalInput = (value: string) => (value ? new Date(value).toISOString() : '');
 
+// ---------- Plans (Batch A4) ----------
+
+const feature = z.string().trim().min(1, 'Remove empty plan features').max(120);
+
+export const PlansSchema = z
+  .object({
+    freeName: z.string().trim().min(1, 'Name the free plan').max(30),
+    freeDescription: z.string().trim().max(200),
+    freeFeatures: z.array(feature).max(10),
+    paidName: z.string().trim().min(1, 'Name the paid plan').max(30),
+    paidPrice: z.string().trim().max(40),
+    paidDescription: z.string().trim().max(200),
+    paidFeatures: z.array(feature).max(10),
+    /** Off: the paid plan shows as "coming soon" and nobody is asked to buy */
+    paidAvailable: z.boolean(),
+    buttonLabel: z.string().trim().max(30),
+    buttonHref: z.union([z.literal(''), linkHref]),
+    pricingPage: z.boolean(),
+  })
+  .refine((p) => !p.paidAvailable || (p.buttonLabel && p.buttonHref), { message: 'Add the button text and link people use to get the paid plan', path: ['buttonHref'] });
+export type PlanSettings = z.infer<typeof PlansSchema>;
+
+export const DEFAULT_PLANS: PlanSettings = {
+  freeName: 'Free',
+  freeDescription: 'Every free tool, with no limits and no ads.',
+  freeFeatures: ['All tools open to everyone', 'Tools that need a free account', 'Save favourite tools'],
+  paidName: 'Pro',
+  paidPrice: '',
+  paidDescription: 'More powerful tools for people who use them every day.',
+  paidFeatures: ['Everything in Free', 'Tools on the paid plan', 'Priority support'],
+  paidAvailable: false,
+  buttonLabel: 'Get Pro',
+  buttonHref: '/contact',
+  pricingPage: false,
+};
+
 export interface SiteConfig {
+  plans: PlanSettings;
   branding: Branding;
   design: Design;
   header: HeaderSettings;
@@ -247,6 +284,7 @@ export interface SiteConfig {
 }
 
 export const DEFAULT_CONFIG: SiteConfig = {
+  plans: DEFAULT_PLANS,
   branding: DEFAULT_BRANDING,
   design: DEFAULT_DESIGN,
   header: DEFAULT_HEADER,

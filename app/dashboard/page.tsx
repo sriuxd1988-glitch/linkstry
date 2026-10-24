@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Crown, KeyRound, LayoutGrid, Mail, Shield, Sparkles, Star } from 'lucide-react';
+import { Crown, KeyRound, LayoutGrid, Mail, Shield, Star } from 'lucide-react';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { LogoutButton } from '@/components/site/LogoutButton';
-import { PLAN_LABEL, PROVIDER_LABEL, type Plan } from '@/lib/account';
+import { UpgradeAction } from '@/components/site/PricingCards';
+import { PROVIDER_LABEL, type Plan } from '@/lib/account';
+import { getSiteConfig } from '@/lib/site-config-server';
 import { getCurrentUser } from '@/lib/user-auth';
 import { cn } from '@/lib/utils';
 
@@ -16,18 +18,27 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const PLAN_INFO: Record<Plan, { icon: typeof Star; text: string; badge: string }> = {
-  free: { icon: Star, text: 'Every free tool on the site is yours to use, with no limits.', badge: 'bg-muted text-foreground' },
-  paid: { icon: Crown, text: 'Thank you for your support. Your paid plan is active.', badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' },
-  admin: { icon: Shield, text: 'You are an administrator. Manage tools, categories and messages in the admin panel.', badge: 'bg-primary/15 text-primary' },
+const PLAN_STYLE: Record<Plan, { icon: typeof Star; badge: string }> = {
+  free: { icon: Star, badge: 'bg-muted text-foreground' },
+  paid: { icon: Crown, badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' },
+  admin: { icon: Shield, badge: 'bg-primary/15 text-primary' },
 };
 
 export default async function DashboardPage() {
-  const user = await getCurrentUser();
+  const [user, { plans }] = await Promise.all([getCurrentUser(), getSiteConfig()]);
   if (!user) redirect('/?auth=login');
 
   const display = user.name || user.email.split('@')[0];
-  const plan = PLAN_INFO[user.plan];
+  // Plan names and text come from the Plans settings in the admin panel
+  const plan = {
+    ...PLAN_STYLE[user.plan],
+    label: { free: plans.freeName, paid: plans.paidName, admin: 'Admin' }[user.plan],
+    text: {
+      free: plans.freeDescription || 'Every free tool on the site is yours to use.',
+      paid: `Thank you for your support. Your ${plans.paidName} plan is active.`,
+      admin: 'You are an administrator. Manage the whole site in the admin panel.',
+    }[user.plan],
+  };
   const PlanIcon = plan.icon;
   const since = user.createdAt.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -49,7 +60,7 @@ export default async function DashboardPage() {
               <h2 id="plan-title" className="flex items-center gap-2 text-lg font-semibold">
                 <PlanIcon className="h-5 w-5 text-primary" aria-hidden /> Your plan
               </h2>
-              <span className={cn('rounded-full px-3 py-1 text-sm font-semibold', plan.badge)}>{PLAN_LABEL[user.plan]}</span>
+              <span className={cn('rounded-full px-3 py-1 text-sm font-semibold', plan.badge)}>{plan.label}</span>
             </div>
             <p className="mt-3 text-muted-foreground">{plan.text}</p>
             <div className="mt-5 flex flex-wrap gap-3">
@@ -61,10 +72,11 @@ export default async function DashboardPage() {
                   <Shield className="h-4 w-4" aria-hidden /> Open admin panel
                 </Link>
               )}
-              {user.plan === 'free' && (
-                <span className="inline-flex items-center gap-2 rounded-lg border border-dashed border-border px-4 py-2 text-sm text-muted-foreground">
-                  <Sparkles className="h-4 w-4" aria-hidden /> Paid plans coming soon
-                </span>
+              {user.plan === 'free' && <UpgradeAction plans={plans} />}
+              {user.plan === 'free' && plans.pricingPage && (
+                <Link href="/pricing" className="inline-flex items-center rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-accent">
+                  Compare plans
+                </Link>
               )}
             </div>
           </section>
