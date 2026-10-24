@@ -1,6 +1,7 @@
 import 'server-only';
 import { prisma } from '@/lib/prisma';
 import { EMPTY_SEO, editorGuide, type EditorSeo, type RobotsOption, type ToolEdit } from '@/lib/tool-editor';
+import { keywordsFor, seoDescription, seoTitle } from '@/lib/seo-keywords';
 
 export interface ToolEditorMeta {
   id: string;
@@ -11,11 +12,13 @@ export interface ToolEditorMeta {
   formulaCount: number;
   exampleCount: number;
   updatedAt: string;
+  /** What search engines get when the SEO tab is left empty (lib/seo-keywords.ts) */
+  suggested: { title: string; description: string; keywords: string[] };
 }
 
 /** A tool as the admin editor sees it, or null when it doesn't exist */
 export async function loadToolForEditor(id: string): Promise<{ edit: ToolEdit; meta: ToolEditorMeta } | null> {
-  const tool = await prisma.tool.findUnique({ where: { id }, include: { faqs: { orderBy: { sortOrder: 'asc' } }, seo: true } });
+  const tool = await prisma.tool.findUnique({ where: { id }, include: { faqs: { orderBy: { sortOrder: 'asc' } }, seo: true, category: { select: { slug: true } } } });
   if (!tool) return null;
   const guide = (tool.guide ?? {}) as Record<string, unknown>;
   const seo: EditorSeo = tool.seo
@@ -50,6 +53,11 @@ export async function loadToolForEditor(id: string): Promise<{ edit: ToolEdit; m
       formulaCount: Array.isArray(guide.formula) ? guide.formula.length : 0,
       exampleCount: Array.isArray(guide.examples) ? guide.examples.length : 0,
       updatedAt: tool.updatedAt.toISOString(),
+      suggested: (() => {
+        const input = { slug: tool.slug, name: tool.name, shortDesc: tool.shortDesc, categorySlug: tool.category.slug, mode: tool.mode, processorConfig: (tool.processorConfig ?? {}) as Record<string, unknown> };
+        const k = keywordsFor(input);
+        return { title: seoTitle(input), description: seoDescription(input), keywords: [k.primary, ...k.secondary] };
+      })(),
     },
   };
 }

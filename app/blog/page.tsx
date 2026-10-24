@@ -3,13 +3,14 @@ import { SiteHeader } from '@/components/site/SiteHeader';
 import { BlogListing } from '@/components/blog/BlogListing';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { loadPosts } from '@/lib/blog/posts';
+import { LIST_SEO } from '@/lib/seo-pages';
 import styles from './blog.module.css';
 
 const HERO_IMAGE = 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80';
 
 export const metadata: Metadata = {
-  title: 'Tool Guides',
-  description: 'Practical guides for online tools, converters, calculators, developer utilities, and more.',
+  title: LIST_SEO.blog.title,
+  description: LIST_SEO.blog.description,
   alternates: { canonical: '/blog' },
   openGraph: {
     title: 'Useful Guides for Online Tools',

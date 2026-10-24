@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { AdSlot } from '@/components/site/AdSlot';
 import { getSiteConfig } from '@/lib/site-config-server';
+import { SITE_URL } from '@/lib/site';
 import { HOME_SECTIONS, type HomeSectionId } from '@/lib/site-config';
 import { Metadata } from 'next';
 import { getToolsByCategory, getFeaturedTools, loadCategories } from '@/lib/tool-registry';
@@ -24,6 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: branding.description,
     keywords: ['online tools', 'developer tools', 'text encoder', 'image compressor', 'JSON formatter', 'base64', 'URL encoder', 'network tools', 'unit converter'],
     openGraph: { title, description: branding.description, type: 'website' },
+    alternates: { canonical: '/' },
   };
 }
 
@@ -43,7 +45,7 @@ const CATEGORY_ICONS: Record<string, string> = {
 };
 
 export default async function HomePage() {
-  const { home } = await getSiteConfig();
+  const { home, branding } = await getSiteConfig();
   const [toolsByCategory, featuredTools, categories, searchItems] = await Promise.all([
     getToolsByCategory(),
     getFeaturedTools(home.featuredCount),
@@ -238,6 +240,30 @@ export default async function HomePage() {
         ))}
 
       <SiteFooter />
+      {/* The site and its search box for search results (sitelinks search box), and who runs it */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([
+            {
+              '@context': 'https://schema.org',
+              '@type': 'WebSite',
+              name: branding.siteName,
+              url: SITE_URL,
+              description: branding.description,
+              inLanguage: 'en',
+              potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/tools?q={search_term_string}` }, 'query-input': 'required name=search_term_string' },
+            },
+            {
+              '@context': 'https://schema.org',
+              '@type': 'Organization',
+              name: branding.siteName,
+              url: SITE_URL,
+              logo: `${SITE_URL}/apple-icon`,
+            },
+          ]).replace(/</g, '\\u003c'),
+        }}
+      />
     </div>
   );
 }

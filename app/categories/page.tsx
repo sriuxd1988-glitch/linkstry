@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { loadCategories } from '@/lib/tool-registry';
+import { LIST_SEO, fill } from '@/lib/seo-pages';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { SiteHeader } from '@/components/site/SiteHeader';
@@ -8,10 +9,10 @@ import { SiteFooter } from '@/components/site/SiteFooter';
 // Re-render from the database at most once a minute
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: 'Tool Categories',
-  description: 'Browse tools by category.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const count = (await loadCategories().catch(() => [])).length || 12;
+  return { title: LIST_SEO.categories.title, description: fill(LIST_SEO.categories.description, count), alternates: { canonical: '/categories' } };
+}
 
 export default async function CategoriesPage() {
   const categories = await loadCategories();

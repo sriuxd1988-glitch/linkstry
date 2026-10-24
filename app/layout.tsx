@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
     applicationName: branding.siteName,
     // Listing icons here replaces Next's automatic links, so the iPhone home-screen icon (app/apple-icon.tsx) is listed too
     icons: { icon, apple: '/apple-icon' },
-    openGraph: { siteName: branding.siteName },
+    openGraph: { siteName: branding.siteName, locale: 'en_IN', type: 'website' },
     // System settings: hide the whole site from search engines, and site-ownership codes for Google and Bing
     ...(system.searchVisible ? {} : { robots: { index: false, follow: false } }),
     verification: {

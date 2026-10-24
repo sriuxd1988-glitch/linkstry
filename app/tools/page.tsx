@@ -1,15 +1,22 @@
 import { Metadata } from 'next';
 import { AccessBadge } from '@/components/tools/AccessBadge';
 import { loadToolsByCategory } from '@/lib/tool-registry';
+import { LIST_SEO, fill } from '@/lib/seo-pages';
+import { prisma } from '@/lib/prisma';
 import Link from 'next/link';
 import { ArrowRight, Search } from 'lucide-react';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
 
-export const metadata: Metadata = {
-  title: 'All Tools',
-  description: 'Browse all tools categorized for easy navigation.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const count = await prisma.tool.count({ where: { status: 'PUBLISHED' } }).catch(() => 400);
+  return {
+    title: LIST_SEO.tools.title,
+    description: fill(LIST_SEO.tools.description, count),
+    // Search results (?q=) all point search engines at the main list
+    alternates: { canonical: '/tools' },
+  };
+}
 
 interface AllToolsPageProps {
   searchParams: Promise<{ q?: string }>;

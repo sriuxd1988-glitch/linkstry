@@ -12,6 +12,8 @@ import { SiteFooter } from '@/components/site/SiteFooter';
 import { ArrowRight, BookOpen, MessageSquareWarning } from 'lucide-react';
 import { guideForTool } from '@/lib/blog/posts';
 import { relatedTools } from '@/lib/related';
+import { ALIASES, applicationCategory, keywordsFor, seoDescription, seoTitle } from '@/lib/seo-keywords';
+import { SITE_URL } from '@/lib/site';
 
 // Re-render from the database at most once a minute
 export const revalidate = 60;
@@ -29,24 +31,30 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
   }
 
   const seo = tool.seo;
+  // Written for search (lib/seo-keywords.ts) unless the tool's SEO tab in the admin sets its own
+  const input = { slug: tool.slug, name: tool.name, shortDesc: tool.shortDesc, categorySlug: tool.categorySlug, mode: tool.mode, processorConfig: tool.processorConfig };
+  const title = seo?.title || seoTitle(input);
+  const description = seo?.description || seoDescription(input);
+  const { primary, secondary } = keywordsFor(input);
 
   return {
-    // The root layout's title template appends "| AllTools"
-    title: seo?.title || tool.name,
-    description: seo?.description || tool.shortDesc,
+    // The root layout's title template appends "| Site name"
+    title,
+    description,
+    keywords: [primary, ...secondary],
     alternates: { canonical: seo?.canonical || `/tools/${tool.slug}` },
     robots: seo?.robots || 'index, follow',
     openGraph: {
-      title: seo?.ogTitle || tool.name,
-      description: seo?.ogDescription || tool.shortDesc,
+      title: seo?.ogTitle || title,
+      description: seo?.ogDescription || description,
       type: 'website',
       url: `/tools/${tool.slug}`,
       images: [{ url: seo?.ogImage || `/og/tools/${tool.slug}`, width: 1200, height: 630, alt: tool.name }],
     },
     twitter: {
       card: (seo?.twitterCard as 'summary' | 'summary_large_image' | undefined) || 'summary_large_image',
-      title: seo?.twitterTitle || tool.name,
-      description: seo?.twitterDescription || tool.shortDesc,
+      title: seo?.twitterTitle || title,
+      description: seo?.twitterDescription || description,
       images: [seo?.twitterImage || seo?.ogImage || `/og/tools/${tool.slug}`],
     },
   };
@@ -61,6 +69,8 @@ export default async function ToolPage({ params }: ToolPageProps) {
   }
 
   const categories = await loadToolsByCategory();
+  const seoInput = { slug: tool.slug, name: tool.name, shortDesc: tool.shortDesc, categorySlug: tool.categorySlug, mode: tool.mode, processorConfig: tool.processorConfig };
+  const aliases = ALIASES[tool.slug] ?? [];
   const guide = await guideForTool(tool.slug);
   const related = relatedTools(
     { slug: tool.slug, name: tool.name, shortDesc: tool.shortDesc, categorySlug: tool.categorySlug },
@@ -90,6 +100,38 @@ export default async function ToolPage({ params }: ToolPageProps) {
         />
       )}
 
+      {/* The tool as a free web app, and its place in the site, for search results */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([
+            {
+              '@context': 'https://schema.org',
+              '@type': 'WebApplication',
+              name: tool.name,
+              alternateName: ALIASES[tool.slug],
+              url: `${SITE_URL}/tools/${tool.slug}`,
+              description: tool.seo?.description || seoDescription(seoInput),
+              applicationCategory: applicationCategory(seoInput),
+              operatingSystem: 'Any',
+              browserRequirements: 'Requires a modern web browser with JavaScript',
+              isAccessibleForFree: tool.access === 'PUBLIC' || tool.access === 'FREE' || !tool.access,
+              offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+              image: `${SITE_URL}/og/tools/${tool.slug}`,
+            },
+            {
+              '@context': 'https://schema.org',
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+                { '@type': 'ListItem', position: 2, name: tool.category, item: `${SITE_URL}/categories/${tool.categorySlug}` },
+                { '@type': 'ListItem', position: 3, name: tool.name, item: `${SITE_URL}/tools/${tool.slug}` },
+              ],
+            },
+          ]).replace(/</g, '\\u003c'),
+        }}
+      />
+
       {/* JSON-LD structured data */}
       {tool.seo?.structuredData && (
         <script
@@ -118,6 +160,11 @@ export default async function ToolPage({ params }: ToolPageProps) {
             <div className="border border-input rounded-lg p-4">
               <h3 className="font-semibold mb-3">About this Tool</h3>
               <p className="text-sm text-muted-foreground">{tool.shortDesc}</p>
+              {aliases.length > 0 && (
+                <p className="mt-3 text-sm text-muted-foreground">
+                  <span className="font-medium text-foreground">Also known as:</span> {aliases.join(', ')}
+                </p>
+              )}
               <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
                 <span className="px-2 py-0.5 bg-muted rounded">{tool.type}</span>
                 <span className="px-2 py-0.5 bg-muted rounded">{tool.mode}</span>

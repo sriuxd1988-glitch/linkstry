@@ -71,8 +71,9 @@ export function ToolEditor({ initial, meta: initialMeta, categories }: { initial
     [next[i], next[i + by]] = [next[i + by], next[i]];
     set('faqs', next);
   };
-  const seoTitle = edit.seo.title || edit.name;
-  const seoDesc = edit.seo.description || edit.shortDesc;
+  // Empty fields use the suggestions written for search (worked out from the saved name and description)
+  const seoTitle = edit.seo.title || meta.suggested.title;
+  const seoDesc = edit.seo.description || meta.suggested.description;
 
   return (
     <div className="max-w-5xl">
@@ -310,18 +311,29 @@ export function ToolEditor({ initial, meta: initialMeta, categories }: { initial
 
         {tab === 'SEO' && (
           <>
-            <Section title="Search result" description="Leave a field empty to use the tool’s name and short description.">
+            <Section title="Search result" description="Leave a field empty to use the suggestion, written around what people search for. Your own text always wins.">
               <div className="rounded-lg border border-border bg-background p-4" aria-label="Search result preview">
                 <p className="truncate text-xs text-muted-foreground">yoursite.com › tools › {meta.slug}</p>
                 <p className={cn('mt-0.5 truncate text-lg', seoTitle.length > 60 ? 'text-amber-600' : 'text-[#1a0dab] dark:text-[#8ab4f8]')}>{seoTitle}</p>
                 <p className="line-clamp-2 text-sm text-muted-foreground">{seoDesc}</p>
               </div>
               <Field id="t-seo-title" label="Title" hint="Up to about 60 characters show in Google." count={edit.seo.title.length} max={60}>
-                <input id="t-seo-title" value={edit.seo.title} onChange={(e) => setSeo('title', e.target.value)} placeholder={edit.name} className={inputClass} maxLength={120} />
+                <input id="t-seo-title" value={edit.seo.title} onChange={(e) => setSeo('title', e.target.value)} placeholder={meta.suggested.title} className={inputClass} maxLength={120} />
               </Field>
               <Field id="t-seo-desc" label="Description" hint="120-160 characters works best." count={edit.seo.description.length} max={160}>
-                <textarea id="t-seo-desc" rows={2} value={edit.seo.description} onChange={(e) => setSeo('description', e.target.value)} placeholder={edit.shortDesc} className={inputClass} maxLength={320} />
+                <textarea id="t-seo-desc" rows={3} value={edit.seo.description} onChange={(e) => setSeo('description', e.target.value)} placeholder={meta.suggested.description} className={inputClass} maxLength={320} />
               </Field>
+              <div>
+                <p className="mb-1.5 text-sm font-medium">Keywords this page targets</p>
+                <ul className="flex flex-wrap gap-1.5 text-xs">
+                  {meta.suggested.keywords.map((k) => (
+                    <li key={k} className="rounded-full bg-muted px-2.5 py-1">
+                      {k}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-1.5 text-xs text-muted-foreground">Use the main one in your title and description if you write your own.</p>
+              </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field id="t-robots" label="Search engines">
                   <select id="t-robots" value={edit.seo.robots} onChange={(e) => setSeo('robots', e.target.value as RobotsOption)} className={inputClass}>

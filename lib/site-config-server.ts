@@ -31,9 +31,15 @@ export const SITE_CONFIG_TAG = 'site-config';
 export const SECTIONS = ['branding', 'design', 'header', 'announcement', 'footer', 'home', 'plans', 'system', 'ads'] as const;
 export type SiteSection = (typeof SECTIONS)[number];
 
-async function readConfig(): Promise<SiteConfig> {
+/** The stored settings rows, as saved. Only these are cached, so changes to the defaults in code apply at once. */
+async function readRows(): Promise<Record<string, unknown>> {
   const rows = await prisma.siteSetting.findMany({ where: { key: { in: [...SECTIONS, 'siteName', 'tagline', 'contactEmail'] } } });
-  const get = (key: string) => rows.find((r) => r.key === key)?.value;
+  return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+}
+
+/** Stored settings merged over the defaults, dropping anything that no longer validates */
+function buildConfig(stored: Record<string, unknown>): SiteConfig {
+  const get = (key: string) => stored[key];
   // The first Settings page stored these as separate strings; they still apply until Branding is saved
   const legacy = Object.fromEntries((['siteName', 'tagline', 'contactEmail'] as const).flatMap((k) => (typeof get(k) === 'string' && get(k) ? [[k, get(k)]] : [])));
   return {
@@ -50,14 +56,14 @@ async function readConfig(): Promise<SiteConfig> {
 }
 
 /**
- * Branding and design settings, cached across requests and pages. Saving in the admin clears the cache at once;
+ * The stored settings, cached across requests and pages. Saving in the admin clears the cache at once;
  * the hourly refresh only matters for changes made straight in the database.
  */
-const cachedConfig = unstable_cache(readConfig, ['site-config'], { tags: [SITE_CONFIG_TAG], revalidate: 3600 });
+const cachedRows = unstable_cache(readRows, ['site-settings-rows'], { tags: [SITE_CONFIG_TAG], revalidate: 3600 });
 
 export async function getSiteConfig(): Promise<SiteConfig> {
   try {
-    return await cachedConfig();
+    return buildConfig(await cachedRows());
   } catch (err) {
     // No database (for example while building without one): render with the defaults, without caching them
     console.error('Site settings unavailable, using defaults:', err instanceof Error ? err.message : err);

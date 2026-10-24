@@ -14,7 +14,7 @@ export const DEFAULT_PAGES: DefaultPage[] = [
   {
     slug: 'privacy',
     title: 'Privacy Policy',
-    summary: 'Short version: the tools are built so that your data stays with you.',
+    summary: 'Short version: the tools are built so that your data stays with you. What we collect, why, and how to have it deleted, in plain English.',
     content: `## Data you enter into tools
 
 Most tools (encoders, formatters, hash and password generators, converters and image tools) run entirely in your browser. What you type or upload into them is not sent to our servers.
@@ -69,7 +69,7 @@ See the [Cookies Policy](/cookies).
   {
     slug: 'terms',
     title: 'Terms of Service',
-    summary: 'By using this site you agree to these terms.',
+    summary: 'The simple rules for using our free online tools: what you can use them for, our no-warranty notice, and how these terms may change.',
     content: `## Using the tools
 
 The tools are free to use for personal and commercial purposes. Please do not use them to attack, scan or overload systems you do not own, or to break the law.
@@ -86,7 +86,7 @@ Tools may be added, changed or removed at any time, and these terms may be updat
   {
     slug: 'cookies',
     title: 'Cookies Policy',
-    summary: 'We do not use advertising or tracking cookies.',
+    summary: 'We do not use advertising or tracking cookies. Here are the only cookies we set (to keep you signed in) and what is stored in your browser.',
     content: `Visitors using the tools do not receive any cookies. The only cookies we set are strictly necessary ones for signing in:
 
 - a session cookie when you log in to your account, which keeps you signed in for up to 7 days or until you log out;

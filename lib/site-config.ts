@@ -62,8 +62,8 @@ export type Design = z.infer<typeof DesignSchema>;
 
 export const DEFAULT_BRANDING: Branding = {
   siteName: 'AllTools',
-  tagline: 'Free Online Utilities & Developer Tools',
-  description: 'Free, fast and private online tools for developers, designers and everyday users.',
+  tagline: 'Free Online Tools, Calculators & Converters',
+  description: 'Free online tools: EMI, SIP, GST and BMI calculators, image compressor, PDF merger, JSON formatter and unit converters. Private and instant, no sign-up.',
   logoType: 'icon',
   logoIcon: 'check-circle',
   logoImage: null,

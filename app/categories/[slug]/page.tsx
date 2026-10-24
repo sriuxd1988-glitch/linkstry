@@ -8,6 +8,8 @@ import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { CalculatorsHub } from '@/components/calculators/CalculatorsHub';
 import { trendingTools } from '@/lib/tool-events';
+import { CATEGORY_SEO, fill } from '@/lib/seo-pages';
+import { SITE_URL } from '@/lib/site';
 
 // Re-render from the database at most once a minute
 export const revalidate = 60;
@@ -24,15 +26,15 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     return { title: 'Category Not Found' };
   }
 
-  if (slug === 'calculators') {
-    return {
-      title: 'Free Online Calculators - EMI, GST, BMI, Interest & More',
-      description: `${category.toolCount} free calculators for loans, interest, tax, shopping, health, maths and dates - with formulas, step-by-step working and charts. Results update as you type.`,
-    };
-  }
+  // Written for search in lib/seo-pages.ts; categories added later fall back to their own name and description
+  const seo = CATEGORY_SEO[slug];
+  const title = seo?.title ?? `${category.name} – Free Online Tools`;
+  const description = seo ? fill(seo.description, category.toolCount) : category.description || `Browse ${category.toolCount} free online tools in ${category.name}.`;
   return {
-    title: category.name,
-    description: category.description || `Browse ${category.toolCount} tools in the ${category.name} category.`,
+    title,
+    description,
+    alternates: { canonical: `/categories/${slug}` },
+    openGraph: { title, description, type: 'website', url: `/categories/${slug}` },
   };
 }
 
@@ -44,6 +46,37 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     notFound();
   }
 
+  // The category as a collection of tools, with its breadcrumb, for search results
+  const jsonLd = (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify([
+          {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: CATEGORY_SEO[slug]?.title ?? category.name,
+            url: `${SITE_URL}/categories/${slug}`,
+            mainEntity: {
+              '@type': 'ItemList',
+              numberOfItems: category.tools.length,
+              itemListElement: category.tools.slice(0, 100).map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${SITE_URL}/tools/${t.slug}` })),
+            },
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+              { '@type': 'ListItem', position: 2, name: 'Categories', item: `${SITE_URL}/categories` },
+              { '@type': 'ListItem', position: 3, name: category.name, item: `${SITE_URL}/categories/${slug}` },
+            ],
+          },
+        ]).replace(/</g, '\\u003c'),
+      }}
+    />
+  );
+
   if (slug === 'calculators') {
     const trending = await trendingTools('calculators').catch(() => []);
     return (
@@ -53,6 +86,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           <CalculatorsHub tools={category.tools} trending={trending} />
         </main>
         <SiteFooter />
+        {jsonLd}
       </div>
     );
   }
@@ -122,6 +156,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       </main>
 
       <SiteFooter />
+      {jsonLd}
     </div>
   );
 }
