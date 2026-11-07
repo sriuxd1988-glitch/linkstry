@@ -10,7 +10,7 @@ export default async function AdminPages() {
   return (
     <div className="max-w-5xl">
       <PageHeader title="Pages" description="Privacy, terms, cookies and any page you add, such as a refund policy or FAQ. Pages live at yoursite.com/address; link them from the Header or Footer.">
-        <Link href="/admin/pages/new" className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+        <Link href="/admin/pages/new" className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover">
           <Plus className="h-4 w-4" aria-hidden /> New page
         </Link>
       </PageHeader>

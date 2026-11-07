@@ -165,7 +165,7 @@ export default function UrlShortener({ example }: WidgetProps) {
             className={cn(field, 'flex-1 py-3 text-base')}
             aria-label="Long URL"
           />
-          <button type="submit" disabled={!url.trim() || busy} className="flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
+          <button type="submit" disabled={!url.trim() || busy} className="flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-50">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} Shorten
           </button>
         </div>
@@ -253,7 +253,7 @@ export default function UrlShortener({ example }: WidgetProps) {
               → {created.url}
             </p>
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => copy('main', created.shortUrl)} className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+              <button type="button" onClick={() => copy('main', created.shortUrl)} className="flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover">
                 {copied === 'main' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied === 'main' ? 'Copied!' : 'Copy link'}
               </button>
               <a href={created.shortUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 rounded-lg border border-input bg-background px-4 py-2 text-sm hover:bg-accent">

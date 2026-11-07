@@ -601,7 +601,7 @@ export default function PdfWorkbench({ tool, example }: WidgetProps) {
         type="button"
         onClick={run}
         disabled={!files.length || Boolean(busy)}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 sm:w-auto"
+        className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-50 sm:w-auto"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         {busy ?? COPY[mode].action}
@@ -625,12 +625,12 @@ export default function PdfWorkbench({ tool, example }: WidgetProps) {
             </p>
             <div className="flex gap-2">
               {outputs.length > 1 && (
-                <button type="button" onClick={downloadZip} className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+                <button type="button" onClick={downloadZip} className="flex items-center gap-1.5 rounded-full bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover">
                   <Download className="h-4 w-4" /> Download all (ZIP)
                 </button>
               )}
               {outputs.length === 1 && (
-                <button type="button" onClick={() => download(outputs[0])} className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+                <button type="button" onClick={() => download(outputs[0])} className="flex items-center gap-1.5 rounded-full bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover">
                   <Download className="h-4 w-4" /> Download {outputs[0].name.split('.').pop()?.toUpperCase()}
                 </button>
               )}

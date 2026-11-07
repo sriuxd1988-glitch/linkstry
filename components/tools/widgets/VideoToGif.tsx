@@ -317,7 +317,7 @@ export default function VideoToGif({ example }: WidgetProps) {
                 type="button"
                 onClick={convert}
                 disabled={Boolean(busy)}
-                className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
               >
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 {busy ? `${busy} ${Math.round(progress * 100)}%` : 'Convert to GIF'}
@@ -339,7 +339,7 @@ export default function VideoToGif({ example }: WidgetProps) {
                 <p className="text-sm text-muted-foreground">
                   {output.width}×{output.height} · {output.frames} frames · {(output.size / 1048576).toFixed(2)} MB
                 </p>
-                <button type="button" onClick={download} className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary/90">
+                <button type="button" onClick={download} className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary-hover">
                   <Download className="h-4 w-4" /> Download GIF
                 </button>
                 {output.size > 8 * 1048576 && <p className="text-sm text-amber-700 dark:text-amber-300">Over 8 MB - some chat apps refuse GIFs this big. Lower the width, frames per second or colours.</p>}

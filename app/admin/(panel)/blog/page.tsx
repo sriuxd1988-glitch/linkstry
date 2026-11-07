@@ -51,7 +51,7 @@ export default async function AdminBlog({ searchParams }: { searchParams: Promis
   return (
     <div className="max-w-6xl">
       <PageHeader title="Blog" description="Your articles and the guide written for every tool. Write new articles, edit guides’ titles, covers and intros, or hide posts.">
-        <Link href="/admin/blog/new" className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+        <Link href="/admin/blog/new" className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover">
           <Plus className="h-4 w-4" aria-hidden /> New article
         </Link>
       </PageHeader>
@@ -91,7 +91,7 @@ export default async function AdminBlog({ searchParams }: { searchParams: Promis
             </option>
           ))}
         </select>
-        <button type="submit" className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+        <button type="submit" className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover">
           Search
         </button>
         {filtered && (
@@ -170,12 +170,12 @@ export default async function AdminBlog({ searchParams }: { searchParams: Promis
         {pages > 1 && (
           <span className="flex gap-2">
             {page > 1 && (
-              <Link href={href({ page: page - 1 })} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 hover:bg-accent">
+              <Link href={href({ page: page - 1 })} className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 hover:bg-accent">
                 <ChevronLeft className="h-4 w-4" aria-hidden /> Previous
               </Link>
             )}
             {page < pages && (
-              <Link href={href({ page: page + 1 })} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 hover:bg-accent">
+              <Link href={href({ page: page + 1 })} className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 hover:bg-accent">
                 Next <ChevronRight className="h-4 w-4" aria-hidden />
               </Link>
             )}

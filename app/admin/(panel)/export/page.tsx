@@ -21,7 +21,7 @@ export default function AdminExport() {
               <Icon className="h-6 w-6 text-primary" aria-hidden />
               <h2 className="mt-3 font-semibold">{e.title}</h2>
               <p className="mt-1 flex-1 text-sm text-muted-foreground">{e.text}</p>
-              <a href={`/api/admin/export?type=${e.type}`} download className="mt-4 inline-flex w-fit items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent">
+              <a href={`/api/admin/export?type=${e.type}`} download className="mt-4 inline-flex w-fit items-center gap-2 rounded-full border border-border px-3 py-2 text-sm font-medium hover:bg-accent">
                 <Download className="h-4 w-4" aria-hidden /> Download {e.json ? 'JSON' : 'CSV'}
               </a>
             </li>

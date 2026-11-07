@@ -147,7 +147,7 @@ export default function CitationGenerator({ example }: WidgetProps) {
         className="flex flex-col gap-2 sm:flex-row"
       >
         <input value={lookup} onChange={(e) => setLookup(e.target.value)} placeholder="Paste a DOI or article link to fill in the details automatically" className={cn(field, 'flex-1')} aria-label="DOI or article link" />
-        <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
+        <button type="submit" disabled={busy} className="flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-50">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Look up DOI
         </button>
       </form>
@@ -238,7 +238,7 @@ export default function CitationGenerator({ example }: WidgetProps) {
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <CopyButton html={citationHtml(segments)} text={citationText(segments)} />
-                  <button type="button" onClick={() => saveList([...list, src])} className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+                  <button type="button" onClick={() => saveList([...list, src])} className="flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover">
                     <Plus className="h-4 w-4" /> Add to bibliography
                   </button>
                 </div>

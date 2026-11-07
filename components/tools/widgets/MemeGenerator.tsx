@@ -231,7 +231,7 @@ export default function MemeGenerator({ example }: WidgetProps) {
           <>
             <canvas ref={canvasRef} className="mx-auto h-auto max-h-[560px] max-w-full rounded-lg border border-input" aria-label="Meme preview" />
             <div className="flex gap-2">
-              <button type="button" onClick={() => download('jpeg')} className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary/90">
+              <button type="button" onClick={() => download('jpeg')} className="flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary-hover">
                 <Download className="h-4 w-4" /> Download JPG
               </button>
               <button type="button" onClick={() => download('png')} className="flex items-center gap-2 rounded-lg border border-input px-4 py-2 hover:bg-accent">

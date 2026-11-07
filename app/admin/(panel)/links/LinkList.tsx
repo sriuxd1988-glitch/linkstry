@@ -64,7 +64,7 @@ export function LinkList({ links }: { links: ShortLinkRow[] }) {
                       type="button"
                       disabled={busy === l.id}
                       onClick={() => act(l.id, { method: 'PATCH', body: JSON.stringify({ disabled: !l.disabled }) })}
-                      className="inline-flex items-center gap-1 rounded-md border border-input px-2 py-1 hover:bg-accent"
+                      className="inline-flex items-center gap-1 rounded-full border border-input px-2 py-1 hover:bg-accent"
                     >
                       {l.disabled ? <CheckCircle2 className="h-4 w-4" /> : <Ban className="h-4 w-4" />} {l.disabled ? 'Enable' : 'Disable'}
                     </button>

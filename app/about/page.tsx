@@ -155,7 +155,7 @@ export default async function AboutPage() {
               Free, fast, and private by design.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link href="/tools" className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:bg-primary/90">
+              <Link href="/tools" className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground hover:bg-primary-hover">
                 Browse all tools <ArrowRight className="h-4 w-4" />
               </Link>
               <Link href="/blog" className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-input bg-background px-6 py-3 font-semibold hover:bg-accent">
@@ -249,7 +249,7 @@ export default async function AboutPage() {
                 <Link
                   key={c.id}
                   href={`/categories/${c.slug}`}
-                  className="group rounded-xl border border-input p-4 sm:p-5 transition-all hover:border-primary/50 hover:shadow-md"
+                  className="group rounded-xl border border-border p-4 sm:p-5 transition-all hover:border-primary/50 hover:shadow-pop bg-card shadow-card hover:-translate-y-0.5"
                 >
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary transition-transform group-hover:scale-110">
                     <Icon className="h-5 w-5" aria-hidden />

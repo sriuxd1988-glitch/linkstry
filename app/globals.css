@@ -6,11 +6,18 @@
 /* dark: utilities follow the theme picked in the header (a .dark class on <html>), not just the OS setting */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Design system (from /Designsystem): violet primary, cool greys, near-black ink, lime/cyan/yellow accents,
+ * Inter Tight headings, Inter body, JetBrains Mono code, 8/12/16/24px corners, soft card shadows.
+ * Colours are "H S% L%" triples that tailwind.config.mts wraps in hsl(). The Design system page in the admin
+ * overrides the primary colour, greys, corners and fonts (lib/design-tokens.ts).
+ */
+
 /* Tailwind v3 defaults that v4 changed, kept so the site looks the same */
 @layer base {
   input::placeholder,
   textarea::placeholder {
-    color: theme('colors.gray.400');
+    color: hsl(var(--muted-foreground) / 0.75);
   }
 
   button:not(:disabled),
@@ -22,49 +29,151 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --foreground: 240 13.5% 14.5%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 240 13.5% 14.5%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 243 75% 59%;
+    --popover-foreground: 240 13.5% 14.5%;
+    --primary: 258.9 98.9% 65.3%;
     --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 88%;
-    --input: 214.3 31.8% 84%;
-    --ring: 243 75% 59%;
-    --radius: 0.5rem;
+    --secondary: 240 14.3% 97.3%;
+    --secondary-foreground: 240 3.7% 10.6%;
+    --muted: 240 14.3% 97.3%;
+    --muted-foreground: 240 5% 42.9%;
+    --accent: 240 16.7% 95.3%;
+    --accent-foreground: 240 3.7% 10.6%;
+    --destructive: 358.1 75.1% 59%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 12.5% 90.6%;
+    --input: 240 10.3% 84.7%;
+    --ring: 258.9 98.9% 65.3%;
+    --radius: 0.75rem;
+
+    /* Darker brand shade for hovers and gradients; follows whatever primary colour is set */
+    --primary-hover: color-mix(in oklab, hsl(var(--primary)) 80%, black);
+    --primary-soft: color-mix(in oklab, hsl(var(--primary)) 9%, hsl(var(--background)));
+    --btn-dark: #1a1a1c;
+    --btn-dark-hover: #000000;
+    --on-btn-dark: #ffffff;
+    --paper: #faf9f7;
+
+    --accent-lime: #c6f56f;
+    --accent-cyan: #83e7ee;
+    --accent-yellow: #f9eb57;
+    --on-accent: #1a1a1c;
+    --success: #16a34a;
+    --warning: #f59e0b;
+    --danger: #e5484d;
+
+    --ds-shadow-card: 0 1px 2px rgba(16, 16, 24, 0.06), 0 8px 24px rgba(16, 16, 24, 0.06);
+    --ds-shadow-pop: 0 4px 12px rgba(16, 16, 24, 0.08), 0 24px 48px rgba(16, 16, 24, 0.12);
+    --gradient-hero: radial-gradient(60% 60% at 50% 0%, color-mix(in oklab, hsl(var(--primary)) 16%, transparent), transparent);
+    --gradient-cta: linear-gradient(135deg, var(--primary-hover), hsl(var(--primary)));
+
     color-scheme: light;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 243 75% 67%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 72% 55%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 20%;
-    --input: 217.2 32.6% 26%;
-    --ring: 243 75% 67%;
+    --background: 240 18.5% 5.3%;
+    --foreground: 240 17.2% 94.3%;
+    --card: 240 10.7% 11%;
+    --card-foreground: 240 17.2% 94.3%;
+    --popover: 240 10.7% 11%;
+    --popover-foreground: 240 17.2% 94.3%;
+    /* A lighter violet so links read well on the dark background; dark text on it for contrast */
+    --primary: 258.8 98.5% 73.3%;
+    --primary-foreground: 240 3.7% 10.6%;
+    --secondary: 240 10.8% 12.7%;
+    --secondary-foreground: 240 17.2% 94.3%;
+    --muted: 240 10.8% 12.7%;
+    --muted-foreground: 240 8.3% 69.2%;
+    --accent: 240 10% 15.7%;
+    --accent-foreground: 240 17.2% 94.3%;
+    --destructive: 358.1 75.1% 62%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 9.7% 18.2%;
+    --input: 240 8.7% 24.9%;
+    --ring: 258.8 98.5% 73.3%;
+
+    --primary-hover: color-mix(in oklab, hsl(var(--primary)) 85%, white);
+    --btn-dark: hsl(var(--primary));
+    --btn-dark-hover: var(--primary-hover);
+    --paper: hsl(var(--background));
+
+    /* Dark mode uses 1px borders instead of shadows */
+    --ds-shadow-card: none;
+    --ds-shadow-pop: 0 24px 48px rgba(0, 0, 0, 0.5);
+
     color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-btn-dark: var(--btn-dark);
+  --color-btn-dark-hover: var(--btn-dark-hover);
+  --color-on-btn-dark: var(--on-btn-dark);
+  --color-paper: var(--paper);
+  --color-lime: var(--accent-lime);
+  --color-cyan: var(--accent-cyan);
+  --color-yellow: var(--accent-yellow);
+  --color-on-accent: var(--on-accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --shadow-card: var(--ds-shadow-card);
+  --shadow-pop: var(--ds-shadow-pop);
+
+  /* Written out in full (not via a :root variable) so a scoped font change, like the admin preview, applies */
+  --font-heading: var(--font-heading-face, var(--font-body, var(--font-inter))), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body, var(--font-inter)), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@theme {
+  /* The design system's 8 / 12 / 16 / 24px corners, matched to how this site uses the classes: small controls
+     rounded-md (8), fields and buttons rounded-lg (12), cards rounded-xl (16), large panels rounded-2xl (24).
+     The Design system page scales them (lib/design-tokens.ts). */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+
+  /* Fluid type scale */
+  --text-display: clamp(2.5rem, 1.75rem + 3vw, 4rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.03em;
+  --text-h1: clamp(2rem, 1.5rem + 2vw, 3rem);
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h2: clamp(1.625rem, 1.3rem + 1.3vw, 2.25rem);
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h3: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --text-h3--line-height: 1.25;
+  --text-h3--letter-spacing: -0.015em;
+
+  --animate-marquee: marquee 32s linear infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: -200% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
   }
 }
 
@@ -76,16 +185,66 @@ body {
   @apply bg-background text-foreground;
 }
 
-/* Fonts chosen on the Design system page (see lib/fonts.ts), Inter until one is chosen. In the base layer so
-   font utilities such as font-mono still win. */
+/* Fonts chosen on the Design system page (see lib/fonts.ts): Inter Tight headings and Inter text until changed.
+   In the base layer so font utilities such as font-mono still win. */
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     font-family: var(--font-body, var(--font-inter)), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1,
   h2,
-  h3 {
-    font-family: var(--font-heading, var(--font-body, var(--font-inter))), ui-sans-serif, system-ui, sans-serif;
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading-face, var(--font-body, var(--font-inter))), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.02em;
   }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.25);
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Raised surface for cards: border plus a soft shadow (a border only in dark mode) */
+@utility card-surface {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow: var(--ds-shadow-card);
+}
+
+@utility bg-hero-glow {
+  background-image: var(--gradient-hero);
+}
+
+@utility bg-cta {
+  background-image: var(--gradient-cta);
+}
+
+@utility skeleton {
+  background: linear-gradient(90deg, hsl(var(--muted)) 25%, hsl(var(--border)) 50%, hsl(var(--muted)) 75%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
 }

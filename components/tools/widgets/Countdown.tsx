@@ -224,7 +224,7 @@ export default function Countdown() {
               setRunning(false);
               setRemaining(endsAt.current - Date.now());
             } : start}
-            className="h-12 px-8 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-2 font-medium"
+            className="h-12 px-8 rounded-full bg-primary text-primary-foreground hover:bg-primary-hover flex items-center gap-2 font-medium"
           >
             {running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
             {running ? 'Pause' : remaining ? 'Resume' : 'Start'}

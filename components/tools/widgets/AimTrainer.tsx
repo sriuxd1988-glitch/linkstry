@@ -146,7 +146,7 @@ export default function AimTrainer() {
                 <p className="text-muted-foreground max-w-xs">Click {count} targets as fast as you can. Missed clicks lower your accuracy.</p>
               </>
             )}
-            <button onClick={start} className="px-6 py-2.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-2">
+            <button onClick={start} className="px-6 py-2.5 rounded-full bg-primary text-primary-foreground hover:bg-primary-hover flex items-center gap-2">
               {state === 'done' && <RotateCcw className="h-4 w-4" />}
               {state === 'done' ? 'Play again' : 'Start'}
             </button>

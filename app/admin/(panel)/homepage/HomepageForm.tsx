@@ -39,7 +39,7 @@ export function HomepageForm({ initial, suggestions, toolCount, featuredAvailabl
   return (
     <div className="max-w-5xl">
       <PageHeader title="Homepage" description="The headline, buttons and the sections below them, in the order you choose.">
-        <a href="/" target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent">
+        <a href="/" target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-sm font-medium hover:bg-accent">
           <ExternalLink className="h-4 w-4" aria-hidden /> Open homepage
         </a>
       </PageHeader>

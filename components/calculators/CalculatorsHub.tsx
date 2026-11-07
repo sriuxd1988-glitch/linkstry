@@ -59,7 +59,7 @@ export function CalculatorsHub({ tools, trending }: { tools: ToolDefinition[]; t
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {groups.map((g) => (
-              <a key={g.slug} href={`#${g.slug}`} className="group flex items-center gap-4 rounded-2xl border border-input bg-background p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
+              <a key={g.slug} href={`#${g.slug}`} className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-pop shadow-card">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <GroupIcon name={g.icon} className="h-6 w-6" />
                 </span>
@@ -82,7 +82,7 @@ export function CalculatorsHub({ tools, trending }: { tools: ToolDefinition[]; t
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {hot.slice(0, 6).map(({ tool, views }) => (
-              <Link key={tool.slug} href={`/tools/${tool.slug}`} className="group flex flex-col rounded-2xl border border-input bg-background p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
+              <Link key={tool.slug} href={`/tools/${tool.slug}`} className="group flex flex-col rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-pop shadow-card">
                 <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">{views > 0 ? `▲ ${views.toLocaleString('en-US')} view${views === 1 ? '' : 's'} this week` : '★ Popular'}</span>
                 <span className="mt-2 text-lg font-semibold group-hover:text-primary">
                   {tool.name}
@@ -112,7 +112,7 @@ export function CalculatorsHub({ tools, trending }: { tools: ToolDefinition[]; t
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {g.tools.map((t) => (
-                <Link key={t.slug} href={`/tools/${t.slug}`} className="group rounded-xl border border-input bg-background p-4 transition-all hover:border-primary/40 hover:shadow-sm">
+                <Link key={t.slug} href={`/tools/${t.slug}`} className="group rounded-xl border border-border bg-card p-4 transition-all hover:border-primary/40 hover:shadow-pop shadow-card hover:-translate-y-0.5">
                   <span className="block font-semibold group-hover:text-primary">
                     {t.name}
                     <AccessBadge access={t.access} />
@@ -127,7 +127,7 @@ export function CalculatorsHub({ tools, trending }: { tools: ToolDefinition[]; t
         <section className="rounded-2xl border border-input bg-muted/40 px-6 py-10 text-center">
           <h2 className="text-2xl font-bold">Can&apos;t find the calculator you need?</h2>
           <p className="mx-auto mt-2 max-w-xl text-muted-foreground">Tell us what you want to calculate and we will consider adding it.</p>
-          <Link href="/contact?topic=tool-request" className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-medium text-primary-foreground hover:bg-primary/90">
+          <Link href="/contact?topic=tool-request" className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 font-medium text-primary-foreground hover:bg-primary-hover">
             Suggest a calculator <ArrowRight className="h-4 w-4" />
           </Link>
         </section>

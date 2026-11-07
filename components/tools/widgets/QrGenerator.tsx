@@ -288,7 +288,7 @@ export default function QrGenerator({ example }: WidgetProps) {
             type="button"
             onClick={downloadPng}
             disabled={!qr || !('modules' in qr)}
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
           >
             <Download className="h-4 w-4" /> PNG
           </button>
@@ -296,7 +296,7 @@ export default function QrGenerator({ example }: WidgetProps) {
             type="button"
             onClick={downloadSvg}
             disabled={!qr || !('modules' in qr)}
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg border border-input px-4 py-2 font-medium hover:bg-accent disabled:opacity-50"
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-full border border-input px-4 py-2 font-medium hover:bg-accent disabled:opacity-50"
           >
             <Download className="h-4 w-4" /> SVG
           </button>

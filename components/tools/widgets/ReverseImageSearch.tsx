@@ -49,7 +49,7 @@ export default function ReverseImageSearch({ example }: WidgetProps) {
           className="flex-1 rounded-lg border border-input bg-background px-3 py-2.5 text-sm focus:border-transparent focus:ring-2 focus:ring-ring"
           aria-label="Image URL"
         />
-        <button type="submit" className="flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-medium text-primary-foreground hover:bg-primary/90">
+        <button type="submit" className="flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 font-medium text-primary-foreground hover:bg-primary-hover">
           <Search className="h-4 w-4" /> Search
         </button>
       </form>

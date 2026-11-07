@@ -102,12 +102,12 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
           </span>
           <span className="flex gap-2">
             {page > 1 && (
-              <Link href={link({ entity, page: page - 1 })} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 hover:bg-accent">
+              <Link href={link({ entity, page: page - 1 })} className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 hover:bg-accent">
                 <ChevronLeft className="h-4 w-4" aria-hidden /> Newer
               </Link>
             )}
             {page < pages && (
-              <Link href={link({ entity, page: page + 1 })} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 hover:bg-accent">
+              <Link href={link({ entity, page: page + 1 })} className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 hover:bg-accent">
                 Older <ChevronRight className="h-4 w-4" aria-hidden />
               </Link>
             )}

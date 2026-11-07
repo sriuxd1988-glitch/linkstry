@@ -123,7 +123,7 @@ export default function ScientificCalculator() {
               onClick={() => press(key)}
               className={cn(
                 'h-11 rounded-lg text-sm font-medium transition-colors border border-input',
-                key.kind === 'eq' && 'bg-primary text-primary-foreground border-primary hover:bg-primary/90',
+                key.kind === 'eq' && 'bg-primary text-primary-foreground border-primary hover:bg-primary-hover',
                 key.kind === 'clear' && 'text-destructive hover:bg-destructive/10',
                 (key.kind === 'op' || key.kind === 'back') && 'bg-muted hover:bg-muted/70',
                 key.kind === 'fn' && 'text-muted-foreground hover:bg-accent',

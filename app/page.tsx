@@ -65,7 +65,7 @@ export default async function HomePage() {
         <section className="py-16">
           <div className="container mx-auto px-4">
             <div className="flex items-center justify-between mb-8">
-              <h2 className="text-3xl font-bold">{title}</h2>
+              <h2 className="text-h2 font-bold">{title}</h2>
               <Link href="/tools" className="text-sm text-primary hover:underline flex items-center gap-1">
                 View All <ArrowRight className="h-4 w-4" />
               </Link>
@@ -75,7 +75,7 @@ export default async function HomePage() {
                 <Link
                   key={tool.id}
                   href={`/tools/${tool.slug}`}
-                  className="border border-input rounded-xl p-6 hover:border-primary/50 hover:bg-accent/50 transition-all group"
+                  className="rounded-xl border border-border bg-card p-6 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-pop group"
                 >
                   <div className="flex items-start gap-4">
                     <div className="p-3 bg-primary/10 rounded-lg text-primary">
@@ -103,13 +103,13 @@ export default async function HomePage() {
     categories: (title) => (
       <section className="py-16 bg-muted/30">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-12">{title}</h2>
+          <h2 className="text-h2 font-bold text-center mb-12">{title}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
             {categories.map((category) => (
               <Link
                 key={category.id}
                 href={`/categories/${category.slug}`}
-                className="border border-input rounded-xl p-6 text-center hover:border-primary/50 hover:bg-background hover:shadow-lg transition-all group"
+                className="border border-border rounded-xl p-6 text-center hover:border-primary/50 hover:shadow-pop transition-all group bg-card shadow-card hover:-translate-y-0.5"
               >
                 <div className="p-3 bg-primary/10 rounded-lg text-primary mx-auto mb-4 w-fit group-hover:scale-110 transition-transform">
                   <CheckCircle className="h-8 w-8" />
@@ -128,7 +128,7 @@ export default async function HomePage() {
     allTools: (title) => (
       <section className="py-16">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold mb-8">{title}</h2>
+          <h2 className="text-h2 font-bold mb-8">{title}</h2>
           <div className="space-y-12">
             {Object.entries(toolsByCategory).map(([categorySlug, tools]) => {
               const category = categories.find(c => c.slug === categorySlug);
@@ -159,7 +159,7 @@ export default async function HomePage() {
                       <Link
                         key={tool.id}
                         href={`/tools/${tool.slug}`}
-                        className="border border-input rounded-lg p-4 hover:border-primary/50 hover:bg-accent/50 transition-all"
+                        className="rounded-xl border border-border bg-card p-4 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-pop"
                       >
                         <h4 className="font-medium group-hover:text-primary transition-colors">{tool.name}</h4>
                         <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{tool.shortDesc}</p>
@@ -189,9 +189,9 @@ export default async function HomePage() {
       <SiteHeader />
 
       {/* Hero Section */}
-      <section className="py-20 lg:py-32 bg-linear-to-b from-primary/5 via-background to-background">
+      <section className="bg-hero-glow py-20 lg:py-32">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl lg:text-6xl font-bold tracking-tight mb-6">
+          <h1 className="mb-6 text-display font-bold">
             {home.heroTitle}
             {home.heroHighlight && (
               <>
@@ -216,8 +216,8 @@ export default async function HomePage() {
                   href={b.href}
                   className={
                     i === 0
-                      ? 'px-8 py-4 bg-primary text-primary-foreground rounded-lg font-medium text-lg hover:bg-primary/90 transition-colors flex items-center gap-2'
-                      : 'px-8 py-4 border border-input bg-background text-foreground rounded-lg font-medium text-lg hover:bg-accent transition-colors'
+                      ? 'px-8 py-4 bg-primary text-primary-foreground rounded-full font-medium text-lg hover:bg-primary-hover transition-colors flex items-center gap-2'
+                      : 'px-8 py-4 border border-input bg-background text-foreground rounded-full font-medium text-lg hover:bg-accent transition-colors'
                   }
                 >
                   {b.label}

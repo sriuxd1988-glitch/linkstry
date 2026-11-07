@@ -26,7 +26,7 @@ export function PlansForm({ initial, tools, users }: { initial: PlanSettings; to
     <div className="max-w-5xl">
       <PageHeader title="Plans" description="What the Free and paid plans are called, what they include, and whether people can get the paid plan yet. Which tools need which plan is set on each tool.">
         {initial.pricingPage && (
-          <a href="/pricing" target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent">
+          <a href="/pricing" target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-sm font-medium hover:bg-accent">
             <ExternalLink className="h-4 w-4" aria-hidden /> Open pricing page
           </a>
         )}

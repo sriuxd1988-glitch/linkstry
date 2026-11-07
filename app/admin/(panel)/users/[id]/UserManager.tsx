@@ -152,7 +152,7 @@ export function UserManager({ initial, isSelf, history }: { initial: AdminUserVi
                 type="button"
                 onClick={() => update('name', { name }, 'Name saved.')}
                 disabled={!!busy || name.trim() === user.name}
-                className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                className="shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
               >
                 {busy === 'name' ? 'Saving…' : 'Save'}
               </button>
@@ -183,7 +183,7 @@ export function UserManager({ initial, isSelf, history }: { initial: AdminUserVi
                 type="button"
                 onClick={() => call('signout', `/api/admin/users/${user.id}/signout`, { method: 'POST' }, isSelf ? 'Signed out everywhere, including here.' : 'Signed out on every device.')}
                 disabled={!!busy}
-                className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50"
               >
                 {busy === 'signout' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <LogOut className="h-4 w-4" aria-hidden />} Sign out everywhere
               </button>

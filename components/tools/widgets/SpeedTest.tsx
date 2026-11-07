@@ -185,7 +185,7 @@ export default function SpeedTest(_props: WidgetProps) {
             <Loader2 className="h-4 w-4 animate-spin" /> Stop
           </button>
         ) : (
-          <button type="button" onClick={run} className="flex items-center gap-2 rounded-full bg-primary px-10 py-3 text-lg font-semibold text-primary-foreground hover:bg-primary/90">
+          <button type="button" onClick={run} className="flex items-center gap-2 rounded-full bg-primary px-10 py-3 text-lg font-semibold text-primary-foreground hover:bg-primary-hover">
             {phase === 'done' ? <RotateCcw className="h-5 w-5" /> : <Gauge className="h-5 w-5" />} {phase === 'done' ? 'Test again' : 'Start test'}
           </button>
         )}

@@ -12,7 +12,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
             <button
               type="button"
               onClick={reset}
-              style={{ background: '#4F46E5', color: '#fff', border: 0, borderRadius: 8, padding: '10px 20px', fontSize: 16, fontWeight: 600, cursor: 'pointer' }}
+              style={{ background: '#864FFE', color: '#fff', border: 0, borderRadius: 8, padding: '10px 20px', fontSize: 16, fontWeight: 600, cursor: 'pointer' }}
             >
               Try again
             </button>

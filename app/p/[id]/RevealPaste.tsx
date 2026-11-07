@@ -38,7 +38,7 @@ export function RevealPaste({ id }: { id: string }) {
         <button
           onClick={reveal}
           disabled={loading}
-          className="px-5 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 flex items-center gap-2"
+          className="px-5 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-50 flex items-center gap-2"
         >
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" />}
           Show and delete

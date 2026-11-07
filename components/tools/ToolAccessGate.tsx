@@ -42,14 +42,14 @@ export function ToolAccessGate({ access = 'PUBLIC', toolName, children }: { acce
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             {access === 'FREE' && plans && system.signupsOpen && (
-              <button type="button" onClick={() => openAuth('signup', here)} className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-medium text-primary-foreground hover:bg-primary/90">
+              <button type="button" onClick={() => openAuth('signup', here)} className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-medium text-primary-foreground hover:bg-primary-hover">
                 <UserPlus className="h-4 w-4" aria-hidden /> Sign up free
               </button>
             )}
             <button
               type="button"
               onClick={() => openAuth('login', here)}
-              className={access === 'FREE' ? 'inline-flex items-center gap-2 rounded-lg border border-border bg-background px-5 py-2.5 font-medium hover:bg-accent' : 'inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-medium text-primary-foreground hover:bg-primary/90'}
+              className={access === 'FREE' ? 'inline-flex items-center gap-2 rounded-full border border-border bg-background px-5 py-2.5 font-medium hover:bg-accent' : 'inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-medium text-primary-foreground hover:bg-primary-hover'}
             >
               <LogIn className="h-4 w-4" aria-hidden /> Log in
             </button>
@@ -66,7 +66,7 @@ export function ToolAccessGate({ access = 'PUBLIC', toolName, children }: { acce
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <UpgradeAction plans={plans} />
             {plans.pricingPage && (
-              <Link href="/pricing" className="inline-flex items-center rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-accent">
+              <Link href="/pricing" className="inline-flex items-center rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-accent">
                 Compare plans
               </Link>
             )}

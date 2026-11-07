@@ -94,7 +94,7 @@ export function LinkListEditor({
           type="button"
           onClick={() => onChange([...links, { label: '', href: '', newTab: false }])}
           disabled={links.length >= max}
-          className="inline-flex items-center gap-2 rounded-lg border border-dashed border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-40"
+          className="inline-flex items-center gap-2 rounded-full border border-dashed border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-40"
         >
           <Plus className="h-4 w-4" aria-hidden /> {addLabel}
         </button>

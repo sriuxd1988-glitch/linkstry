@@ -64,17 +64,17 @@ export default async function DashboardPage() {
             </div>
             <p className="mt-3 text-muted-foreground">{plan.text}</p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <Link href="/tools" className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+              <Link href="/tools" className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover">
                 <LayoutGrid className="h-4 w-4" aria-hidden /> Browse all tools
               </Link>
               {user.plan === 'admin' && (
-                <Link href="/admin/dashboard" className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-accent">
+                <Link href="/admin/dashboard" className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-accent">
                   <Shield className="h-4 w-4" aria-hidden /> Open admin panel
                 </Link>
               )}
               {user.plan === 'free' && <UpgradeAction plans={plans} />}
               {user.plan === 'free' && plans.pricingPage && (
-                <Link href="/pricing" className="inline-flex items-center rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-accent">
+                <Link href="/pricing" className="inline-flex items-center rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-accent">
                   Compare plans
                 </Link>
               )}

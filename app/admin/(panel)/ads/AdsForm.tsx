@@ -29,7 +29,7 @@ export function AdsForm({ initial }: { initial: AdSettings }) {
           title="Ads"
           description="When several active ads share a place, each visit shows one at random."
           aside={
-            <button type="button" onClick={add} disabled={a.units.length >= 20} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-40">
+            <button type="button" onClick={add} disabled={a.units.length >= 20} className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-40">
               <Plus className="h-4 w-4" aria-hidden /> Add ad
             </button>
           }

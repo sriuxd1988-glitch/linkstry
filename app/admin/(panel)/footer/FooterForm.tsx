@@ -39,7 +39,7 @@ export function FooterForm({ initial, suggestions }: { initial: FooterSettings; 
               type="button"
               onClick={() => setColumns([...f.columns, { title: 'New column', links: [] }])}
               disabled={f.columns.length >= 4}
-              className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-40"
             >
               <Plus className="h-4 w-4" aria-hidden /> Add column
             </button>

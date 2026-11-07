@@ -145,7 +145,7 @@ export function BatchImages({
           type="button"
           onClick={run}
           disabled={busy || !files.length}
-          className="w-full py-3 px-4 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+          className="w-full py-3 px-4 bg-primary text-primary-foreground rounded-full font-medium hover:bg-primary-hover transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
           {busy ? `Processing ${results.filter((r) => r.status === 'done' || r.status === 'error').length + 1} of ${files.length}…` : `${tool.processorConfig?.runLabel || 'Process'} ${files.length} images`}
@@ -170,7 +170,7 @@ export function BatchImages({
                 )}
               </p>
               {done.length > 0 && !busy && (
-                <button type="button" onClick={downloadZip} className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+                <button type="button" onClick={downloadZip} className="flex items-center gap-1.5 rounded-full bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover">
                   <Download className="h-4 w-4" /> Download all (ZIP)
                 </button>
               )}

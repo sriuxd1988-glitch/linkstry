@@ -131,7 +131,7 @@ export function ContactForm({ tools, initialTopic, initialTool }: { tools: ToolO
             setFields((f) => ({ ...f, message: '', toolSlug: '' }));
             setStatus('idle');
           }}
-          className="mt-6 rounded-lg border border-input px-4 py-2 text-sm font-medium hover:bg-accent"
+          className="mt-6 rounded-full border border-input px-4 py-2 text-sm font-medium hover:bg-accent"
         >
           Send another message
         </button>
@@ -230,7 +230,7 @@ export function ContactForm({ tools, initialTopic, initialTool }: { tools: ToolO
         <button
           type="submit"
           disabled={status === 'sending'}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-70"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-70"
         >
           {status === 'sending' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
           {status === 'sending' ? 'Sending…' : 'Send message'}

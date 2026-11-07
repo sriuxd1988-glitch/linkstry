@@ -26,7 +26,8 @@ describe('design tokens', () => {
     expect(contrastRatio('#000000', '#FFFFFF')).toBeCloseTo(21, 5);
     expect(contrastRatio('#4F46E5', '#4F46E5')).toBe(1);
     expect(textOn('#4F46E5')).toBe('#F8FAFC');
-    expect(textOn('#FACC15')).toBe('#0F172A');
+    expect(textOn('#FACC15')).toBe('#1A1A1C');
+    expect(textOn('#864FFE')).toBe('#F8FAFC');
   });
 
   it('brightens the brand colour for dark mode', () => {
@@ -34,7 +35,7 @@ describe('design tokens', () => {
   });
 
   it('changes nothing but the font variables for the default design', () => {
-    expect(designCss(DEFAULT_DESIGN, fontVar)).toBe(':root{--font-body:var(--font-inter);--font-heading:var(--font-inter)}');
+    expect(designCss(DEFAULT_DESIGN, fontVar)).toBe(':root{--font-body:var(--font-inter);--font-heading-face:var(--font-inter-tight)}');
   });
 
   it('writes the brand colour for both themes', () => {
@@ -48,16 +49,16 @@ describe('design tokens', () => {
     const css = designCss({ ...DEFAULT_DESIGN, neutral: 'zinc', radius: 'none', font: 'poppins', headingFont: 'lora' }, fontVar);
     expect(css).toContain('--muted:240 4.8% 95.9%');
     expect(css).toContain('--radius-lg:0rem');
-    expect(css).toContain('--font-body:var(--font-poppins);--font-heading:var(--font-lora)');
+    expect(css).toContain('--font-body:var(--font-poppins);--font-heading-face:var(--font-lora)');
     expect(css).toMatch(/:root\.dark\{[^}]*--background:240 10% 3\.9%/);
-    expect(designCss({ ...DEFAULT_DESIGN, radius: 'xl' }, fontVar)).toContain('--radius-lg:1rem');
+    expect(designCss({ ...DEFAULT_DESIGN, radius: 'xl' }, fontVar)).toContain('--radius-lg:1.3125rem');
   });
 
   it('can limit the rules to the admin preview and spell out every value', () => {
     const css = designCss(DEFAULT_DESIGN, fontVar, { scope: '[data-p]', full: true });
     expect(css.startsWith('[data-p]{')).toBe(true);
     expect(css).toContain('[data-p].dark{');
-    expect(css).toContain('--border:214.3 31.8% 88%');
+    expect(css).toContain('--border:240 12.5% 90.6%');
     expect(css).not.toContain(':root');
   });
 });

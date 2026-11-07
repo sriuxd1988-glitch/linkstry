@@ -145,7 +145,7 @@ export default function HtmlEditor() {
         <label className="flex items-center gap-1.5 ml-auto">
           <input type="checkbox" checked={autoRun} onChange={(e) => setAutoRun(e.target.checked)} /> Auto-run
         </label>
-        <button onClick={() => run()} className="px-3 py-1 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-1">
+        <button onClick={() => run()} className="px-3 py-1 rounded-full bg-primary text-primary-foreground hover:bg-primary-hover flex items-center gap-1">
           <Play className="h-3.5 w-3.5" /> Run
         </button>
       </div>

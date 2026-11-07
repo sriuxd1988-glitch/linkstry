@@ -38,7 +38,7 @@ export function YourTools({ tools }: { tools: ToolSummary[] }) {
             </h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {favs.map((t) => (
-                <div key={t.slug} className="group relative rounded-xl border border-input p-4 transition-all hover:border-primary/50 hover:shadow-sm">
+                <div key={t.slug} className="group relative rounded-xl border border-border p-4 transition-all hover:border-primary/50 hover:shadow-pop bg-card shadow-card hover:-translate-y-0.5">
                   <Link href={`/tools/${t.slug}`} className="block pr-6">
                     <span className="font-semibold group-hover:text-primary">{t.name}</span>
                     <span className="mt-1 line-clamp-2 block text-sm text-muted-foreground">{t.shortDesc}</span>

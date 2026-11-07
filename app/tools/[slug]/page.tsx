@@ -197,7 +197,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                   {related.map((t) => (
-                    <Link key={t.slug} href={`/tools/${t.slug}`} className="group rounded-xl border border-input p-4 transition-all hover:border-primary/50 hover:shadow-sm">
+                    <Link key={t.slug} href={`/tools/${t.slug}`} className="group rounded-xl border border-border p-4 transition-all hover:border-primary/50 hover:shadow-pop bg-card shadow-card hover:-translate-y-0.5">
                       <span className="font-semibold group-hover:text-primary">{t.name}</span>
                       <span className="mt-1 line-clamp-2 block text-sm text-muted-foreground">{t.shortDesc}</span>
                       {t.categorySlug !== tool.categorySlug && <span className="mt-2 inline-block rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">{t.category}</span>}

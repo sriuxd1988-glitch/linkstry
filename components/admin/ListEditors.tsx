@@ -34,7 +34,7 @@ function useListOps<T>(items: T[], onChange: (items: T[]) => void) {
 
 function AddButton({ onClick, disabled, children }: { onClick: () => void; disabled: boolean; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className="inline-flex items-center gap-2 rounded-lg border border-dashed border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-40">
+    <button type="button" onClick={onClick} disabled={disabled} className="inline-flex items-center gap-2 rounded-full border border-dashed border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-40">
       <Plus className="h-4 w-4" aria-hidden /> {children}
     </button>
   );

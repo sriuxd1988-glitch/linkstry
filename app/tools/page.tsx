@@ -82,7 +82,7 @@ export default async function AllToolsPage({ searchParams }: AllToolsPageProps) 
                   <Link
                     key={tool.id}
                     href={`/tools/${tool.slug}`}
-                    className="border border-input rounded-lg p-4 hover:border-primary/50 hover:bg-accent/50 transition-all group"
+                    className="rounded-xl border border-border bg-card p-4 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-pop group"
                   >
                     <h3 className="font-medium group-hover:text-primary transition-colors">
                       {tool.name}

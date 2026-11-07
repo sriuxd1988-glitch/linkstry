@@ -447,7 +447,7 @@ export default function ImageCropper({ example }: WidgetProps) {
         <button
           type="button"
           onClick={crop}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-foreground hover:bg-primary/90"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 font-medium text-primary-foreground hover:bg-primary-hover"
         >
           <Crop className="h-4 w-4" /> Crop image
         </button>
@@ -463,7 +463,7 @@ export default function ImageCropper({ example }: WidgetProps) {
               {output.width}×{output.height} · {output.format === 'jpeg' ? 'JPG' : output.format.toUpperCase()} · {kb(output.size)}
             </p>
             <div className="flex gap-2">
-              <button type="button" onClick={download} className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+              <button type="button" onClick={download} className="flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover">
                 <Download className="h-4 w-4" /> Download
               </button>
               <button type="button" onClick={copy} className="flex items-center gap-1.5 rounded-lg border border-input px-3 py-2 text-sm hover:bg-accent">

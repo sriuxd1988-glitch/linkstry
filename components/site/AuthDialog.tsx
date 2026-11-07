@@ -219,7 +219,7 @@ export function AuthDialog({
             </p>
           )}
 
-          <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-2.5 font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60">
+          <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-2.5 font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60">
             {busy && <Loader2 className="h-4 w-4 animate-spin" />}
             {mode === 'login' ? 'Log in' : 'Create account'}
           </button>

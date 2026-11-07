@@ -25,7 +25,7 @@ export default async function AdminPanelLayout({ children }: { children: React.R
           <ShieldAlert className="mx-auto h-10 w-10 text-primary" aria-hidden />
           <h1 className="mt-4 text-2xl font-bold">Admins only</h1>
           <p className="mt-2 text-muted-foreground">You are signed in as {user.email}, which does not have admin access.</p>
-          <Link href="/dashboard" className="mt-6 inline-block rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+          <Link href="/dashboard" className="mt-6 inline-block rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover">
             Go to your dashboard
           </Link>
         </div>

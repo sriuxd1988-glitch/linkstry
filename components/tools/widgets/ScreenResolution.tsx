@@ -133,7 +133,7 @@ export default function ScreenResolution() {
           setCopied(true);
           setTimeout(() => setCopied(false), 1500);
         }}
-        className="inline-flex items-center gap-2 rounded-lg border border-input px-4 py-2 text-sm hover:bg-accent"
+        className="inline-flex items-center gap-2 rounded-full border border-input px-4 py-2 text-sm hover:bg-accent"
       >
         {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? 'Copied' : 'Copy all details'}
       </button>

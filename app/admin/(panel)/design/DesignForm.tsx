@@ -3,28 +3,29 @@
 import { AlertTriangle, ArrowRight, Calculator, CheckCircle2, Search } from 'lucide-react';
 import { BrandLogo } from '@/components/site/BrandLogo';
 import { Field, PageHeader, SaveBar, Section, Segmented, Toggle, inputClass, useSiteSection } from '@/components/admin/ui';
-import { contrastRatio, darkShade, designCss, textOn } from '@/lib/design-tokens';
+import { WHITE_TEXT, contrastRatio, darkShade, designCss, textOn } from '@/lib/design-tokens';
 import { DEFAULT_DESIGN, FONTS, NEUTRALS, RADII, fontVar, type Branding, type Design, type FontKey, type Neutral, type Radius } from '@/lib/site-config';
 import { cn } from '@/lib/utils';
 
 const SWATCHES = [
+  { name: 'Violet', hex: '#864FFE' },
   { name: 'Indigo', hex: '#4F46E5' },
   { name: 'Blue', hex: '#2563EB' },
   { name: 'Sky', hex: '#0284C7' },
   { name: 'Teal', hex: '#0D9488' },
   { name: 'Emerald', hex: '#059669' },
-  { name: 'Violet', hex: '#7C3AED' },
+  { name: 'Purple', hex: '#7C3AED' },
   { name: 'Rose', hex: '#E11D48' },
   { name: 'Orange', hex: '#EA580C' },
   { name: 'Slate', hex: '#334155' },
 ];
 
-const NEUTRAL_SAMPLE: Record<Neutral, string> = { slate: '#64748B', gray: '#6B7280', zinc: '#71717A', neutral: '#737373', stone: '#78716C' };
+const NEUTRAL_SAMPLE: Record<Neutral, string> = { cool: '#686873', slate: '#64748B', gray: '#6B7280', zinc: '#71717A', neutral: '#737373', stone: '#78716C' };
 
 /** How readable the brand colour is, as text on white and on the dark background */
 function ContrastNote({ hex }: { hex: string }) {
   const onWhite = contrastRatio(hex, '#FFFFFF');
-  const onDark = contrastRatio(darkShade(hex), '#020817');
+  const onDark = contrastRatio(darkShade(hex), '#0B0B10');
   const ok = onWhite >= 4.5 && onDark >= 4.5;
   return (
     <p className={cn('flex items-start gap-2 rounded-lg p-3 text-sm', ok ? 'bg-green-50 text-green-800 dark:bg-green-950/40 dark:text-green-300' : 'bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300')}>
@@ -90,7 +91,7 @@ export function DesignForm({ initial, branding }: { initial: Design; branding: B
   return (
     <div className="max-w-6xl">
       <PageHeader title="Design system" description="Colours, fonts and shapes used across the whole site. The preview shows your changes before you publish them.">
-        <button type="button" onClick={() => form.setValue(DEFAULT_DESIGN)} className="rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent">
+        <button type="button" onClick={() => form.setValue(DEFAULT_DESIGN)} className="rounded-full border border-border px-3 py-2 text-sm font-medium hover:bg-accent">
           Restore defaults
         </button>
       </PageHeader>
@@ -115,9 +116,9 @@ export function DesignForm({ initial, branding }: { initial: Design; branding: B
                 />
               ))}
             </div>
-            <Field id="d-primary" label="Custom colour" hint={validHex ? `Text on buttons is ${textOn(d.primary) === '#F8FAFC' ? 'white' : 'dark'} for the best contrast.` : 'Use a six-digit hex colour like #4F46E5.'}>
+            <Field id="d-primary" label="Custom colour" hint={validHex ? `Text on buttons is ${textOn(d.primary) === WHITE_TEXT ? 'white' : 'dark'} for the best contrast.` : 'Use a six-digit hex colour like #864FFE.'}>
               <div className="flex items-center gap-2">
-                <input type="color" value={validHex ? d.primary : '#4F46E5'} onChange={(e) => form.set('primary', e.target.value.toUpperCase())} className="h-10 w-14 cursor-pointer rounded-lg border border-input bg-background p-1" aria-label="Pick a colour" />
+                <input type="color" value={validHex ? d.primary : '#864FFE'} onChange={(e) => form.set('primary', e.target.value.toUpperCase())} className="h-10 w-14 cursor-pointer rounded-lg border border-input bg-background p-1" aria-label="Pick a colour" />
                 <input id="d-primary" value={d.primary} onChange={(e) => form.set('primary', e.target.value.trim())} className={cn(inputClass, 'w-32 font-mono uppercase')} maxLength={7} />
               </div>
             </Field>

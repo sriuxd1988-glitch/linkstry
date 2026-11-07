@@ -10,6 +10,7 @@ export type LogoIcon = (typeof LOGO_ICONS)[number];
 
 export const FONTS = {
   inter: 'Inter',
+  'inter-tight': 'Inter Tight',
   roboto: 'Roboto',
   'open-sans': 'Open Sans',
   poppins: 'Poppins',
@@ -26,14 +27,14 @@ export type FontKey = keyof typeof FONTS;
 export const fontVar = (key: FontKey) => `--font-${key}`;
 const fontKeys = Object.keys(FONTS) as [FontKey, ...FontKey[]];
 
-export const NEUTRALS = ['slate', 'gray', 'zinc', 'neutral', 'stone'] as const;
+export const NEUTRALS = ['cool', 'slate', 'gray', 'zinc', 'neutral', 'stone'] as const;
 export type Neutral = (typeof NEUTRALS)[number];
 
 export const RADII = { none: 'Square', sm: 'Subtle', md: 'Default', lg: 'Rounded', xl: 'Extra rounded' } as const;
 export type Radius = keyof typeof RADII;
 
 const mediaId = z.string().regex(/^[a-z0-9]{10,40}$/i).nullable();
-const hex = z.string().regex(/^#[0-9a-f]{6}$/i, 'Use a colour like #4F46E5');
+const hex = z.string().regex(/^#[0-9a-f]{6}$/i, 'Use a colour like #864FFE');
 
 export const BrandingSchema = z.object({
   siteName: z.string().trim().min(1, 'Enter a site name').max(40),
@@ -74,11 +75,11 @@ export const DEFAULT_BRANDING: Branding = {
 };
 
 export const DEFAULT_DESIGN: Design = {
-  primary: '#4F46E5',
-  neutral: 'slate',
+  primary: '#864FFE',
+  neutral: 'cool',
   radius: 'md',
   font: 'inter',
-  headingFont: 'inter',
+  headingFont: 'inter-tight',
   defaultTheme: 'system',
   themeToggle: true,
 };

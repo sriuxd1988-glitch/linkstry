@@ -115,12 +115,12 @@ export function BlogEditor({ initial, meta: initialMeta, categories }: { initial
         </div>
         <div className="flex flex-wrap gap-2">
           {isGuide && meta!.editedFields.length > 0 && (
-            <button type="button" onClick={restore} disabled={saving} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50">
+            <button type="button" onClick={restore} disabled={saving} className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50">
               <RotateCcw className="h-4 w-4" aria-hidden /> Restore original
             </button>
           )}
           {!isNew && saved.status === 'PUBLISHED' && (
-            <a href={`/blog/${saved.slug}`} target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent">
+            <a href={`/blog/${saved.slug}`} target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-sm font-medium hover:bg-accent">
               <ExternalLink className="h-4 w-4" aria-hidden /> View post
             </a>
           )}

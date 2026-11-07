@@ -176,7 +176,7 @@ export function AdminShell({ user, siteName, children }: AdminShellProps) {
           </button>
           <p className="min-w-0 flex-1 truncate text-lg font-semibold">{current?.name ?? 'Admin'}</p>
 
-          <a href="/" target="_blank" rel="noopener" className="hidden items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-accent sm:flex">
+          <a href="/" target="_blank" rel="noopener" className="hidden items-center gap-2 rounded-full border border-border px-3 py-1.5 text-sm font-medium hover:bg-accent sm:flex">
             <ExternalLink className="h-4 w-4" aria-hidden /> View site
           </a>
 

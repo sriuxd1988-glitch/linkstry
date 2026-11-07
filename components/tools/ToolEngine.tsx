@@ -220,7 +220,7 @@ const RunButton: React.FC<{ onClick: () => void; isLoading: boolean; disabled?: 
     type="button"
     onClick={onClick}
     disabled={isLoading || disabled}
-    className="w-full py-3 px-4 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+    className="w-full py-3 px-4 bg-primary text-primary-foreground rounded-full font-medium hover:bg-primary-hover transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
   >
     {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
     {label}
@@ -823,7 +823,7 @@ const ImageToolUI: React.FC<ToolUIProps> = ({
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={downloadResult}
-                  className="flex-1 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 flex items-center justify-center gap-2 font-medium"
+                  className="flex-1 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary-hover flex items-center justify-center gap-2 font-medium"
                 >
                   <Download className="h-4 w-4" /> Download{' '}
                   {data.download?.label ?? String(data.extension ?? String(data.format ?? '').replace('image/', '')).toUpperCase().replace('JPEG', 'JPG').replace('SVG+XML', 'SVG')}
@@ -933,7 +933,7 @@ const NetworkToolUI: React.FC<ToolUIProps> = ({
           <button
             onClick={() => execute()}
             disabled={!canRun}
-            className="px-6 py-2 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center gap-2 whitespace-nowrap"
+            className="px-6 py-2 bg-primary text-primary-foreground rounded-full font-medium hover:bg-primary-hover transition-colors disabled:opacity-50 flex items-center gap-2 whitespace-nowrap"
           >
             {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
             {tool.processorConfig?.runLabel || 'Check'}

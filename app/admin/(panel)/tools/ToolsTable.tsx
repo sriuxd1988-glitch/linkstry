@@ -240,10 +240,10 @@ export function ToolsTable({ tools, categories, initialQuery = '' }: { tools: To
         </span>
         {pages > 1 && (
           <span className="flex gap-2">
-            <button type="button" onClick={() => setPage(current - 1)} disabled={current === 1} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 hover:bg-accent disabled:opacity-40">
+            <button type="button" onClick={() => setPage(current - 1)} disabled={current === 1} className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 hover:bg-accent disabled:opacity-40">
               <ChevronLeft className="h-4 w-4" aria-hidden /> Previous
             </button>
-            <button type="button" onClick={() => setPage(current + 1)} disabled={current === pages} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 hover:bg-accent disabled:opacity-40">
+            <button type="button" onClick={() => setPage(current + 1)} disabled={current === pages} className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 hover:bg-accent disabled:opacity-40">
               Next <ChevronRight className="h-4 w-4" aria-hidden />
             </button>
           </span>
@@ -287,7 +287,7 @@ function BulkSelect({ label, options, onPick, disabled }: { label: string; optio
       disabled={disabled}
       onChange={(e) => e.target.value && onPick(e.target.value)}
       aria-label={label}
-      className="rounded-lg border border-input bg-background px-3 py-1.5 text-sm font-medium hover:bg-accent disabled:opacity-50"
+      className="rounded-full border border-input bg-background px-3 py-1.5 text-sm font-medium hover:bg-accent disabled:opacity-50"
     >
       <option value="">{label}…</option>
       {options.map(([v, l]) => (

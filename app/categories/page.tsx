@@ -34,7 +34,7 @@ export default async function CategoriesPage() {
             <Link
               key={category.id}
               href={`/categories/${category.slug}`}
-              className="border border-input rounded-xl p-6 hover:border-primary/50 hover:bg-accent/50 hover:shadow-lg transition-all group"
+              className="border border-border rounded-xl p-6 hover:border-primary/50 hover:bg-accent/50 hover:shadow-pop transition-all group bg-card shadow-card hover:-translate-y-0.5"
             >
               <h2 className="text-xl font-bold group-hover:text-primary transition-colors">{category.name}</h2>
               {category.description && (

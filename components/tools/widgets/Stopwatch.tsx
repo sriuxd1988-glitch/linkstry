@@ -91,7 +91,7 @@ export default function Stopwatch() {
         <button onClick={reset} disabled={!elapsed} className="h-14 w-14 rounded-full border border-input hover:bg-accent disabled:opacity-40 flex items-center justify-center" aria-label="Reset">
           <RotateCcw className="h-5 w-5" />
         </button>
-        <button onClick={toggle} className="h-14 px-8 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-2 font-medium">
+        <button onClick={toggle} className="h-14 px-8 rounded-full bg-primary text-primary-foreground hover:bg-primary-hover flex items-center gap-2 font-medium">
           {running ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
           {running ? 'Pause' : elapsed ? 'Resume' : 'Start'}
         </button>

@@ -420,7 +420,7 @@ export default function OnlineNotepad({ example }: WidgetProps) {
   const sidebar = (
     <aside className={cn('flex min-h-0 flex-col border-input bg-muted/30', 'lg:w-64 lg:border-r', sidebarOpen ? 'border-b' : 'hidden lg:flex')} aria-label="Your notes">
       <div className="space-y-2 p-3">
-        <button type="button" onClick={createNote} className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+        <button type="button" onClick={createNote} className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover">
           <Plus className="h-4 w-4" /> New note
         </button>
         <div className="relative">

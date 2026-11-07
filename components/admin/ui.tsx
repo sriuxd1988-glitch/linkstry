@@ -146,7 +146,7 @@ export function ImageUpload({
           )}
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => input.current?.click()} disabled={busy} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-60">
+          <button type="button" onClick={() => input.current?.click()} disabled={busy} className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-60">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ImageUp className="h-4 w-4" aria-hidden />}
             {value ? 'Replace' : 'Upload'}
           </button>
@@ -211,7 +211,7 @@ export function SaveBar({ dirty, saving, onSave, onReset, error, savedAt }: { di
         <button type="button" onClick={onReset} disabled={!dirty || saving} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-40">
           <RotateCcw className="h-4 w-4" aria-hidden /> Discard
         </button>
-        <button type="button" onClick={onSave} disabled={!dirty || saving} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
+        <button type="button" onClick={onSave} disabled={!dirty || saving} className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-50">
           {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />} Save and publish
         </button>
       </div>

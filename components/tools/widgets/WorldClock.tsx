@@ -149,7 +149,7 @@ export default function WorldClock() {
             <option key={z} value={z} />
           ))}
         </datalist>
-        <button type="submit" className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-1">
+        <button type="submit" className="px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary-hover flex items-center gap-1">
           <Plus className="h-4 w-4" /> Add
         </button>
       </form>

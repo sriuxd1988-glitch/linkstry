@@ -49,8 +49,8 @@ export function contrastRatio(a: string, b: string) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const WHITE_TEXT = '#F8FAFC';
-const DARK_TEXT = '#0F172A';
+export const WHITE_TEXT = '#F8FAFC';
+const DARK_TEXT = '#1A1A1C';
 
 /** Text colour for buttons filled with the brand colour: whichever of near-white or near-black reads better */
 export const textOn = (hex: string) => (contrastRatio(hex, WHITE_TEXT) >= contrastRatio(hex, DARK_TEXT) ? WHITE_TEXT : DARK_TEXT);
@@ -68,29 +68,30 @@ const triple = (hex: string) => {
 
 // Tailwind's grey families as [hue, saturation] plus the lightness of each shade used
 type Shade = 50 | 100 | 200 | 300 | 400 | 500 | 700 | 800 | 900 | 950;
-const PALETTES: Record<Exclude<Neutral, 'slate'>, Record<Shade, string>> = {
+const PALETTES: Record<Exclude<Neutral, 'cool'>, Record<Shade, string>> = {
+  slate: { 50: '210 40% 98%', 100: '210 40% 96.1%', 200: '214.3 31.8% 91.4%', 300: '212.7 26.8% 83.9%', 400: '215 20.2% 65.1%', 500: '215.4 16.3% 46.9%', 700: '215.3 25% 26.7%', 800: '217.2 32.6% 17.5%', 900: '222.2 47.4% 11.2%', 950: '222.2 84% 4.9%' },
   gray: { 50: '210 20% 98%', 100: '220 14.3% 95.9%', 200: '220 13% 91%', 300: '216 12.2% 83.9%', 400: '217.9 10.6% 64.9%', 500: '220 8.9% 46.1%', 700: '216.9 19.1% 26.7%', 800: '215 27.9% 16.9%', 900: '220.9 39.3% 11%', 950: '224 71.4% 4.1%' },
   zinc: { 50: '0 0% 98%', 100: '240 4.8% 95.9%', 200: '240 5.9% 90%', 300: '240 4.9% 83.9%', 400: '240 5% 64.9%', 500: '240 3.8% 46.1%', 700: '240 5.3% 26.1%', 800: '240 3.7% 15.9%', 900: '240 5.9% 10%', 950: '240 10% 3.9%' },
   neutral: { 50: '0 0% 98%', 100: '0 0% 96.1%', 200: '0 0% 89.8%', 300: '0 0% 83.1%', 400: '0 0% 63.9%', 500: '0 0% 45.1%', 700: '0 0% 25.1%', 800: '0 0% 14.9%', 900: '0 0% 9%', 950: '0 0% 3.9%' },
   stone: { 50: '60 9.1% 97.8%', 100: '60 4.8% 95.9%', 200: '20 5.9% 90%', 300: '24 5.7% 82.9%', 400: '24 5.4% 63.9%', 500: '25 5.3% 44.7%', 700: '33.3 5.5% 32.4%', 800: '30 6.3% 25.1%', 900: '24 9.8% 10%', 950: '20 14.3% 4.1%' },
 };
 
-// globals.css values, needed when a preview has to show the defaults explicitly
-const SLATE = {
+// globals.css values (the design system's cool greys), needed when a preview has to show the defaults explicitly
+const COOL = {
   light: {
-    background: '0 0% 100%', foreground: '222.2 84% 4.9%', card: '0 0% 100%', 'card-foreground': '222.2 84% 4.9%', popover: '0 0% 100%', 'popover-foreground': '222.2 84% 4.9%',
-    secondary: '210 40% 96.1%', 'secondary-foreground': '222.2 47.4% 11.2%', muted: '210 40% 96.1%', 'muted-foreground': '215.4 16.3% 46.9%', accent: '210 40% 96.1%', 'accent-foreground': '222.2 47.4% 11.2%',
-    border: '214.3 31.8% 88%', input: '214.3 31.8% 84%',
+    background: '0 0% 100%', foreground: '240 13.5% 14.5%', card: '0 0% 100%', 'card-foreground': '240 13.5% 14.5%', popover: '0 0% 100%', 'popover-foreground': '240 13.5% 14.5%',
+    secondary: '240 14.3% 97.3%', 'secondary-foreground': '240 3.7% 10.6%', muted: '240 14.3% 97.3%', 'muted-foreground': '240 5% 42.9%', accent: '240 16.7% 95.3%', 'accent-foreground': '240 3.7% 10.6%',
+    border: '240 12.5% 90.6%', input: '240 10.3% 84.7%',
   },
   dark: {
-    background: '222.2 84% 4.9%', foreground: '210 40% 98%', card: '222.2 84% 4.9%', 'card-foreground': '210 40% 98%', popover: '222.2 84% 4.9%', 'popover-foreground': '210 40% 98%',
-    secondary: '217.2 32.6% 17.5%', 'secondary-foreground': '210 40% 98%', muted: '217.2 32.6% 17.5%', 'muted-foreground': '215 20.2% 65.1%', accent: '217.2 32.6% 17.5%', 'accent-foreground': '210 40% 98%',
-    border: '217.2 32.6% 20%', input: '217.2 32.6% 26%',
+    background: '240 18.5% 5.3%', foreground: '240 17.2% 94.3%', card: '240 10.7% 11%', 'card-foreground': '240 17.2% 94.3%', popover: '240 10.7% 11%', 'popover-foreground': '240 17.2% 94.3%',
+    secondary: '240 10.8% 12.7%', 'secondary-foreground': '240 17.2% 94.3%', muted: '240 10.8% 12.7%', 'muted-foreground': '240 8.3% 69.2%', accent: '240 10% 15.7%', 'accent-foreground': '240 17.2% 94.3%',
+    border: '240 9.7% 18.2%', input: '240 8.7% 24.9%',
   },
 };
 
 function neutralVars(neutral: Neutral, full: boolean) {
-  if (neutral === 'slate') return full ? SLATE : null; // globals.css already holds the slate values
+  if (neutral === 'cool') return full ? COOL : null; // globals.css already holds the design system's greys
   const p = PALETTES[neutral];
   const light = {
     background: '0 0% 100%', foreground: p[950], card: '0 0% 100%', 'card-foreground': p[950], popover: '0 0% 100%', 'popover-foreground': p[950],
@@ -106,8 +107,9 @@ function neutralVars(neutral: Neutral, full: boolean) {
 }
 
 // Tailwind v4 reads rounded-* sizes from these variables; each setting scales the default scale
-const RADIUS_SCALE: Record<Radius, number> = { none: 0, sm: 0.5, md: 1, lg: 1.5, xl: 2 };
-const TW_RADII = { sm: 0.25, md: 0.375, lg: 0.5, xl: 0.75, '2xl': 1, '3xl': 1.5 };
+const RADIUS_SCALE: Record<Radius, number> = { none: 0, sm: 0.6, md: 1, lg: 1.35, xl: 1.75 };
+// The design system's corners (globals.css): fields 12px, cards 16px, panels 24px
+const TW_RADII = { sm: 0.375, md: 0.5, lg: 0.75, xl: 1, '2xl': 1.5, '3xl': 2 };
 
 const block = (selector: string, vars: Record<string, string>) => `${selector}{${Object.entries(vars).map(([k, v]) => `--${k}:${v}`).join(';')}}`;
 
@@ -120,7 +122,7 @@ export function designCss(d: Design, fontVar: (key: Design['font']) => string, o
   const light: Record<string, string> = {};
   const dark: Record<string, string> = {};
 
-  if (full || d.primary.toUpperCase() !== '#4F46E5') {
+  if (full || d.primary.toUpperCase() !== '#864FFE') {
     const darkPrimary = darkShade(d.primary);
     Object.assign(light, { primary: triple(d.primary), ring: triple(d.primary), 'primary-foreground': triple(textOn(d.primary)) });
     Object.assign(dark, { primary: triple(darkPrimary), ring: triple(darkPrimary), 'primary-foreground': triple(textOn(darkPrimary)) });
@@ -133,10 +135,10 @@ export function designCss(d: Design, fontVar: (key: Design['font']) => string, o
   if (full || d.radius !== 'md') {
     const scale = RADIUS_SCALE[d.radius];
     for (const [k, v] of Object.entries(TW_RADII)) light[`radius-${k}`] = `${+(v * scale).toFixed(4)}rem`;
-    light.radius = `${0.5 * scale}rem`;
+    light.radius = `${0.75 * scale}rem`;
   }
   light['font-body'] = `var(${fontVar(d.font)})`;
-  light['font-heading'] = `var(${fontVar(d.headingFont)})`;
+  light['font-heading-face'] = `var(${fontVar(d.headingFont)})`;
 
   // Both blocks are needed: these rules sit outside the CSS layers, so a :root rule here would also beat globals.css's .dark
   return [block(scope, light), Object.keys(dark).length ? block(`${scope}.dark`, dark) : ''].join('');

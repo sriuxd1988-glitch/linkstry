@@ -1,48 +1,30 @@
 /* Blog / tool guides. Ported from the guide page design; scoped to the blog via CSS modules. */
 
 .page {
-  --ink: #10213d;
-  --muted: #5d6b82;
-  --blue: #0969f5;
-  --line: #e6ebf2;
-  --soft: #f3f6fa;
-  --orange: #ff4b1f;
-  --line-2: #d9e1ec;
-  --page-bg: #fff;
-  --surface: #fff;
-  --ink-2: #344763;
-  --blue-line: #c7d9f8;
-  --blue-soft: #f4f8ff;
-  --blue-ink: #0759cb;
-  --warm-1: #fff5eb;
-  --warm-2: #ffe8e3;
-  --warm-3: #ffd9d2;
-  --warm-line: #f4dfb4;
-  --warm-soft: #fffaf0;
+  /* Colours come from the site's design system (app/globals.css), so they follow the theme and the admin's brand colour */
+  --ink: hsl(var(--foreground));
+  --muted: hsl(var(--muted-foreground));
+  --blue: hsl(var(--primary));
+  --line: hsl(var(--border));
+  --soft: hsl(var(--muted));
+  --orange: hsl(var(--primary));
+  --line-2: hsl(var(--input));
+  --page-bg: hsl(var(--background));
+  --surface: hsl(var(--card));
+  --ink-2: color-mix(in oklab, hsl(var(--foreground)) 82%, hsl(var(--background)));
+  --blue-line: color-mix(in oklab, hsl(var(--primary)) 30%, hsl(var(--background)));
+  --blue-soft: color-mix(in oklab, hsl(var(--primary)) 6%, hsl(var(--background)));
+  --blue-ink: var(--primary-hover);
+  --warm-1: color-mix(in oklab, hsl(var(--primary)) 4%, hsl(var(--background)));
+  --warm-2: color-mix(in oklab, hsl(var(--primary)) 10%, hsl(var(--background)));
+  --warm-3: color-mix(in oklab, hsl(var(--primary)) 16%, hsl(var(--background)));
+  --warm-line: color-mix(in oklab, var(--accent-yellow) 60%, hsl(var(--background)));
+  --warm-soft: color-mix(in oklab, var(--accent-yellow) 16%, hsl(var(--background)));
   background: var(--page-bg);
   color: var(--ink);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-}
-:global(.dark) .page {
-  --ink: #e2e8f0;
-  --muted: #94a3b8;
-  --blue: #6ea8ff;
-  --line: #243044;
-  --soft: #172033;
-  --line-2: #2a3850;
-  --page-bg: #020817;
-  --surface: #0b1424;
-  --ink-2: #cbd5e1;
-  --blue-line: #27406b;
-  --blue-soft: #0f1e38;
-  --blue-ink: #8ab4ff;
-  --warm-1: #2a1a14;
-  --warm-2: #31170f;
-  --warm-3: #3a1a10;
-  --warm-line: #4a3a1a;
-  --warm-soft: #1f1a0e;
 }
 
 .page a {
