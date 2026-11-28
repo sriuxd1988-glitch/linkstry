@@ -26,7 +26,11 @@ interface Props {
 
 // Every published post is pre-rendered; ones published later render on first visit. Saving in the admin refreshes them.
 export async function generateStaticParams() {
-  return (await loadPosts()).map((p) => ({ slug: p.slug }));
+  try {
+    return (await loadPosts()).map((p) => ({ slug: p.slug }));
+  } catch {
+    return [];
+  }
 }
 export const revalidate = 3600;
 

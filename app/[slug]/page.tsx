@@ -11,7 +11,11 @@ interface Props {
 // Privacy, terms, cookies and pages made in the admin panel live at the top level (yoursite.com/refund-policy).
 // Every published page is pre-rendered; saving in the admin refreshes it at once.
 export async function generateStaticParams() {
-  return (await loadPages()).map((p) => ({ slug: p.slug }));
+  try {
+    return (await loadPages()).map((p) => ({ slug: p.slug }));
+  } catch {
+    return [];
+  }
 }
 export const revalidate = 3600;
 

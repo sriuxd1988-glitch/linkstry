@@ -122,7 +122,7 @@ const faqs = (siteName: string) => [
 export default async function AboutPage() {
   const [categories, tools, posts, { branding }] = await Promise.all([
     loadCategories(),
-    prisma.tool.findMany({ where: { status: 'PUBLISHED' }, select: { slug: true, name: true, mode: true } }),
+    prisma.tool.findMany({ where: { status: 'PUBLISHED' }, select: { slug: true, name: true, mode: true } }).catch(() => []),
     loadPosts(),
     getSiteConfig(),
   ]);

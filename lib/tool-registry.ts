@@ -73,18 +73,23 @@ export async function loadToolBySlug(slug: string): Promise<ToolDefinition | nul
  * Load tool by ID (for admin)
  */
 export async function loadToolById(id: string): Promise<ToolDefinition | null> {
-  const tool = await prisma.tool.findUnique({
-    where: { id },
-    include: {
-      category: true,
-      faqs: { orderBy: { sortOrder: 'asc' } },
-      seo: true,
-    },
-  });
+  try {
+    const tool = await prisma.tool.findUnique({
+      where: { id },
+      include: {
+        category: true,
+        faqs: { orderBy: { sortOrder: 'asc' } },
+        seo: true,
+      },
+    });
 
-  if (!tool) return null;
+    if (!tool) return null;
 
-  return convertDbToolToDefinition(tool);
+    return convertDbToolToDefinition(tool);
+  } catch (err) {
+    console.warn(`Database unavailable in loadToolById(${id}):`, err instanceof Error ? err.message : err);
+    return null;
+  }
 }
 
 /**
@@ -297,41 +302,51 @@ export async function loadToolsByCategory(query?: string) {
  * Get featured tools
  */
 export async function getFeaturedTools(limit = 6): Promise<ToolDefinition[]> {
-  const tools = await prisma.tool.findMany({
-    where: {
-      status: 'PUBLISHED',
-      featured: true,
-    },
-    include: {
-      category: true,
-      seo: true,
-    },
-    orderBy: { sortOrder: 'asc' },
-    take: limit,
-  });
+  try {
+    const tools = await prisma.tool.findMany({
+      where: {
+        status: 'PUBLISHED',
+        featured: true,
+      },
+      include: {
+        category: true,
+        seo: true,
+      },
+      orderBy: { sortOrder: 'asc' },
+      take: limit,
+    });
 
-  return tools.map(convertDbToolToDefinition);
+    return tools.map(convertDbToolToDefinition);
+  } catch (err) {
+    console.warn('Database unavailable in getFeaturedTools:', err instanceof Error ? err.message : err);
+    return [];
+  }
 }
 
 /**
  * Search tools
  */
 export async function searchTools(query: string): Promise<ToolDefinition[]> {
-  const tools = await prisma.tool.findMany({
-    where: {
-      status: 'PUBLISHED',
-      OR: [
-        { name: { contains: query, mode: 'insensitive' } },
-        { shortDesc: { contains: query, mode: 'insensitive' } },
-        { slug: { contains: query, mode: 'insensitive' } },
-      ],
-    },
-    include: {
-      category: true,
-      seo: true,
-    },
-    orderBy: { sortOrder: 'asc' },
-  });
+  try {
+    const tools = await prisma.tool.findMany({
+      where: {
+        status: 'PUBLISHED',
+        OR: [
+          { name: { contains: query, mode: 'insensitive' } },
+          { shortDesc: { contains: query, mode: 'insensitive' } },
+          { slug: { contains: query, mode: 'insensitive' } },
+        ],
+      },
+      include: {
+        category: true,
+        seo: true,
+      },
+      orderBy: { sortOrder: 'asc' },
+    });
 
-  return tools.map(convertDbToolToDefinition);
+    return tools.map(convertDbToolToDefinition);
+  } catch (err) {
+    console.warn(`Database unavailable in searchTools(${query}):`, err instanceof Error ? err.message : err);
+    return [];
+  }
 }

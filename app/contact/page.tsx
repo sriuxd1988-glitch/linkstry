@@ -49,7 +49,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
       where: { status: 'PUBLISHED', category: { status: 'ACTIVE' } },
       select: { slug: true, name: true, category: { select: { name: true, sortOrder: true } } },
       orderBy: [{ category: { sortOrder: 'asc' } }, { name: 'asc' }],
-    }),
+    }).catch(() => []),
     searchParams,
   ]);
   const toolOptions = tools.map((t) => ({ slug: t.slug, name: t.name, category: t.category.name }));
