@@ -162,6 +162,10 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 }
 
 export async function generateStaticParams() {
-  const categories = await loadCategories();
-  return categories.map((cat) => ({ slug: cat.slug }));
+  try {
+    const categories = await loadCategories();
+    return categories.map((cat) => ({ slug: cat.slug }));
+  } catch {
+    return [];
+  }
 }

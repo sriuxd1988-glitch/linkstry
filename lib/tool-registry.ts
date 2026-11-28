@@ -16,47 +16,57 @@ const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
  * Load all published tools from database
  */
 export async function loadToolsFromDb(): Promise<ToolDefinition[]> {
-  const tools = await prisma.tool.findMany({
-    where: {
-      status: 'PUBLISHED',
-    },
-    include: {
-      category: true,
-      faqs: {
-        where: { status: 'ACTIVE' },
-        orderBy: { sortOrder: 'asc' },
+  try {
+    const tools = await prisma.tool.findMany({
+      where: {
+        status: 'PUBLISHED',
       },
-      seo: true,
-    },
-    orderBy: [
-      { category: { sortOrder: 'asc' } },
-      { sortOrder: 'asc' },
-      { name: 'asc' },
-    ],
-  });
+      include: {
+        category: true,
+        faqs: {
+          where: { status: 'ACTIVE' },
+          orderBy: { sortOrder: 'asc' },
+        },
+        seo: true,
+      },
+      orderBy: [
+        { category: { sortOrder: 'asc' } },
+        { sortOrder: 'asc' },
+        { name: 'asc' },
+      ],
+    });
 
-  return tools.map(convertDbToolToDefinition);
+    return tools.map(convertDbToolToDefinition);
+  } catch (err) {
+    console.warn('Database unavailable in loadToolsFromDb, returning empty list:', err instanceof Error ? err.message : err);
+    return [];
+  }
 }
 
 /**
  * Load a single tool by slug
  */
 export async function loadToolBySlug(slug: string): Promise<ToolDefinition | null> {
-  const tool = await prisma.tool.findUnique({
-    where: { slug },
-    include: {
-      category: true,
-      faqs: {
-        where: { status: 'ACTIVE' },
-        orderBy: { sortOrder: 'asc' },
+  try {
+    const tool = await prisma.tool.findUnique({
+      where: { slug },
+      include: {
+        category: true,
+        faqs: {
+          where: { status: 'ACTIVE' },
+          orderBy: { sortOrder: 'asc' },
+        },
+        seo: true,
       },
-      seo: true,
-    },
-  });
+    });
 
-  if (!tool) return null;
+    if (!tool) return null;
 
-  return convertDbToolToDefinition(tool);
+    return convertDbToolToDefinition(tool);
+  } catch (err) {
+    console.warn(`Database unavailable in loadToolBySlug(${slug}):`, err instanceof Error ? err.message : err);
+    return null;
+  }
 }
 
 /**
@@ -81,51 +91,61 @@ export async function loadToolById(id: string): Promise<ToolDefinition | null> {
  * Load all active categories
  */
 export async function loadCategories() {
-  const categories = await prisma.toolCategory.findMany({
-    where: { status: 'ACTIVE' },
-    include: {
-      _count: {
-        select: {
-          tools: {
-            where: { status: 'PUBLISHED' },
+  try {
+    const categories = await prisma.toolCategory.findMany({
+      where: { status: 'ACTIVE' },
+      include: {
+        _count: {
+          select: {
+            tools: {
+              where: { status: 'PUBLISHED' },
+            },
           },
         },
       },
-    },
-    orderBy: { sortOrder: 'asc' },
-  });
+      orderBy: { sortOrder: 'asc' },
+    });
 
-  return categories.map(c => ({
-    ...c,
-    toolCount: c._count.tools,
-  }));
+    return categories.map(c => ({
+      ...c,
+      toolCount: c._count.tools,
+    }));
+  } catch (err) {
+    console.warn('Database unavailable in loadCategories, returning empty list:', err instanceof Error ? err.message : err);
+    return [];
+  }
 }
 
 /**
  * Load category by slug with its tools
  */
 export async function loadCategoryWithTools(slug: string) {
-  const category = await prisma.toolCategory.findUnique({
-    where: { slug },
-    include: {
-      tools: {
-        where: { status: 'PUBLISHED' },
-        orderBy: { sortOrder: 'asc' },
-        include: {
-          seo: true,
+  try {
+    const category = await prisma.toolCategory.findUnique({
+      where: { slug },
+      include: {
+        tools: {
+          where: { status: 'PUBLISHED' },
+          orderBy: { sortOrder: 'asc' },
+          include: {
+            seo: true,
+          },
         },
       },
-    },
-  });
+    });
 
-  if (!category || category.status !== 'ACTIVE') return null;
+    if (!category || category.status !== 'ACTIVE') return null;
 
-  const { tools, ...rest } = category;
-  return {
-    ...rest,
-    toolCount: tools.length,
-    tools: tools.map((tool) => convertDbToolToDefinition({ ...tool, category: rest })),
-  };
+    const { tools, ...rest } = category;
+    return {
+      ...rest,
+      toolCount: tools.length,
+      tools: tools.map((tool) => convertDbToolToDefinition({ ...tool, category: rest })),
+    };
+  } catch (err) {
+    console.warn(`Database unavailable in loadCategoryWithTools(${slug}):`, err instanceof Error ? err.message : err);
+    return null;
+  }
 }
 
 /**
