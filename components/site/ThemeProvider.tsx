@@ -5,11 +5,11 @@ import { usePathname } from 'next/navigation';
 import { ThemeProvider as NextThemesProvider } from 'next-themes';
 
 /**
- * Light/dark theme: starts with the Design system default (usually the device setting) until the visitor picks one in the header.
+ * Light/dark theme: starts with the Design system default (dark unless changed in the admin) until the visitor picks one in the header.
  * Embedded calculators (/embed/...?theme=dark) show the theme the host site asked for,
  * without changing the visitor's own saved choice for this site.
  */
-export function ThemeProvider({ children, defaultTheme = 'system' }: { children: React.ReactNode; defaultTheme?: 'system' | 'light' | 'dark' }) {
+export function ThemeProvider({ children, defaultTheme = 'dark' }: { children: React.ReactNode; defaultTheme?: 'system' | 'light' | 'dark' }) {
   const pathname = usePathname();
   const [forced, setForced] = useState<string | undefined>();
   useEffect(() => {

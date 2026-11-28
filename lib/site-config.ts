@@ -62,7 +62,7 @@ export const DesignSchema = z.object({
 export type Design = z.infer<typeof DesignSchema>;
 
 export const DEFAULT_BRANDING: Branding = {
-  siteName: 'AllTools',
+  siteName: 'Linkstry',
   tagline: 'Free Online Tools, Calculators & Converters',
   description: 'Free online tools: EMI, SIP, GST and BMI calculators, image compressor, PDF merger, JSON formatter and unit converters. Private and instant, no sign-up.',
   logoType: 'icon',
@@ -80,7 +80,7 @@ export const DEFAULT_DESIGN: Design = {
   radius: 'md',
   font: 'inter',
   headingFont: 'inter-tight',
-  defaultTheme: 'system',
+  defaultTheme: 'dark',
   themeToggle: true,
 };
 
@@ -182,7 +182,7 @@ export type HomeSettings = z.infer<typeof HomeSchema>;
 const link = (label: string, href: string): NavLink => ({ label, href, newTab: false });
 
 export const DEFAULT_HEADER: HeaderSettings = {
-  links: [link('About', '/about'), link('Categories', '/categories'), link('All Tools', '/tools'), link('Blog', '/blog'), link('Contact', '/contact')],
+  links: [link('About', '/about'), link('Categories', '/categories'), link('All Tools', '/tools'), link('Pricing', '/pricing'), link('Blog', '/blog'), link('Contact', '/contact')],
   showSearch: true,
   showLogin: true,
 };
@@ -193,7 +193,7 @@ export const DEFAULT_FOOTER: FooterSettings = {
   about: '',
   columns: [
     { title: 'Tools', links: [link('All Tools', '/tools'), link('Categories', '/categories'), link('Guides', '/blog'), link('Sitemap', '/sitemap')] },
-    { title: 'Company', links: [link('About Us', '/about'), link('Contact', '/contact'), link('Suggest a Tool', '/contact?topic=tool-request')] },
+    { title: 'Company', links: [link('About Us', '/about'), link('Pricing', '/pricing'), link('Contact', '/contact'), link('Suggest a Tool', '/contact?topic=tool-request')] },
     { title: 'Legal', links: [link('Privacy Policy', '/privacy'), link('Terms of Service', '/terms'), link('Cookies Policy', '/cookies')] },
   ],
   social: { x: '', facebook: '', instagram: '', linkedin: '', youtube: '', github: '' },
@@ -271,7 +271,7 @@ export const DEFAULT_PLANS: PlanSettings = {
   paidAvailable: false,
   buttonLabel: 'Get Pro',
   buttonHref: '/contact',
-  pricingPage: false,
+  pricingPage: true,
 };
 
 // ---------- System and ads (Batch A6) ----------

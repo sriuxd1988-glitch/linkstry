@@ -12,7 +12,7 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: 'Sitemap',
-  description: 'Every tool, category and guide on AllTools on one page.',
+  description: 'Every tool, category and guide on Linkstry on one page.',
   alternates: { canonical: '/sitemap' },
 };
 
@@ -47,7 +47,7 @@ export default async function SitemapPage() {
       <main className="container mx-auto px-4 py-12">
         <h1 className="mb-3 text-4xl font-bold">Sitemap</h1>
         <p className="mb-10 text-lg text-muted-foreground">
-          All {toolCount} tools in {groups.length} categories, plus {posts.length} guides - everything on AllTools on one page.
+          All {toolCount} tools in {groups.length} categories, plus {posts.length} guides - everything on Linkstry on one page.
         </p>
 
         <nav aria-label="Site pages" className="mb-12">

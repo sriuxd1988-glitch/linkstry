@@ -93,7 +93,7 @@ async function recordDemo(): Promise<Blob> {
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 40px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('AllTools', 320, 70);
+      ctx.fillText('Linkstry', 320, 70);
       if (t < 4) requestAnimationFrame(frame);
       else resolve();
     };

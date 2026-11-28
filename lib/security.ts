@@ -162,7 +162,7 @@ export async function safeFetch(
       signal: controller.signal,
       redirect: 'manual', // Don't follow redirects automatically
       headers: {
-        'User-Agent': 'AllTools/1.0 (+https://alltools.local)',
+        'User-Agent': 'Linkstry/1.0 (+https://linkstry.com)',
         ...options.headers,
       },
     });

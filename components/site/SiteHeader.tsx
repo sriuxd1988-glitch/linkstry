@@ -34,7 +34,7 @@ export function SiteHeader({ active }: { active?: SiteSection }) {
   return (
     <>
       <AnnouncementBar announcement={announcement} />
-      <header className="border-b border-border">
+      <header className="sticky top-0 z-50 backdrop-blur-md bg-background/85 border-b border-border/80 transition-all">
         <div className="container mx-auto flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 lg:flex-nowrap lg:gap-x-5 lg:py-4 xl:gap-x-6">
           <SiteLogoLink className="shrink-0" />
           {header.showSearch && (

@@ -26,6 +26,7 @@ export const clientModules: Record<string, () => Promise<ProcessorMap>> = {
   mathplus: () => import('./modules/mathplus').then((m) => m.processors),
   science: () => import('./modules/science').then((m) => m.processors),
   home: () => import('./modules/home').then((m) => m.processors),
+  extras: () => import('./modules/extras').then((m) => m.processors),
 };
 
 /**

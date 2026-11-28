@@ -517,5 +517,19 @@ export const BUILT_IN_POSTS: BlogPostView[] = ARTICLES.map((a) => ({ ...a, id: a
 /** "All Tools" plus every category in use, in listing order */
 export const blogCategories = (posts: { category: string }[]) => ['All Tools', ...new Set(posts.map((p) => p.category))];
 
+export interface BlogCategorySummary {
+  name: string;
+  count: number;
+  /** The first post's icon stands for the category */
+  icon: BlogIcon;
+}
+
+/** Every category with its post count and icon, "All Tools" first, for the blog sidebar */
+export const categorySummary = (posts: { category: string; icon: BlogIcon }[]): BlogCategorySummary[] =>
+  blogCategories(posts).map((name) => {
+    const inCategory = name === 'All Tools' ? posts : posts.filter((p) => p.category === name);
+    return { name, count: inCategory.length, icon: name === 'All Tools' ? 'sparkles' : (inCategory[0]?.icon ?? 'sparkles') };
+  });
+
 export const BLOG_ICONS: BlogIcon[] = ['sparkles', 'calculator', 'network', 'code-2', 'image', 'braces', 'terminal', 'search-check', 'file-text', 'shield-check', 'arrow-left-right', 'files'];
 

@@ -15,7 +15,7 @@ export function newCode(length = CODE_LENGTH) {
 }
 
 /** Words that could be mistaken for site pages or used to impersonate us */
-const RESERVED = new Set(['admin', 'api', 'login', 'logout', 'signup', 'account', 'settings', 'help', 'support', 'about', 'contact', 'privacy', 'terms', 'blog', 'tools', 'pro', 'pricing', 'billing', 'password', 'verify', 'security', 'alltools', 'official', 'paypal', 'bank']);
+const RESERVED = new Set(['admin', 'api', 'login', 'logout', 'signup', 'account', 'settings', 'help', 'support', 'about', 'contact', 'privacy', 'terms', 'blog', 'tools', 'pro', 'pricing', 'billing', 'password', 'verify', 'security', 'linkstry', 'alltools', 'official', 'paypal', 'bank']);
 
 /** Shorteners whose only job is hiding the destination; brand links like youtu.be or amzn.to are fine */
 const GENERIC_SHORTENERS = new Set(['bit.ly', 'bitly.com', 'j.mp', 'tinyurl.com', 'goo.gl', 'ow.ly', 'buff.ly', 'is.gd', 'v.gd', 'rebrand.ly', 'cutt.ly', 'shorturl.at', 'rb.gy', 't.ly', 'tiny.cc', 'bl.ink', 'shorte.st', 'adf.ly', 's.id', 'surl.li', 'urlz.fr', 'x.gd', 'tny.im', 'short.io', 'bit.do', 'clck.ru', 'urlshort.dev', 'shorturl.com']);

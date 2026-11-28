@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function AdminPanelLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
-  if (!user) redirect('/?auth=login&next=/admin/dashboard');
+  if (!user) redirect('/login?next=/admin/dashboard');
 
   if (user.plan !== 'admin') {
     return (

@@ -51,21 +51,21 @@ describe('Google and Facebook sign-in', () => {
   });
 
   it('builds the provider sign-in URL', () => {
-    const g = new URL(authorizationUrl('google', 'https://alltools.in', 'abc', env));
+    const g = new URL(authorizationUrl('google', 'https://linkstry.com', 'abc', env));
     expect(g.origin + g.pathname).toBe('https://accounts.google.com/o/oauth2/v2/auth');
     expect(Object.fromEntries(g.searchParams)).toMatchObject({
       client_id: 'gid',
-      redirect_uri: 'https://alltools.in/api/auth/oauth/google/callback',
+      redirect_uri: 'https://linkstry.com/api/auth/oauth/google/callback',
       response_type: 'code',
       scope: 'openid email profile',
       state: 'abc',
     });
     expect(g.searchParams.has('client_secret')).toBe(false);
 
-    const f = new URL(authorizationUrl('facebook', 'https://alltools.in', 'xyz', env));
+    const f = new URL(authorizationUrl('facebook', 'https://linkstry.com', 'xyz', env));
     expect(f.hostname).toBe('www.facebook.com');
     expect(f.searchParams.get('scope')).toBe('email,public_profile');
-    expect(f.searchParams.get('redirect_uri')).toBe(callbackUrl('https://alltools.in', 'facebook'));
+    expect(f.searchParams.get('redirect_uri')).toBe(callbackUrl('https://linkstry.com', 'facebook'));
   });
 
   it('only trusts a Google email that Google has verified', () => {

@@ -68,7 +68,7 @@ describe('category and list pages', () => {
   it('has a title and description for every category, within limits', () => {
     for (const g of catalog) expect(CATEGORY_SEO[g.category], g.category).toBeDefined();
     for (const seo of [...Object.values(CATEGORY_SEO), ...Object.values(LIST_SEO)]) {
-      expect(seo.title.length + ' | AllTools'.length, seo.title).toBeLessThanOrEqual(60);
+      expect(seo.title.length + ' | Linkstry'.length, seo.title).toBeLessThanOrEqual(60);
       expect(fill(seo.description, 225).length, seo.title).toBeLessThanOrEqual(160);
       expect(fill(seo.description, 225).length, seo.title).toBeGreaterThanOrEqual(120);
     }
@@ -77,8 +77,8 @@ describe('category and list pages', () => {
 
 describe('SEO checker', () => {
   it('flags long titles, short descriptions and missing keywords', () => {
-    expect(auditPage({ fullTitle: 'BMI Calculator – Free, With Formula & Steps | AllTools', description: 'x'.repeat(130), keyword: 'bmi calculator' })).toEqual([]);
-    const issues = auditPage({ fullTitle: 'A very long title that goes on and on well past the sixty characters | AllTools', description: 'Too short.', keyword: 'emi calculator' });
+    expect(auditPage({ fullTitle: 'BMI Calculator – Free, With Formula & Steps | Linkstry', description: 'x'.repeat(130), keyword: 'bmi calculator' })).toEqual([]);
+    const issues = auditPage({ fullTitle: 'A very long title that goes on and on well past the sixty characters | Linkstry', description: 'Too short.', keyword: 'emi calculator' });
     expect(issues.map((i) => i.level)).toEqual(['error', 'warn', 'warn', 'warn']);
     expect(auditPage({ fullTitle: 'Fine title for a page | Site', description: 'x'.repeat(130), robots: 'noindex, follow' })[0].text).toBe('Hidden from search results');
   });

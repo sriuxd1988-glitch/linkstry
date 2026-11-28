@@ -10,7 +10,7 @@ import { ContactForm } from '@/components/site/ContactForm';
 
 export const metadata: Metadata = {
   title: 'Contact Us',
-  description: 'Report a bug, suggest a new tool or send feedback to the AllTools team.',
+  description: 'Report a bug, suggest a new tool or send feedback to the Linkstry team.',
   alternates: { canonical: '/contact' },
 };
 
@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic';
 
 const FAQS = [
   {
-    q: 'Is AllTools really free?',
+    q: 'Is Linkstry really free?',
     a: 'Yes. Every tool is free to use, with no account, no sign-up and no usage limits beyond basic abuse protection.',
   },
   {
@@ -80,15 +80,13 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
             </section>
 
             <aside className="space-y-4">
-              {contactEmail && (
-                <InfoCard icon={Mail} title="Prefer email?">
-                  Write to us directly at{' '}
-                  <a href={`mailto:${contactEmail}`} className="font-medium text-primary hover:underline break-all">
-                    {contactEmail}
-                  </a>
-                  .
-                </InfoCard>
-              )}
+              <InfoCard icon={Mail} title="Prefer email?">
+                Write to us directly at{' '}
+                <a href={`mailto:${contactEmail || 'contact@linkstry.com'}`} className="font-medium text-primary hover:underline break-all">
+                  {contactEmail || 'contact@linkstry.com'}
+                </a>
+                .
+              </InfoCard>
               <InfoCard icon={Clock} title="What happens next">
                 We read every message. Bug reports are checked first, and tool ideas go on the list for upcoming releases. If you asked a
                 question, we reply by email.

@@ -114,7 +114,7 @@ export const batch4ImageTools: CatalogTool[] = [
       privacy: PRIVACY,
       examples: [
         { label: 'Transparent logo', input: { sampleImage: LOGO } },
-        { label: 'Logo on rounded colour', input: { sampleImage: LOGO, background: 'color', bgColor: '#0f172a', radius: 20, padding: 14, appName: 'AllTools Demo', themeColor: '#0f172a' } },
+        { label: 'Logo on rounded colour', input: { sampleImage: LOGO, background: 'color', bgColor: '#0f172a', radius: 20, padding: 14, appName: 'Linkstry Demo', themeColor: '#0f172a' } },
       ],
     },
     faqs: [

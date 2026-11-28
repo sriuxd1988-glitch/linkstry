@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LayoutGrid, List, Search, SearchX, X } from 'lucide-react';
-import { blogCategories, type BlogPostView } from '@/lib/blog/articles';
+import { blogCategories, categorySummary, type BlogPostView } from '@/lib/blog/articles';
 import { ArticleCard } from './ArticleCard';
 import { LAST_LISTING_KEY } from './BackToGuides';
+import { BlogSidebar } from './BlogSidebar';
 import styles from '@/app/blog/blog.module.css';
 
 type Sort = 'popular' | 'az' | 'za';
@@ -12,8 +13,7 @@ type View = 'grid' | 'list';
 
 /** The blog's posts, filtered and sorted in the browser. `posts` come from the database (see lib/blog/posts.ts). */
 export function BlogListing({ posts }: { posts: BlogPostView[] }) {
-  const BLOG_CATEGORIES = useMemo(() => blogCategories(posts), [posts]);
-  const COUNTS = useMemo(() => Object.fromEntries(BLOG_CATEGORIES.map((c) => [c, c === 'All Tools' ? posts.length : posts.filter((a) => a.category === c).length])), [BLOG_CATEGORIES, posts]);
+  const categories = useMemo(() => categorySummary(posts), [posts]);
   const [category, setCategory] = useState('All Tools');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<Sort>('popular');
@@ -74,16 +74,10 @@ export function BlogListing({ posts }: { posts: BlogPostView[] }) {
   };
 
   return (
-    <>
-      <div className={styles.filters} role="group" aria-label="Filter guides by category">
-        {BLOG_CATEGORIES.map((c) => (
-          <button key={c} type="button" aria-pressed={c === category} className={`${styles.chip} ${c === category ? styles.chipActive : ''}`} onClick={() => setCategory(c)}>
-            {c} <span className={styles.chipCount}>{COUNTS[c]}</span>
-          </button>
-        ))}
-      </div>
+    <div className={styles.layout}>
+      <BlogSidebar categories={categories} active={category} onSelect={setCategory} />
 
-      <section id="articles" aria-labelledby="listing-title">
+      <section id="articles" aria-labelledby="listing-title" className={styles.main}>
         <div className={styles.toolbar}>
           <h2 id="listing-title">
             {category === 'All Tools' ? 'All Tool Guides' : `${category} Guides`}{' '}
@@ -144,6 +138,6 @@ export function BlogListing({ posts }: { posts: BlogPostView[] }) {
           )}
         </div>
       </section>
-    </>
+    </div>
   );
 }

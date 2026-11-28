@@ -74,7 +74,7 @@ describe('Embeddable calculators', () => {
     const code = embedCode({ origin: 'https://alltools.example', slug: 'sip-calculator', name: 'SIP Calculator', theme: 'dark', height: 720 });
     expect(code).toContain('src="https://alltools.example/embed/sip-calculator?theme=dark"');
     expect(code).toContain("e.origin==='https://alltools.example'");
-    expect(code).toContain('<a href="https://alltools.example/tools/sip-calculator">SIP Calculator</a> by AllTools');
+    expect(code).toContain('<a href="https://alltools.example/tools/sip-calculator">SIP Calculator</a> by Linkstry');
   });
 
   it('lets only /embed pages be framed by other sites', async () => {

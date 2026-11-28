@@ -11,7 +11,8 @@ import { SiteFooter } from '@/components/site/SiteFooter';
 import { BlogIcon } from '@/components/blog/BlogIcon';
 import { CoverImage } from '@/components/blog/CoverImage';
 import { ShareButton } from '@/components/blog/ShareButton';
-import { coverUrl } from '@/lib/blog/articles';
+import { categorySummary, coverUrl } from '@/lib/blog/articles';
+import { BlogSidebar } from '@/components/blog/BlogSidebar';
 import { guideContent, readingMinutes } from '@/lib/blog/guide-content';
 import { getPost, loadPosts, neighbours, relatedPosts } from '@/lib/blog/posts';
 import { markdownHeadings, markdownText, readingTime, renderMarkdown } from '@/lib/markdown';
@@ -86,13 +87,14 @@ export default async function ArticlePage({ params }: Props) {
     <div className={styles.page}>
       <SiteHeader active="blog" />
       <main className={styles.wrap}>
-        <article className={styles.detail}>
+        {/* Hero across the whole page, above the categories and the article */}
+        <header className={styles.articleHeader}>
           <BackToGuides className={styles.back}>
             <ArrowLeft size={16} /> Back to all guides
           </BackToGuides>
 
           <div className={styles.detailHero}>
-            <CoverImage image={article.image} alt={`${article.title} cover image`} eager sizes="(max-width: 960px) 100vw, 920px" />
+            <CoverImage image={article.image} alt={`${article.title} cover image`} eager sizes="(max-width: 1440px) 100vw, 1440px" />
             <div className={styles.detailHeroTitle}>
               <div className={styles.category}>
                 <Link href={categoryHref} className={styles.heroCategoryLink}>
@@ -101,6 +103,7 @@ export default async function ArticlePage({ params }: Props) {
                 · {isGuide ? 'TOOL GUIDE' : 'ARTICLE'}
               </div>
               <h1>{article.title}</h1>
+              <p className={styles.detailHeroDesc}>{article.description}</p>
             </div>
           </div>
 
@@ -118,8 +121,14 @@ export default async function ArticlePage({ params }: Props) {
             </span>
           </div>
 
+        </header>
+
+        <div className={`${styles.layout} ${styles.detailLayout}`}>
+          <BlogSidebar categories={categorySummary(posts)} active={article.category} toc={toc} />
+          <article className={`${styles.detail} ${styles.main}`}>
           {toc.length > 1 && (
-            <details className={styles.toc} open>
+            // On wide screens this list sits in the sidebar instead
+            <details className={`${styles.toc} ${styles.tocInline}`} open>
               <summary>
                 <ListOrdered size={16} aria-hidden /> On this page
               </summary>
@@ -187,7 +196,8 @@ export default async function ArticlePage({ params }: Props) {
           <BackToGuides className={styles.back}>
             <ArrowLeft size={16} /> Back to all guides
           </BackToGuides>
-        </article>
+          </article>
+        </div>
       </main>
       <SiteFooter />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />

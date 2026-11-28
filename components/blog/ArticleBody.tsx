@@ -249,7 +249,8 @@ export function buildSections(article: BlogPostView, content: GuideContent): Gui
 export function ArticleBody({ article, sections }: { article: BlogPostView; sections: GuideSection[] }) {
   return (
     <div className={styles.articleContent}>
-      <p>{article.description} This guide explains the basics, shows a practical workflow, and highlights a few things to check before relying on the result.</p>
+      {/* The summary itself is in the hero above */}
+      <p>This guide explains the basics, shows a practical workflow, and highlights a few things to check before relying on the result.</p>
       {sections.map((s) => (
         <section key={s.id} aria-labelledby={s.id}>
           <h2 id={s.id}>{s.title}</h2>

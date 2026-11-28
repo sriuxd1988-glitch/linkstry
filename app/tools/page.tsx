@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { ArrowRight, Search } from 'lucide-react';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
+import { NexsasSectionBadge } from '@/components/ui/NexsasButton';
 
 export async function generateMetadata(): Promise<Metadata> {
   const count = await prisma.tool.count({ where: { status: 'PUBLISHED' } }).catch(() => 400);
@@ -31,32 +32,33 @@ export default async function AllToolsPage({ searchParams }: AllToolsPageProps) 
     <div className="min-h-screen bg-background">
       <SiteHeader active="tools" />
 
-      <main className="container mx-auto px-4 py-12">
+      <main className="container mx-auto px-4 py-16">
         {/* Page Header */}
-        <div className="mb-12 text-center">
-          <h1 className="text-4xl font-bold mb-4">All Tools</h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Explore our complete collection of free online tools, organized by category.
+        <div className="mb-14 text-center">
+          <NexsasSectionBadge>Complete Catalog</NexsasSectionBadge>
+          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-foreground mb-4">All Online Tools</h1>
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            Explore our complete collection of free online tools and utilities, meticulously organized by category.
           </p>
         </div>
 
         {/* Search */}
-        <form action="/tools" method="get" role="search" className="relative max-w-xl mx-auto mb-12">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+        <form action="/tools" method="get" role="search" className="relative max-w-xl mx-auto mb-14">
+          <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <input
             type="search"
             name="q"
             defaultValue={query}
-            placeholder="Search for a tool..."
+            placeholder="Search across 449+ tools..."
             aria-label="Search tools"
-            className="w-full pl-12 pr-4 py-3 border border-input bg-background rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent"
+            className="w-full pl-13 pr-6 py-3.5 border border-border bg-card rounded-full shadow-[0_2px_12px_rgba(0,0,0,0.04)] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[#864FFE] focus:ring-4 focus:ring-[#864FFE]/15 transition-all text-sm sm:text-base"
           />
         </form>
 
         {query && (
-          <p className="text-center text-muted-foreground -mt-8 mb-12">
+          <p className="text-center text-muted-foreground -mt-10 mb-14">
             {toolsByCategory.length === 0 ? 'No tools match' : 'Results for'} &ldquo;{query}&rdquo;{' '}
-            <Link href="/tools" className="text-primary hover:underline">Clear</Link>
+            <Link href="/tools" className="text-primary hover:underline font-semibold ml-1">Clear Search</Link>
           </p>
         )}
 
@@ -64,33 +66,35 @@ export default async function AllToolsPage({ searchParams }: AllToolsPageProps) 
         <div className="space-y-16">
           {toolsByCategory.map(({ slug: categorySlug, name, tools }) => (
             <section key={categorySlug} id={categorySlug}>
-              <div className="flex items-center justify-between mb-6 border-b border-border pb-4">
+              <div className="flex items-center justify-between mb-8 border-b border-border/80 pb-4">
                 <div>
-                  <h2 className="text-2xl font-bold">{name}</h2>
-                  <p className="text-muted-foreground text-sm">{tools.length} {tools.length === 1 ? 'tool' : 'tools'}</p>
+                  <h2 className="text-2xl font-bold tracking-tight text-foreground">{name}</h2>
+                  <p className="text-muted-foreground text-sm mt-0.5">{tools.length} {tools.length === 1 ? 'tool' : 'tools'}</p>
                 </div>
                 <Link
                   href={`/categories/${categorySlug}`}
-                  className="text-sm text-primary hover:underline flex items-center gap-1"
+                  className="text-sm font-semibold text-primary hover:text-primary-hover flex items-center gap-1.5 transition-colors"
                 >
                   View Category <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {tools.map((tool) => (
                   <Link
                     key={tool.id}
                     href={`/tools/${tool.slug}`}
-                    className="rounded-xl border border-border bg-card p-4 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-pop group"
+                    className="rounded-3xl border border-border bg-card p-6 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-pop group flex flex-col justify-between"
                   >
-                    <h3 className="font-medium group-hover:text-primary transition-colors">
-                      {tool.name}
-                      <AccessBadge access={tool.access} />
-                    </h3>
-                    <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{tool.shortDesc}</p>
-                    <div className="mt-2 text-xs text-muted-foreground">
-                      <span className="px-2 py-0.5 bg-muted rounded">{tool.type}</span>
+                    <div>
+                      <h3 className="font-bold text-lg text-foreground group-hover:text-primary transition-colors flex items-center gap-2">
+                        <span>{tool.name}</span>
+                        <AccessBadge access={tool.access} />
+                      </h3>
+                      <p className="mt-2 text-sm text-muted-foreground line-clamp-2 leading-relaxed">{tool.shortDesc}</p>
+                    </div>
+                    <div className="mt-4 pt-3 border-t border-border/50 flex items-center justify-between text-xs font-medium text-muted-foreground">
+                      <span className="px-2.5 py-0.5 bg-muted/60 rounded-full">{tool.type}</span>
                     </div>
                   </Link>
                 ))}

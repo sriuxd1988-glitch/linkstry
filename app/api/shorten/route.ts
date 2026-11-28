@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
   if (!body) return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
   // Locked features are refused here too, not just hidden in the page
   const pro = proFeatureRequested(body);
-  if (pro) return NextResponse.json({ error: `${pro} is part of AllTools Pro, which is coming soon.` }, { status: 403 });
+  if (pro) return NextResponse.json({ error: `${pro} is part of Linkstry Pro, which is coming soon.` }, { status: 403 });
 
   const parsed = ShortenSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Invalid input' }, { status: 400 });

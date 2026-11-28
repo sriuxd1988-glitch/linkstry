@@ -65,11 +65,11 @@ export const encodingCatalog: CatalogCategory = {
       ],
     },
 
-    // 2. URL Encoder/Decoder
+    // 2. URL Encoder/Decoder (two-way suite)
     {
-      name: 'URL Encoder/Decoder',
+      name: 'URL Encoder / Decoder (Suite)',
       slug: 'url-encoder-decoder',
-      shortDesc: 'Encode or decode URL (percent) encoding',
+      shortDesc: 'Two-way encoder and decoder with query parameters table',
       longDesc: 'Percent-encode text for safe use in URLs, or decode %XX sequences back to readable text - including double-encoded URLs - with query parameters listed as a table.',
       type: 'TEXT',
       processorConfig: {
@@ -184,7 +184,7 @@ export const encodingCatalog: CatalogCategory = {
     {
       name: 'URL Encoder',
       slug: 'url-encoder',
-      shortDesc: 'Percent-encode text for use in URLs',
+      shortDesc: 'Percent-encode text, query strings, and paths for URLs',
       longDesc: 'Encode text so it can be safely used in a URL query string or path - with options for form-style "+" spaces and encoding a list line by line.',
       type: 'TEXT',
       processorConfig: {
@@ -217,7 +217,7 @@ export const encodingCatalog: CatalogCategory = {
     {
       name: 'URL Decoder',
       slug: 'url-decoder',
-      shortDesc: 'Decode percent-encoded URLs',
+      shortDesc: 'Decode %XX sequences back to readable text and query params',
       longDesc: 'Turn percent-encoded URL text (%20, %3D, %C3%A9…) back into readable characters, unwrap double encoding, and see the query parameters as a table.',
       type: 'TEXT',
       processorConfig: {

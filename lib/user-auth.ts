@@ -15,7 +15,7 @@ export class SignupsClosed extends Error {}
  * Uses the same sessions table as the admin panel, with its own cookie, so signing in here does not open the admin panel.
  */
 
-export const USER_COOKIE = 'alltools_session';
+export const USER_COOKIE = 'linkstry_session';
 
 export interface SiteUser {
   id: string;
@@ -32,7 +32,8 @@ const userInclude = { roles: { include: { role: true } }, accounts: { select: { 
 
 /** The signed-in user for this request, or null. Cached so a page and its layout share one lookup. */
 export const getCurrentUser = cache(async (): Promise<SiteUser | null> => {
-  const token = (await cookies()).get(USER_COOKIE)?.value;
+  const c = await cookies();
+  const token = c.get(USER_COOKIE)?.value || c.get('alltools_session')?.value;
   if (!token) return null;
 
   const session = await prisma.session.findUnique({ where: { token: hashToken(token) }, include: { user: { include: userInclude } } });

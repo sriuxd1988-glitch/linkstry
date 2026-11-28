@@ -7,6 +7,28 @@ import { rateLimit } from '@/lib/rate-limit';
 import { canUseTool, lockReason } from '@/lib/tool-access';
 import { getCurrentUser } from '@/lib/user-auth';
 import { getSiteConfig } from '@/lib/site-config-server';
+import { loadToolBySlug } from '@/lib/tool-registry';
+
+/**
+ * Tool Definition GET API Route
+ * Returns the tool definition for embedded dashboard execution
+ */
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ slug: string }> }
+) {
+  const { slug } = await params;
+  try {
+    const tool = await loadToolBySlug(slug);
+    if (!tool || tool.status !== 'PUBLISHED') {
+      return NextResponse.json({ error: 'Tool not found' }, { status: 404 });
+    }
+    return NextResponse.json(tool);
+  } catch (error) {
+    console.error('Error fetching tool by slug:', error);
+    return NextResponse.json({ error: 'Failed to fetch tool' }, { status: 500 });
+  }
+}
 
 /**
  * Tool Execution API Route

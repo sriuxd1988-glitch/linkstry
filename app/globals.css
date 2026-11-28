@@ -28,7 +28,7 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    --background: 216 43% 97.2%;
     --foreground: 240 13.5% 14.5%;
     --card: 0 0% 100%;
     --card-foreground: 240 13.5% 14.5%;
@@ -36,24 +36,24 @@
     --popover-foreground: 240 13.5% 14.5%;
     --primary: 258.9 98.9% 65.3%;
     --primary-foreground: 210 40% 98%;
-    --secondary: 240 14.3% 97.3%;
+    --secondary: 216 30% 95%;
     --secondary-foreground: 240 3.7% 10.6%;
-    --muted: 240 14.3% 97.3%;
+    --muted: 216 25% 94%;
     --muted-foreground: 240 5% 42.9%;
-    --accent: 240 16.7% 95.3%;
+    --accent: 216 35% 94%;
     --accent-foreground: 240 3.7% 10.6%;
     --destructive: 358.1 75.1% 59%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 12.5% 90.6%;
-    --input: 240 10.3% 84.7%;
+    --border: 214 20% 89.4%;
+    --input: 214 20% 86%;
     --ring: 258.9 98.9% 65.3%;
-    --radius: 0.75rem;
+    --radius: 1.25rem;
 
     /* Darker brand shade for hovers and gradients; follows whatever primary colour is set */
     --primary-hover: color-mix(in oklab, hsl(var(--primary)) 80%, black);
     --primary-soft: color-mix(in oklab, hsl(var(--primary)) 9%, hsl(var(--background)));
-    --btn-dark: #1a1a1c;
-    --btn-dark-hover: #000000;
+    --btn-dark: #0f0c20;
+    --btn-dark-hover: #181433;
     --on-btn-dark: #ffffff;
     --paper: #faf9f7;
 
@@ -61,13 +61,13 @@
     --accent-cyan: #83e7ee;
     --accent-yellow: #f9eb57;
     --on-accent: #1a1a1c;
-    --success: #16a34a;
+    --success: #00b67a;
     --warning: #f59e0b;
     --danger: #e5484d;
 
-    --ds-shadow-card: 0 1px 2px rgba(16, 16, 24, 0.06), 0 8px 24px rgba(16, 16, 24, 0.06);
-    --ds-shadow-pop: 0 4px 12px rgba(16, 16, 24, 0.08), 0 24px 48px rgba(16, 16, 24, 0.12);
-    --gradient-hero: radial-gradient(60% 60% at 50% 0%, color-mix(in oklab, hsl(var(--primary)) 16%, transparent), transparent);
+    --ds-shadow-card: 0 4px 20px -2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.03);
+    --ds-shadow-pop: 0 14px 34px -8px rgba(134, 79, 254, 0.18), 0 4px 12px rgba(16, 24, 40, 0.06);
+    --gradient-hero: radial-gradient(70% 60% at 50% 0%, rgba(134, 79, 254, 0.12), transparent);
     --gradient-cta: linear-gradient(135deg, var(--primary-hover), hsl(var(--primary)));
 
     color-scheme: light;
@@ -248,3 +248,60 @@ body {
   background-size: 200% 100%;
   animation: var(--animate-shimmer);
 }
+
+/* Nexsas Digital Agency Design Language Utilities */
+.nexsas-card {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 1.5rem;
+  box-shadow: 0 4px 20px -2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.03);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nexsas-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(134, 79, 254, 0.45);
+  box-shadow: 0 14px 34px -8px rgba(134, 79, 254, 0.16), 0 4px 12px rgba(16, 24, 40, 0.06);
+}
+
+.dark .nexsas-card:hover {
+  border-color: rgba(134, 79, 254, 0.65);
+  box-shadow: 0 14px 34px -8px rgba(134, 79, 254, 0.25);
+}
+
+.nexsas-card-featured {
+  background: linear-gradient(135deg, #181335 0%, #0d0a1d 100%);
+  border: 1px solid rgba(134, 79, 254, 0.35);
+  border-radius: 1.5rem;
+  color: #ffffff;
+  box-shadow: 0 12px 32px -4px rgba(134, 79, 254, 0.25);
+}
+
+.nexsas-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.nexsas-badge-line {
+  width: 32px;
+  height: 1px;
+  background-color: hsl(var(--border));
+}
+
+.nexsas-badge-star {
+  color: #864ffe;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.nexsas-badge-text {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: hsl(var(--foreground));
+}
+

@@ -107,7 +107,7 @@ export async function httpRequest(input: string | URL, opts: HttpOptions = {}): 
       {
         method: opts.method ?? 'GET',
         headers: {
-          'User-Agent': 'Mozilla/5.0 (compatible; AllToolsBot/1.0; +https://alltools.local/about)',
+          'User-Agent': 'Mozilla/5.0 (compatible; LinkstryBot/1.0; +https://linkstry.com/about)',
           Accept: '*/*',
           ...opts.headers,
         },
@@ -313,7 +313,7 @@ export async function smtpProbe(host: string, port: number, timeoutMs = 10_000, 
     const banner = await waitForReply();
     transcript.push(`S: ${banner}`);
     const connectMs = Math.round(performance.now() - started);
-    send('EHLO alltools.local');
+    send('EHLO linkstry.com');
     const ehlo = await waitForReply();
     transcript.push(`S: ${ehlo}`);
     const result: SmtpProbeResult = { banner, ehlo, transcript, connectMs, ip: resolved.ip, tls: port === 465 };
@@ -344,7 +344,7 @@ export async function smtpProbe(host: string, port: number, timeoutMs = 10_000, 
             authorized: secure.authorized,
             authorizationError: secure.authorizationError ? String(secure.authorizationError) : undefined,
           };
-          send('EHLO alltools.local');
+          send('EHLO linkstry.com');
           result.ehloTls = await waitForReply();
           transcript.push(`S: ${result.ehloTls}`);
         }

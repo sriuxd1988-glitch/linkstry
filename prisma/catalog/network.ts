@@ -9,7 +9,7 @@ const userAgentOption = (fallback: string) =>
     'userAgent',
     'Visit as',
     [
-      ['default', 'AllTools checker (honest bot)'],
+      ['default', 'Linkstry checker (honest bot)'],
       ['chrome', 'Desktop browser (Chrome)'],
       ['iphone', 'Mobile browser (iPhone)'],
       ['googlebot', 'Googlebot (search crawler)'],

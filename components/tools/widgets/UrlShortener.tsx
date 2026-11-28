@@ -198,7 +198,7 @@ export default function UrlShortener({ example }: WidgetProps) {
           <label className="block space-y-1 text-sm">
             <span className="font-medium">Custom alias</span>
             <div className="flex items-stretch overflow-hidden rounded-lg border border-input focus-within:ring-2 focus-within:ring-ring">
-              <span className="flex items-center bg-muted px-3 text-muted-foreground">{host || 'alltools'}/s/</span>
+              <span className="flex items-center bg-muted px-3 text-muted-foreground">{host || 'linkstry'}/s/</span>
               <input value={alias} onChange={(e) => setAlias(e.target.value.replace(/\s+/g, '-'))} placeholder="summer-sale" maxLength={30} className="min-w-0 flex-1 bg-background px-3 py-2.5 outline-none" />
             </div>
             <span className="text-xs text-muted-foreground">3-30 letters, numbers, - or _. Leave empty for a random code.</span>
@@ -226,7 +226,7 @@ export default function UrlShortener({ example }: WidgetProps) {
               )}
             </fieldset>
             <p className="text-sm">
-              AllTools Pro is coming soon.{' '}
+              Linkstry Pro is coming soon.{' '}
               <Link href="/contact?topic=feedback&tool=url-shortener" className="font-medium text-primary hover:underline">
                 Tell us you are interested
               </Link>{' '}

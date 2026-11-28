@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { verifyPassword } from '@/lib/password';
-import { LoginSchema, firstIssue } from '@/lib/account';
+import { LoginSchema, firstIssue, planFromRoles } from '@/lib/account';
 import { crossSiteBlock, rateLimited, signIn } from '@/lib/user-auth';
 
 export async function POST(request: NextRequest) {
@@ -15,7 +15,10 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: firstIssue(parsed.error) }, { status: 400 });
 
   const { email, password } = parsed.data;
-  const user = await prisma.user.findUnique({ where: { email } });
+  const user = await prisma.user.findUnique({
+    where: { email },
+    include: { roles: { include: { role: true } } },
+  });
   const passwordOk = await verifyPassword(password, user?.passwordHash);
 
   if (!user || !passwordOk) {
@@ -25,5 +28,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'This account is not active. Contact us if you think this is a mistake.' }, { status: 403 });
   }
 
-  return signIn(NextResponse.json({ user: { id: user.id, email: user.email } }), user.id, request);
+  const plan = planFromRoles(user.roles.map((r) => r.role.name));
+
+  return signIn(NextResponse.json({ user: { id: user.id, email: user.email, plan } }), user.id, request);
 }

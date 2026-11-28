@@ -287,7 +287,10 @@ export const funCatalog: CatalogCategory = {
         module: m,
         noTextInput: true,
         runLabel: 'Calculate',
-        options: [field('birthDate', 'Date of birth', 'date'), field('asOf', 'Age on (leave empty for today)', 'date')],
+        options: [
+          field('birthDate', 'Date of birth', 'date', { wide: true }),
+          field('asOf', 'Age on (leave empty for today)', 'date', { wide: true }),
+        ],
       },
       guide: {
         howItWorks: [

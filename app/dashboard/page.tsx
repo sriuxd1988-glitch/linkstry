@@ -1,117 +1,136 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Crown, KeyRound, LayoutGrid, Mail, Shield, Star } from 'lucide-react';
+import { prisma } from '@/lib/prisma';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { SiteHeader } from '@/components/site/SiteHeader';
-import { LogoutButton } from '@/components/site/LogoutButton';
-import { UpgradeAction } from '@/components/site/PricingCards';
-import { PROVIDER_LABEL, type Plan } from '@/lib/account';
+import { MemberDashboard, type DashboardTab } from '@/components/dashboard/MemberDashboard';
 import { getSiteConfig } from '@/lib/site-config-server';
 import { getCurrentUser } from '@/lib/user-auth';
-import { cn } from '@/lib/utils';
+import { loadToolBySlug } from '@/lib/tool-registry';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Your Dashboard',
+  title: 'Member Dashboard',
+  description: 'Your personal member dashboard: tools access, saved utilities, and subscription status.',
   robots: { index: false, follow: false },
 };
 
-const PLAN_STYLE: Record<Plan, { icon: typeof Star; badge: string }> = {
-  free: { icon: Star, badge: 'bg-muted text-foreground' },
-  paid: { icon: Crown, badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' },
-  admin: { icon: Shield, badge: 'bg-primary/15 text-primary' },
-};
+interface DashboardPageProps {
+  searchParams?: Promise<{ tab?: string; view?: string; tool?: string }>;
+}
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: DashboardPageProps) {
+  const params = await searchParams;
   const [user, { plans }] = await Promise.all([getCurrentUser(), getSiteConfig()]);
-  if (!user) redirect('/?auth=login');
 
-  const display = user.name || user.email.split('@')[0];
-  // Plan names and text come from the Plans settings in the admin panel
-  const plan = {
-    ...PLAN_STYLE[user.plan],
-    label: { free: plans.freeName, paid: plans.paidName, admin: 'Admin' }[user.plan],
-    text: {
-      free: plans.freeDescription || 'Every free tool on the site is yours to use.',
-      paid: `Thank you for your support. Your ${plans.paidName} plan is active.`,
-      admin: 'You are an administrator. Manage the whole site in the admin panel.',
-    }[user.plan],
+  if (!user) {
+    redirect('/login?next=/dashboard');
+  }
+
+  // Administrators have their own dedicated management dashboard at /admin/dashboard
+  if (user.plan === 'admin' && params?.view !== 'user') {
+    redirect('/admin/dashboard');
+  }
+
+  // Fetch featured tools, top categories, and all tools for the member hub
+  const [featuredToolsRaw, categoriesRaw, allToolsRaw] = await Promise.all([
+    prisma.tool.findMany({
+      where: { status: 'PUBLISHED', featured: true },
+      take: 6,
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        shortDesc: true,
+        category: { select: { name: true, slug: true } },
+      },
+      orderBy: { sortOrder: 'asc' },
+    }),
+    prisma.toolCategory.findMany({
+      where: { status: 'ACTIVE' },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        _count: { select: { tools: true } },
+      },
+      orderBy: { sortOrder: 'asc' },
+    }),
+    prisma.tool.findMany({
+      where: { status: 'PUBLISHED' },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        shortDesc: true,
+        processorConfig: true,
+        category: { select: { name: true, slug: true } },
+      },
+      orderBy: { name: 'asc' },
+    }),
+  ]);
+
+  const featuredTools = featuredToolsRaw.map((t) => ({
+    id: t.id,
+    name: t.name,
+    slug: t.slug,
+    shortDesc: t.shortDesc,
+    categoryName: t.category?.name,
+    categorySlug: t.category?.slug,
+  }));
+
+  const categories = categoriesRaw.map((c) => ({
+    id: c.id,
+    name: c.name,
+    slug: c.slug,
+    toolCount: c._count.tools,
+  }));
+
+  const allTools = allToolsRaw.map((t) => {
+    const pConfig = t.processorConfig as { group?: string } | null;
+    return {
+      id: t.id,
+      name: t.name,
+      slug: t.slug,
+      shortDesc: t.shortDesc,
+      categoryName: t.category?.name,
+      categorySlug: t.category?.slug,
+      group: pConfig?.group,
+    };
+  });
+
+  const serializedUser = {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    image: user.image,
+    plan: user.plan,
+    createdAt: user.createdAt.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }),
+    methods: user.methods,
   };
-  const PlanIcon = plan.icon;
-  const since = user.createdAt.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  const initialTab = (params?.tab as DashboardTab) || (params?.tool ? 'tools' : 'overview');
+  const initialToolSlug = params?.tool || null;
+  const initialTool = initialToolSlug ? await loadToolBySlug(initialToolSlug) : null;
+  const isAdminPreview = user.plan === 'admin' && params?.view === 'user';
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="flex min-h-screen flex-col bg-[#F9FAFC] dark:bg-background text-foreground transition-colors">
       <SiteHeader />
-      <main className="container mx-auto flex-1 px-4 py-10 sm:py-12">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-sm text-muted-foreground">Dashboard</p>
-            <h1 className="mt-1 text-3xl font-bold sm:text-4xl">Welcome, {display}</h1>
-          </div>
-          <LogoutButton />
-        </div>
-
-        <div className="mt-8 grid gap-5 lg:grid-cols-3">
-          <section className="rounded-xl border border-border bg-card p-6 lg:col-span-2" aria-labelledby="plan-title">
-            <div className="flex items-center justify-between gap-3">
-              <h2 id="plan-title" className="flex items-center gap-2 text-lg font-semibold">
-                <PlanIcon className="h-5 w-5 text-primary" aria-hidden /> Your plan
-              </h2>
-              <span className={cn('rounded-full px-3 py-1 text-sm font-semibold', plan.badge)}>{plan.label}</span>
-            </div>
-            <p className="mt-3 text-muted-foreground">{plan.text}</p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link href="/tools" className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover">
-                <LayoutGrid className="h-4 w-4" aria-hidden /> Browse all tools
-              </Link>
-              {user.plan === 'admin' && (
-                <Link href="/admin/dashboard" className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-accent">
-                  <Shield className="h-4 w-4" aria-hidden /> Open admin panel
-                </Link>
-              )}
-              {user.plan === 'free' && <UpgradeAction plans={plans} />}
-              {user.plan === 'free' && plans.pricingPage && (
-                <Link href="/pricing" className="inline-flex items-center rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-accent">
-                  Compare plans
-                </Link>
-              )}
-            </div>
-          </section>
-
-          <section className="rounded-xl border border-border bg-card p-6" aria-labelledby="account-title">
-            <h2 id="account-title" className="text-lg font-semibold">
-              Account
-            </h2>
-            <dl className="mt-4 space-y-4 text-sm">
-              <div>
-                <dt className="flex items-center gap-1.5 text-muted-foreground">
-                  <Mail className="h-4 w-4" aria-hidden /> Email
-                </dt>
-                <dd className="mt-0.5 break-all font-medium">{user.email}</dd>
-              </div>
-              <div>
-                <dt className="flex items-center gap-1.5 text-muted-foreground">
-                  <KeyRound className="h-4 w-4" aria-hidden /> Sign-in methods
-                </dt>
-                <dd className="mt-1 flex flex-wrap gap-1.5">
-                  {user.methods.map((m) => (
-                    <span key={m} className="rounded-md bg-muted px-2 py-0.5 font-medium">
-                      {PROVIDER_LABEL[m as keyof typeof PROVIDER_LABEL] ?? m}
-                    </span>
-                  ))}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Member since</dt>
-                <dd className="mt-0.5 font-medium">{since}</dd>
-              </div>
-            </dl>
-          </section>
-        </div>
-      </main>
+      <div className="flex-1">
+        <MemberDashboard
+          user={serializedUser}
+          plans={plans}
+          featuredTools={featuredTools}
+          categories={categories}
+          allTools={allTools}
+          initialTab={initialTab}
+          initialToolSlug={initialToolSlug}
+          initialTool={initialTool}
+          isAdminPreview={isAdminPreview}
+        />
+      </div>
       <SiteFooter />
     </div>
   );

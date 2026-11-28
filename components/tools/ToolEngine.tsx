@@ -197,7 +197,11 @@ const OptionFields: React.FC<Pick<ToolUIProps, 'tool' | 'input' | 'setInput' | '
                           option.type === 'number' && e.target.value !== '' ? e.target.valueAsNumber : e.target.value,
                       }))
                     }
-                    className={cn(inputClass, option.type === 'color' && 'h-10 p-1')}
+                    className={cn(
+                      inputClass,
+                      option.type === 'color' && 'h-10 p-1',
+                      (option.type === 'date' || tool.slug === 'age-calculator') && 'max-w-xs sm:max-w-sm'
+                    )}
                     disabled={isLoading}
                   />
                 )}
@@ -310,8 +314,16 @@ const ResultView: React.FC<{ tool: ToolDefinition; data: Record<string, any> }> 
           <table className="w-full text-sm">
             <thead className="bg-muted/50 sticky top-0">
               <tr>
-                {data.table.headers.map((h: string) => (
-                  <th key={h} className="px-3 py-2 text-left font-medium">{h}</th>
+                {data.table.headers.map((h: string, idx: number) => (
+                  <th
+                    key={h}
+                    className={cn(
+                      'px-3 py-2 text-left font-medium',
+                      idx === 0 ? 'whitespace-nowrap min-w-[130px]' : idx === 1 ? 'whitespace-nowrap min-w-[100px]' : ''
+                    )}
+                  >
+                    {h}
+                  </th>
                 ))}
               </tr>
             </thead>
@@ -319,7 +331,19 @@ const ResultView: React.FC<{ tool: ToolDefinition; data: Record<string, any> }> 
               {data.table.rows.map((row: any[], i: number) => (
                 <tr key={i} className="border-t border-input">
                   {row.map((cell, j) => (
-                    <td key={j} className="px-3 py-2 font-mono whitespace-pre-line wrap-anywhere">{cell}</td>
+                    <td
+                      key={j}
+                      className={cn(
+                        'px-3 py-2 font-mono whitespace-pre-line',
+                        j === 0
+                          ? 'whitespace-nowrap font-medium min-w-[130px]'
+                          : j === 1
+                          ? 'whitespace-nowrap'
+                          : 'break-words'
+                      )}
+                    >
+                      {cell}
+                    </td>
                   ))}
                 </tr>
               ))}
@@ -1166,8 +1190,16 @@ const ConverterToolUI: React.FC<ToolUIProps> = ({ tool, input, setInput, result,
               <table className="w-full text-sm">
                 <thead className="bg-muted/50">
                   <tr>
-                    {(data.table.headers as string[]).map((h) => (
-                      <th key={h} className="px-3 py-1.5 text-left font-medium">{h}</th>
+                    {(data.table.headers as string[]).map((h, idx) => (
+                      <th
+                        key={h}
+                        className={cn(
+                          'px-3 py-1.5 text-left font-medium',
+                          idx === 0 && 'whitespace-nowrap min-w-[120px]'
+                        )}
+                      >
+                        {h}
+                      </th>
                     ))}
                   </tr>
                 </thead>
@@ -1175,7 +1207,15 @@ const ConverterToolUI: React.FC<ToolUIProps> = ({ tool, input, setInput, result,
                   {(data.table.rows as string[][]).map((row, i) => (
                     <tr key={i} className="border-t border-input">
                       {row.map((cell, j) => (
-                        <td key={j} className="px-3 py-1.5 font-mono">{cell}</td>
+                        <td
+                          key={j}
+                          className={cn(
+                            'px-3 py-1.5 font-mono',
+                            j === 0 ? 'whitespace-nowrap font-medium' : 'break-words'
+                          )}
+                        >
+                          {cell}
+                        </td>
                       ))}
                     </tr>
                   ))}

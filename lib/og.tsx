@@ -6,7 +6,7 @@ export interface OgBrand {
   name: string;
   color: string;
 }
-const DEFAULT_BRAND: OgBrand = { name: 'AllTools', color: '#864FFE' };
+const DEFAULT_BRAND: OgBrand = { name: 'Linkstry', color: '#864FFE' };
 
 /** The check-in-a-circle logo, as used in the site header */
 function Logo({ size, color }: { size: number; color: string }) {

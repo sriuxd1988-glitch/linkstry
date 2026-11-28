@@ -10,10 +10,10 @@ export const isEmbeddable = (tool: Pick<ToolDefinition, 'status' | 'processorCon
 /** Copy-and-paste code for another website: the iframe, a small resize script and a credit link */
 export function embedCode(o: { origin: string; slug: string; name: string; theme: 'auto' | 'light' | 'dark'; height: number; siteName?: string }) {
   const src = `${o.origin}/embed/${o.slug}${o.theme === 'auto' ? '' : `?theme=${o.theme}`}`;
-  const id = `alltools-${o.slug}`;
+  const id = `linkstry-${o.slug}`;
   return [
     `<iframe id="${id}" src="${src}" title="${o.name}" width="100%" height="${o.height}" style="border:0;max-width:760px" loading="lazy"></iframe>`,
-    `<p style="font-size:12px"><a href="${o.origin}/tools/${o.slug}">${o.name}</a> by ${o.siteName ?? 'AllTools'}</p>`,
-    `<script>window.addEventListener('message',function(e){if(e.origin==='${o.origin}'&&e.data&&e.data.type==='alltools:height'&&e.data.slug==='${o.slug}'){document.getElementById('${id}').style.height=e.data.height+'px'}});</script>`,
+    `<p style="font-size:12px"><a href="${o.origin}/tools/${o.slug}">${o.name}</a> by ${o.siteName ?? 'Linkstry'}</p>`,
+    `<script>window.addEventListener('message',function(e){if(e.origin==='${o.origin}'&&e.data&&e.data.type==='linkstry:height'&&e.data.slug==='${o.slug}'){document.getElementById('${id}').style.height=e.data.height+'px'}});</script>`,
   ].join('\n');
 }

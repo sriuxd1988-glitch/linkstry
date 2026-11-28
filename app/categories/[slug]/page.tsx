@@ -129,9 +129,9 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                 <AccessBadge access={tool.access} />
               </h2>
               <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{tool.shortDesc}</p>
-              <div className="mt-2 text-xs text-muted-foreground">
-                <span className="px-2 py-0.5 bg-muted rounded mr-2">{tool.type}</span>
-                <span className="px-2 py-0.5 bg-muted rounded">{tool.mode}</span>
+              <div className="mt-3 pt-2.5 border-t border-border/50 flex items-center justify-between text-xs text-muted-foreground">
+                <span className="px-2 py-0.5 bg-muted/70 rounded-md font-medium text-[11px]">Free Tool</span>
+                <span className="font-semibold text-primary group-hover:translate-x-0.5 transition-transform">Use tool →</span>
               </div>
             </Link>
           ))}

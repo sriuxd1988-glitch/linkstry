@@ -40,7 +40,7 @@ export const seoCatalog: CatalogCategory = {
         previewHtml: true,
         previewHeight: 560,
         options: [
-          field('title', 'Page title', 'text', { wide: true, placeholder: 'Free Online Tools | AllTools' }),
+          field('title', 'Page title', 'text', { wide: true, placeholder: 'Free Online Tools | Linkstry' }),
           field('description', 'Meta description', 'textarea', { placeholder: 'A short summary shown in search results' }),
           field('canonical', 'Page URL (canonical)', 'text', { placeholder: 'https://example.com/page' }),
           field('image', 'Share image URL', 'text', { placeholder: 'https://example.com/og.png' }),

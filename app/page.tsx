@@ -6,12 +6,13 @@ import { HOME_SECTIONS, type HomeSectionId } from '@/lib/site-config';
 import { Metadata } from 'next';
 import { getToolsByCategory, getFeaturedTools, loadCategories } from '@/lib/tool-registry';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle, ExternalLink } from 'lucide-react';
+import { ArrowRight, CheckCircle, ExternalLink, Sparkles } from 'lucide-react';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { GlobalSearch } from '@/components/site/GlobalSearch';
 import { YourTools } from '@/components/site/YourTools';
 import { buildSearchItems } from '@/lib/search-index';
+import { NexsasButton, NexsasSectionBadge } from '@/components/ui/NexsasButton';
 
 // Re-render from the database at most once a minute
 export const revalidate = 60;
@@ -62,37 +63,40 @@ export default async function HomePage() {
     recent: () => <YourTools tools={allTools.map((t) => ({ slug: t.slug, name: t.name, shortDesc: t.shortDesc, category: t.category }))} />,
     featured: (title) =>
       featuredTools.length > 0 && (
-        <section className="py-16">
+        <section className="py-20">
           <div className="container mx-auto px-4">
-            <div className="flex items-center justify-between mb-8">
-              <h2 className="text-h2 font-bold">{title}</h2>
-              <Link href="/tools" className="text-sm text-primary hover:underline flex items-center gap-1">
-                View All <ArrowRight className="h-4 w-4" />
-              </Link>
+            <div className="text-center mb-10">
+              <NexsasSectionBadge>Curated Highlights</NexsasSectionBadge>
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-2">
+                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">{title}</h2>
+                <Link href="/tools" className="text-sm font-semibold text-primary hover:text-primary-hover flex items-center gap-1.5 transition-colors">
+                  View All Tools <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {featuredTools.map((tool) => (
                 <Link
                   key={tool.id}
                   href={`/tools/${tool.slug}`}
-                  className="rounded-xl border border-border bg-card p-6 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-pop group"
+                  className="rounded-3xl border border-border bg-card p-7 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-pop group relative flex flex-col justify-between"
                 >
                   <div className="flex items-start gap-4">
-                    <div className="p-3 bg-primary/10 rounded-lg text-primary">
+                    <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:bg-primary group-hover:text-white transition-all duration-300">
                       <CheckCircle className="h-6 w-6" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-lg group-hover:text-primary transition-colors">
+                      <h3 className="font-bold text-lg text-foreground group-hover:text-primary transition-colors">
                         {tool.name}
                       </h3>
-                      <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
+                      <p className="mt-1.5 text-sm text-muted-foreground line-clamp-2 leading-relaxed">
                         {tool.shortDesc}
                       </p>
-                      <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-                        <span className="px-2 py-0.5 bg-muted rounded">{tool.category}</span>
-                        <span className="px-2 py-0.5 bg-muted rounded">{tool.type}</span>
-                      </div>
                     </div>
+                  </div>
+                  <div className="mt-5 pt-4 border-t border-border/60 flex items-center justify-between text-xs font-medium text-muted-foreground">
+                    <span className="px-2.5 py-1 bg-muted/60 rounded-full font-semibold">{tool.category}</span>
+                    <span className="text-xs font-semibold text-primary group-hover:translate-x-0.5 transition-transform flex items-center gap-1">Open Tool →</span>
                   </div>
                 </Link>
               ))}
@@ -101,22 +105,27 @@ export default async function HomePage() {
         </section>
       ),
     categories: (title) => (
-      <section className="py-16 bg-muted/30">
+      <section className="py-20 bg-muted/30">
         <div className="container mx-auto px-4">
-          <h2 className="text-h2 font-bold text-center mb-12">{title}</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+          <div className="text-center mb-12">
+            <NexsasSectionBadge>Explore Collections</NexsasSectionBadge>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mt-2">{title}</h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
             {categories.map((category) => (
               <Link
                 key={category.id}
                 href={`/categories/${category.slug}`}
-                className="border border-border rounded-xl p-6 text-center hover:border-primary/50 hover:shadow-pop transition-all group bg-card shadow-card hover:-translate-y-0.5"
+                className="border border-border rounded-3xl p-6 text-center hover:border-primary/60 hover:shadow-pop transition-all duration-300 group bg-card shadow-card hover:-translate-y-1.5 flex flex-col items-center justify-between"
               >
-                <div className="p-3 bg-primary/10 rounded-lg text-primary mx-auto mb-4 w-fit group-hover:scale-110 transition-transform">
-                  <CheckCircle className="h-8 w-8" />
+                <div className="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto mb-4 group-hover:scale-110 group-hover:bg-primary group-hover:text-white transition-all duration-300">
+                  <CheckCircle className="h-7 w-7" />
                 </div>
-                <h3 className="font-semibold text-lg mb-1">{category.name}</h3>
-                <p className="text-sm text-muted-foreground mb-3 line-clamp-1">{category.description}</p>
-                <span className="text-xs text-muted-foreground">
+                <div>
+                  <h3 className="font-bold text-lg mb-1 group-hover:text-primary transition-colors">{category.name}</h3>
+                  <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{category.description}</p>
+                </div>
+                <span className="text-xs font-semibold px-3 py-1 bg-muted/60 rounded-full text-foreground/80">
                   {category.toolCount} tools
                 </span>
               </Link>
@@ -189,40 +198,37 @@ export default async function HomePage() {
       <SiteHeader />
 
       {/* Hero Section */}
-      <section className="bg-hero-glow py-20 lg:py-32">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="mb-6 text-display font-bold">
+      <section className="bg-hero-glow py-20 lg:py-28 relative overflow-hidden">
+        <div className="container mx-auto px-4 text-center relative z-10">
+          <NexsasSectionBadge>449+ Free Online Utilities</NexsasSectionBadge>
+          <h1 className="mb-6 text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-foreground leading-[1.08]">
             {home.heroTitle}
             {home.heroHighlight && (
               <>
                 <br />
-                <span className="text-primary">{home.heroHighlight}</span>
+                <span className="text-[#864FFE]">{home.heroHighlight}</span>
               </>
             )}
           </h1>
           {home.heroText && (
-            <p className="text-xl lg:text-2xl text-muted-foreground max-w-3xl mx-auto mb-8">
+            <p className="text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
               {home.heroText.replaceAll('{count}', String(allTools.length))}
             </p>
           )}
-          <div className="mb-10">
+          <div className="mb-10 max-w-2xl mx-auto">
             <GlobalSearch items={searchItems} popular={popular} autoFocus="desktop" shortcuts />
           </div>
           {buttons.length > 0 && (
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               {buttons.map((b, i) => (
-                <Link
+                <NexsasButton
                   key={b.href + i}
                   href={b.href}
-                  className={
-                    i === 0
-                      ? 'px-8 py-4 bg-primary text-primary-foreground rounded-full font-medium text-lg hover:bg-primary-hover transition-colors flex items-center gap-2'
-                      : 'px-8 py-4 border border-input bg-background text-foreground rounded-full font-medium text-lg hover:bg-accent transition-colors'
-                  }
+                  variant={i === 0 ? 'primary' : 'secondary'}
+                  size="lg"
                 >
                   {b.label}
-                  {i === 0 && <ArrowRight className="h-5 w-5" />}
-                </Link>
+                </NexsasButton>
               ))}
             </div>
           )}

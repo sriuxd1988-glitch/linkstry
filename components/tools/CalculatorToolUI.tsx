@@ -183,7 +183,8 @@ ${tableData ? `<h2>${esc(tool.processorConfig?.tableTitle ?? 'Breakdown')}</h2><
             {visible.map((o) => {
               const value = input[o.key] ?? o.default ?? '';
               const id = `calc-${o.key}`;
-              const wide = o.wide || o.slider || o.type === 'textarea';
+              const isAgeCalc = tool.slug === 'age-calculator';
+              const wide = o.wide || o.slider || o.type === 'textarea' || (isAgeCalc && (o.key === 'birthDate' || o.key === 'asOf'));
               if (o.type === 'checkbox') {
                 return (
                   <label key={o.key} className="flex items-center gap-2 text-sm sm:col-span-2">
@@ -209,7 +210,7 @@ ${tableData ? `<h2>${esc(tool.processorConfig?.tableTitle ?? 'Breakdown')}</h2><
                   ) : o.type === 'textarea' ? (
                     <textarea id={id} rows={5} value={String(value)} placeholder={o.placeholder} onChange={(e) => set(o.key, e.target.value)} className={cn(field, 'font-mono text-sm')} />
                   ) : (
-                    <div className="relative">
+                    <div className={cn('relative', (isAgeCalc || o.type === 'date') && 'max-w-xs sm:max-w-sm')}>
                       {prefix && <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">{prefix}</span>}
                       <input
                         id={id}

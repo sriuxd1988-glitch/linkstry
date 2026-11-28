@@ -16,6 +16,8 @@ export const buttonVariants = cva(
         soft: "bg-primary-50 text-primary-700 hover:bg-primary-100 dark:text-primary-300",
         link: "h-auto rounded-none px-0 text-primary underline-offset-4 hover:underline",
         danger: "bg-danger text-white hover:opacity-90",
+        nexsas: "bg-[#864FFE] text-white hover:bg-[#723be8] pl-5 pr-1.5 py-1 shadow-[0_2px_10px_rgba(134,79,254,0.35)] hover:shadow-[0_6px_22px_rgba(134,79,254,0.45)] hover:-translate-y-0.5 border border-[#864FFE]",
+        nexsasSecondary: "bg-white text-black hover:bg-[#F8F9FC] border border-[#DFE4EB] dark:bg-[#12111D] dark:text-white dark:border-[#2D2A4A] dark:hover:bg-[#1A182E] pl-5 pr-1.5 py-1 shadow-[0_2px_6px_rgba(0,0,0,0.04)] hover:-translate-y-0.5",
       },
       size: {
         sm: "h-9 px-4 text-[13px]",

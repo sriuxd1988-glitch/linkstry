@@ -23,11 +23,11 @@ const jsonFaqs = [
 export const codeCatalog: CatalogCategory = {
   category: 'code-data-converters',
   tools: [
-    // 1. JSON Beautifier/Validator (combined)
+    // 1. JSON Beautifier/Validator (combined suite)
     {
-      name: 'JSON Beautifier/Validator',
+      name: 'JSON Beautifier & Validator (Suite)',
       slug: 'json-beautifier-validator',
-      shortDesc: 'Format, validate and minify JSON in one place',
+      shortDesc: 'All-in-one suite: format, validate and minify JSON in one place',
       longDesc: 'Beautify JSON with your choice of indentation, check that it is valid (with the exact error location and a hint), or minify it - all in one tool.',
       type: 'DATA',
       featured: true,
@@ -506,9 +506,9 @@ export const codeCatalog: CatalogCategory = {
 
     // 16. JSON Beautifier
     {
-      name: 'JSON Beautifier',
+      name: 'JSON Formatter & Beautifier',
       slug: 'json-beautifier',
-      shortDesc: 'Format and indent JSON',
+      shortDesc: 'Quickly format and pretty-print JSON with custom indentation',
       longDesc: 'Pretty-print JSON with your choice of indentation, optionally sort keys alphabetically or escape non-ASCII characters - with precise error locations for invalid JSON.',
       type: 'DATA',
       processorConfig: {

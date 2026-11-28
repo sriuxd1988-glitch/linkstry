@@ -45,7 +45,7 @@ async function exchangeRates(base: string) {
   // Fixed, trusted API host (European Central Bank reference rates, no API key)
   const res = await fetch(`https://api.frankfurter.dev/v1/latest?base=${encodeURIComponent(base)}`, {
     signal: AbortSignal.timeout(10_000),
-    headers: { 'User-Agent': 'AllTools/1.0 (+https://alltools.local/about)' },
+    headers: { 'User-Agent': 'Linkstry/1.0 (+https://linkstry.com/about)' },
   });
   if (!res.ok) throw new ToolError('Exchange rates are unavailable right now. Please try again later.', 'RATES_UNAVAILABLE');
   const data = (await res.json()) as { rates: Record<string, number>; date: string };
@@ -105,7 +105,7 @@ async function ipOwnership(ip: string): Promise<Record<string, string> | null> {
   try {
     const res = await fetch(`https://rdap.org/ip/${encodeURIComponent(ip)}`, {
       signal: AbortSignal.timeout(10_000),
-      headers: { Accept: 'application/rdap+json', 'User-Agent': 'AllTools/1.0 (+https://alltools.local/about)' },
+      headers: { Accept: 'application/rdap+json', 'User-Agent': 'Linkstry/1.0 (+https://linkstry.com/about)' },
     });
     if (!res.ok) return null;
     const d: any = await res.json();
@@ -141,7 +141,7 @@ async function rdapDomain(domain: string): Promise<any | null> {
   const res = await fetch(`https://rdap.org/domain/${encodeURIComponent(domain)}`, {
     signal: AbortSignal.timeout(15_000),
     // rdap.org rejects requests without a descriptive User-Agent
-    headers: { Accept: 'application/rdap+json', 'User-Agent': 'AllTools/1.0 (+https://alltools.local/about)' },
+    headers: { Accept: 'application/rdap+json', 'User-Agent': 'Linkstry/1.0 (+https://linkstry.com/about)' },
   }).catch(() => {
     throw new ToolError('The registry did not answer in time. Please try again.', 'RDAP_TIMEOUT');
   });

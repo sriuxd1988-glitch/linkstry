@@ -30,20 +30,20 @@ export function AccountButton({ showButton = true }: { showButton?: boolean }) {
     const askedNext = safeNext(url.searchParams.get('next'));
 
     if (ask === 'login' || ask === 'signup' || failed) {
-      setError(failed ? (AUTH_ERRORS[failed] ?? AUTH_ERRORS.failed) : null);
-      setMode(ask === 'signup' ? 'signup' : 'login');
-      setNext(askedNext);
-      url.searchParams.delete('auth');
-      url.searchParams.delete('next');
-      url.searchParams.delete('auth_error');
-      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      const target = ask === 'signup' ? '/signup' : '/login';
+      const dest = new URL(target, window.location.origin);
+      if (askedNext) dest.searchParams.set('next', askedNext);
+      if (failed) dest.searchParams.set('auth_error', failed);
+      window.location.replace(dest.toString());
+      return;
     }
 
     const onOpen = (e: Event) => {
       const detail = (e as CustomEvent<{ mode: AuthMode; next?: string }>).detail;
-      setError(null);
-      setNext(safeNext(detail?.next));
-      setMode(detail?.mode ?? 'login');
+      const target = detail?.mode === 'signup' ? '/signup' : '/login';
+      const dest = new URL(target, window.location.origin);
+      if (detail?.next) dest.searchParams.set('next', detail.next);
+      window.location.href = dest.toString();
     };
     window.addEventListener('alltools:auth', onOpen);
     return () => window.removeEventListener('alltools:auth', onOpen);
@@ -61,28 +61,28 @@ export function AccountButton({ showButton = true }: { showButton?: boolean }) {
   return (
     <>
       {!showButton ? null : user ? (
-        <Link href="/dashboard" className="flex items-center gap-2 rounded-full py-1 pl-1 pr-1 text-sm font-medium hover:bg-accent sm:pr-3" title={user.email}>
+        <Link
+          href={user.plan === 'admin' ? '/admin/dashboard' : '/dashboard'}
+          className="flex items-center gap-2 rounded-full py-1 pl-1 pr-1 text-sm font-medium hover:bg-accent sm:pr-3"
+          title={user.email}
+        >
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground" aria-hidden>
             {getInitials(user.name || user.email.split('@')[0]).slice(0, 2)}
           </span>
-          <span className="hidden sm:inline">Dashboard</span>
-          <span className="sr-only sm:hidden">Dashboard</span>
+          <span className="hidden sm:inline">{user.plan === 'admin' ? 'Admin Panel' : 'Dashboard'}</span>
+          <span className="sr-only sm:hidden">{user.plan === 'admin' ? 'Admin Panel' : 'Dashboard'}</span>
         </Link>
       ) : (
-        <button
-          type="button"
-          onClick={() => {
-            setError(null);
-            setNext(null);
-            setMode('login');
-          }}
-          className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
-          aria-haspopup="dialog"
+        <Link
+          href="/login"
+          className="group flex items-center justify-between gap-2 whitespace-nowrap rounded-full bg-[#864FFE] hover:bg-[#723be8] pl-3.5 pr-1 py-1 text-xs sm:text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:shadow-[0_4px_16px_rgba(134,79,254,0.35)] hover:-translate-y-0.5"
         >
-          <UserRound className="h-4 w-4" aria-hidden />
           <span className="hidden sm:inline">{signupsOpen ? 'Log in / Sign up' : 'Log in'}</span>
           <span className="sm:hidden">Log in</span>
-        </button>
+          <span className="flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-full bg-white text-black shadow-xs transition-transform duration-300 group-hover:scale-105">
+            <UserRound className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden />
+          </span>
+        </Link>
       )}
 
       {mode && <AuthDialog mode={mode} onMode={setMode} onClose={close} providers={me?.providers ?? null} initialError={error} next={next} />}
