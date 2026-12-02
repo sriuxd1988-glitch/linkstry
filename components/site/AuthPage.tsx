@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -9,23 +9,16 @@ import {
   Eye,
   EyeOff,
   User,
-  Shield,
   ShieldCheck,
-  Check,
   CheckCircle2,
-  Sparkles,
-  ArrowUpRight,
   ArrowRight,
   Loader2,
-  Layers,
-  Wrench,
   Zap,
 } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { ThemeToggle } from './ThemeToggle';
 import { useSiteConfig } from './SiteConfigProvider';
 import { LoginSchema, SignupSchema, firstIssue, safeNext, AUTH_ERRORS } from '@/lib/account';
-import { cn } from '@/lib/utils';
 
 interface AuthPageProps {
   mode: 'login' | 'signup';
@@ -52,19 +45,6 @@ export function AuthPage({ mode: initialMode }: AuthPageProps) {
   const [agreeTerms, setAgreeTerms] = useState(true);
   const [error, setError] = useState<string | null>(authError ? AUTH_ERRORS[authError] ?? AUTH_ERRORS.failed : null);
   const [busy, setBusy] = useState(false);
-  const [demoRole, setDemoRole] = useState<'admin' | 'user' | null>(null);
-
-  const fillCredentials = (role: 'admin' | 'user') => {
-    setError(null);
-    setDemoRole(role);
-    if (role === 'admin') {
-      setEmail('admin@linkstry.com');
-      setPassword('change-me-please');
-    } else {
-      setEmail('user@linkstry.com');
-      setPassword('change-me-please');
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -170,94 +150,6 @@ export function AuthPage({ mode: initialMode }: AuthPageProps) {
               >
                 <span className="mt-0.5 shrink-0 text-base">⚠️</span>
                 <span className="leading-snug">{error}</span>
-              </div>
-            )}
-
-            {/* Quick Demo Pill Buttons (Login Mode Only) */}
-            {mode === 'login' && (
-              <div className="mb-6 rounded-2xl border border-border/80 bg-muted/30 p-3.5 backdrop-blur-xs">
-                <div className="flex items-center justify-between gap-2 mb-2.5 px-0.5">
-                  <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5 text-[#864FFE]" />
-                    Quick Fill Credentials
-                  </span>
-                  <span className="text-[11px] text-muted-foreground/80">Click pill to fill</span>
-                </div>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => fillCredentials('admin')}
-                    className={cn(
-                      'group relative flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-all duration-200 cursor-pointer',
-                      email === 'admin@linkstry.com'
-                        ? 'border-[#864FFE] bg-[#864FFE]/10 ring-2 ring-[#864FFE]/25 text-foreground shadow-xs'
-                        : 'border-border/70 bg-card hover:border-[#864FFE]/50 hover:bg-card/90 text-foreground'
-                    )}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className={cn(
-                          'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors',
-                          email === 'admin@linkstry.com'
-                            ? 'bg-[#864FFE] text-white shadow-xs'
-                            : 'bg-muted text-muted-foreground group-hover:text-foreground'
-                        )}
-                      >
-                        <Shield className="h-4 w-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold leading-tight truncate">Admin</p>
-                        <p className="text-[10px] text-muted-foreground leading-tight truncate">Full access</p>
-                      </div>
-                    </div>
-                    {email === 'admin@linkstry.com' ? (
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#864FFE] text-white text-[10px]">
-                        <Check className="h-3 w-3 stroke-[3]" />
-                      </span>
-                    ) : (
-                      <span className="text-[10px] font-semibold text-[#864FFE] opacity-0 group-hover:opacity-100 transition-opacity">
-                        Fill →
-                      </span>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => fillCredentials('user')}
-                    className={cn(
-                      'group relative flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-all duration-200 cursor-pointer',
-                      email === 'user@linkstry.com'
-                        ? 'border-[#864FFE] bg-[#864FFE]/10 ring-2 ring-[#864FFE]/25 text-foreground shadow-xs'
-                        : 'border-border/70 bg-card hover:border-[#864FFE]/50 hover:bg-card/90 text-foreground'
-                    )}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className={cn(
-                          'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors',
-                          email === 'user@linkstry.com'
-                            ? 'bg-[#864FFE] text-white shadow-xs'
-                            : 'bg-muted text-muted-foreground group-hover:text-foreground'
-                        )}
-                      >
-                        <User className="h-4 w-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold leading-tight truncate">User</p>
-                        <p className="text-[10px] text-muted-foreground leading-tight truncate">Free member</p>
-                      </div>
-                    </div>
-                    {email === 'user@linkstry.com' ? (
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#864FFE] text-white text-[10px]">
-                        <Check className="h-3 w-3 stroke-[3]" />
-                      </span>
-                    ) : (
-                      <span className="text-[10px] font-semibold text-[#864FFE] opacity-0 group-hover:opacity-100 transition-opacity">
-                        Fill →
-                      </span>
-                    )}
-                  </button>
-                </div>
               </div>
             )}
 
